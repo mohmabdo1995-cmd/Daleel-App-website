@@ -1,5 +1,6 @@
 import {
   AdBannerItem,
+  AdPageKey,
   AdScheduleStatus,
   AdSettingsData,
   AdSlotId,
@@ -24,46 +25,172 @@ export const MAX_AD_BUTTON_URL_LENGTH = 2000;
 export const MAX_AD_DATE_LENGTH = 40;
 export const MAX_AD_ORDER = 10000;
 
+export const MIN_AD_SLOT_SIZE_PX = 120;
+export const DEFAULT_AD_SLOT_SIZE_PX = 420;
+export const MAX_AD_SLOT_SIZE_PX = 1200;
+
+export const AD_SLOT_SIZE_PRESETS: ReadonlyArray<{ labelAr: string; px: number }> = [
+  { labelAr: 'صغير', px: 240 },
+  { labelAr: 'متوسط', px: 340 },
+  { labelAr: 'افتراضي', px: 420 },
+  { labelAr: 'كبير', px: 560 },
+  { labelAr: 'عريض', px: 760 },
+];
+
+export const AD_PAGE_KEYS: readonly AdPageKey[] = [
+  'landing',
+  'home',
+  'college',
+  'subjects',
+  'subject_detail',
+  'resources',
+  'schedule',
+  'articles',
+  'dictionary',
+  'videos',
+  'innova',
+];
+
+const AD_PAGE_KEY_SET = new Set<string>(AD_PAGE_KEYS);
+
 export const DEFAULT_AD_SETTINGS: AdSettingsData = {
   id: AD_SETTINGS_DOC_ID,
   enabled: true,
+  slotSizePx: DEFAULT_AD_SLOT_SIZE_PX,
+  disabledPages: [],
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
 export interface AdSlotDescriptor {
   slotId: AdSlotId;
+  pageKey: AdPageKey;
   pageLabelAr: string;
   positionLabelAr: string;
   slotIndex: number;
   kind: 'top' | 'mid';
 }
 
+export interface AdPageDescriptor {
+  pageKey: AdPageKey;
+  labelAr: string;
+  slots: AdSlotDescriptor[];
+}
+
 export const AD_SLOT_DIRECTORY: AdSlotDescriptor[] = [
-  { slotId: 'landing_top', pageLabelAr: 'الصفحة الترحيبية', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
-  { slotId: 'home_top', pageLabelAr: 'لوحة تحكم دليلك', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
-  { slotId: 'home_mid_1', pageLabelAr: 'لوحة تحكم دليلك', positionLabelAr: 'بين بطاقة الجدول وبطاقات الأقسام الثلاثة', slotIndex: 1, kind: 'mid' },
-  { slotId: 'home_mid_2', pageLabelAr: 'لوحة تحكم دليلك', positionLabelAr: 'بين الأقسام الثلاثة والمواد الدراسية السريعة', slotIndex: 2, kind: 'mid' },
-  { slotId: 'college_top', pageLabelAr: 'معلومات الكلية', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
-  { slotId: 'college_mid_1', pageLabelAr: 'معلومات الكلية', positionLabelAr: 'بين «نظرة عامة» و«نظام الدراسة»', slotIndex: 1, kind: 'mid' },
-  { slotId: 'college_mid_2', pageLabelAr: 'معلومات الكلية', positionLabelAr: 'قبل «نصائح توجيهية للطلاب المستجدين»', slotIndex: 2, kind: 'mid' },
-  { slotId: 'subjects_top', pageLabelAr: 'المواد الدراسية', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
-  { slotId: 'subjects_mid_1', pageLabelAr: 'المواد الدراسية', positionLabelAr: 'بعد أول 3 مواد (عند توفر أكثر من 3)', slotIndex: 1, kind: 'mid' },
-  { slotId: 'subjects_mid_2', pageLabelAr: 'المواد الدراسية', positionLabelAr: 'بعد المادة السادسة (عند توفر أكثر من 6)', slotIndex: 2, kind: 'mid' },
-  { slotId: 'subject_detail_top', pageLabelAr: 'تفاصيل المادة', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
-  { slotId: 'resources_top', pageLabelAr: 'مصادر الدراسة', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
-  { slotId: 'resources_mid_1', pageLabelAr: 'مصادر الدراسة', positionLabelAr: 'بعد أول 4 مصادر (عند توفر 5 فأكثر)', slotIndex: 1, kind: 'mid' },
-  { slotId: 'schedule_top', pageLabelAr: 'جدول المحاضرات', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
-  { slotId: 'schedule_mid_1', pageLabelAr: 'جدول المحاضرات', positionLabelAr: 'بين التقويم ولوحة اليوم المحدد (أو منتصف القائمة)', slotIndex: 1, kind: 'mid' },
-  { slotId: 'articles_top', pageLabelAr: 'المقالات والأبحاث', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
-  { slotId: 'articles_mid_1', pageLabelAr: 'المقالات والأبحاث', positionLabelAr: 'بعد أول 3 مقالات (عند توفر 5 فأكثر)', slotIndex: 1, kind: 'mid' },
-  { slotId: 'dictionary_top', pageLabelAr: 'فهرس المصطلحات الطبية', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
-  { slotId: 'dictionary_mid_1', pageLabelAr: 'فهرس المصطلحات الطبية', positionLabelAr: 'بعد المصطلح التاسع', slotIndex: 1, kind: 'mid' },
-  { slotId: 'dictionary_mid_2', pageLabelAr: 'فهرس المصطلحات الطبية', positionLabelAr: 'بعد المصطلح الثامن عشر', slotIndex: 2, kind: 'mid' },
-  { slotId: 'videos_top', pageLabelAr: 'المكتبة المرئية', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
-  { slotId: 'videos_mid_1', pageLabelAr: 'المكتبة المرئية', positionLabelAr: 'بعد أول 3 فيديوهات (عند توفر 5 فأكثر)', slotIndex: 1, kind: 'mid' },
-  { slotId: 'innova_top', pageLabelAr: 'جمعية إنوفا INNOVA', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
-  { slotId: 'innova_mid_1', pageLabelAr: 'جمعية إنوفا INNOVA', positionLabelAr: 'بين أعضاء المجلس والمقالات والفعاليات', slotIndex: 1, kind: 'mid' },
+  { slotId: 'landing_top', pageKey: 'landing', pageLabelAr: 'الصفحة الترحيبية', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
+  { slotId: 'home_top', pageKey: 'home', pageLabelAr: 'لوحة تحكم دليلك', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
+  { slotId: 'home_mid_1', pageKey: 'home', pageLabelAr: 'لوحة تحكم دليلك', positionLabelAr: 'بين بطاقة الجدول وبطاقات الأقسام الثلاثة', slotIndex: 1, kind: 'mid' },
+  { slotId: 'home_mid_2', pageKey: 'home', pageLabelAr: 'لوحة تحكم دليلك', positionLabelAr: 'بين الأقسام الثلاثة والمواد الدراسية السريعة', slotIndex: 2, kind: 'mid' },
+  { slotId: 'college_top', pageKey: 'college', pageLabelAr: 'معلومات الكلية', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
+  { slotId: 'college_mid_1', pageKey: 'college', pageLabelAr: 'معلومات الكلية', positionLabelAr: 'بين «نظرة عامة» و«نظام الدراسة»', slotIndex: 1, kind: 'mid' },
+  { slotId: 'college_mid_2', pageKey: 'college', pageLabelAr: 'معلومات الكلية', positionLabelAr: 'قبل «نصائح توجيهية للطلاب المستجدين»', slotIndex: 2, kind: 'mid' },
+  { slotId: 'subjects_top', pageKey: 'subjects', pageLabelAr: 'المواد الدراسية', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
+  { slotId: 'subjects_mid_1', pageKey: 'subjects', pageLabelAr: 'المواد الدراسية', positionLabelAr: 'بعد أول 3 مواد (عند توفر أكثر من 3)', slotIndex: 1, kind: 'mid' },
+  { slotId: 'subjects_mid_2', pageKey: 'subjects', pageLabelAr: 'المواد الدراسية', positionLabelAr: 'بعد المادة السادسة (عند توفر أكثر من 6)', slotIndex: 2, kind: 'mid' },
+  { slotId: 'subject_detail_top', pageKey: 'subject_detail', pageLabelAr: 'تفاصيل المادة', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
+  { slotId: 'resources_top', pageKey: 'resources', pageLabelAr: 'مصادر الدراسة', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
+  { slotId: 'resources_mid_1', pageKey: 'resources', pageLabelAr: 'مصادر الدراسة', positionLabelAr: 'بعد أول 4 مصادر (عند توفر 5 فأكثر)', slotIndex: 1, kind: 'mid' },
+  { slotId: 'schedule_top', pageKey: 'schedule', pageLabelAr: 'جدول المحاضرات', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
+  { slotId: 'schedule_mid_1', pageKey: 'schedule', pageLabelAr: 'جدول المحاضرات', positionLabelAr: 'بين التقويم ولوحة اليوم المحدد (أو منتصف القائمة)', slotIndex: 1, kind: 'mid' },
+  { slotId: 'articles_top', pageKey: 'articles', pageLabelAr: 'المقالات والأبحاث', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
+  { slotId: 'articles_mid_1', pageKey: 'articles', pageLabelAr: 'المقالات والأبحاث', positionLabelAr: 'بعد أول 3 مقالات (عند توفر 5 فأكثر)', slotIndex: 1, kind: 'mid' },
+  { slotId: 'dictionary_top', pageKey: 'dictionary', pageLabelAr: 'فهرس المصطلحات الطبية', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
+  { slotId: 'dictionary_mid_1', pageKey: 'dictionary', pageLabelAr: 'فهرس المصطلحات الطبية', positionLabelAr: 'بعد المصطلح التاسع', slotIndex: 1, kind: 'mid' },
+  { slotId: 'dictionary_mid_2', pageKey: 'dictionary', pageLabelAr: 'فهرس المصطلحات الطبية', positionLabelAr: 'بعد المصطلح الثامن عشر', slotIndex: 2, kind: 'mid' },
+  { slotId: 'videos_top', pageKey: 'videos', pageLabelAr: 'المكتبة المرئية', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
+  { slotId: 'videos_mid_1', pageKey: 'videos', pageLabelAr: 'المكتبة المرئية', positionLabelAr: 'بعد أول 3 فيديوهات (عند توفر 5 فأكثر)', slotIndex: 1, kind: 'mid' },
+  { slotId: 'innova_top', pageKey: 'innova', pageLabelAr: 'جمعية إنوفا INNOVA', positionLabelAr: 'أعلى الصفحة (أسفل شريط الأخبار)', slotIndex: 0, kind: 'top' },
+  { slotId: 'innova_mid_1', pageKey: 'innova', pageLabelAr: 'جمعية إنوفا INNOVA', positionLabelAr: 'بين أعضاء المجلس والمقالات والفعاليات', slotIndex: 1, kind: 'mid' },
 ];
+
+export const SLOT_TO_PAGE_KEY: Record<AdSlotId, AdPageKey> = AD_SLOT_DIRECTORY.reduce(
+  (acc, slot) => {
+    acc[slot.slotId] = slot.pageKey;
+    return acc;
+  },
+  {} as Record<AdSlotId, AdPageKey>
+);
+
+export const AD_PAGE_DIRECTORY: AdPageDescriptor[] = AD_PAGE_KEYS.map((pageKey) => {
+  const slots = AD_SLOT_DIRECTORY.filter((slot) => slot.pageKey === pageKey);
+  return {
+    pageKey,
+    labelAr: slots[0]?.pageLabelAr || pageKey,
+    slots,
+  };
+});
+
+export function isAdPageKey(value: unknown): value is AdPageKey {
+  return typeof value === 'string' && AD_PAGE_KEY_SET.has(value);
+}
+
+export function getAdPageKeyForSlot(slotId: AdSlotId): AdPageKey {
+  return SLOT_TO_PAGE_KEY[slotId];
+}
+
+export function normalizeAdSlotSizePx(value: unknown): number {
+  const num = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN;
+  if (!Number.isFinite(num)) return DEFAULT_AD_SLOT_SIZE_PX;
+  return Math.max(MIN_AD_SLOT_SIZE_PX, Math.min(MAX_AD_SLOT_SIZE_PX, Math.round(num)));
+}
+
+export function validateAdSlotSizePx(
+  value: unknown
+): { valid: true; value: number } | { valid: false; error: string } {
+  const raw =
+    typeof value === 'number'
+      ? value
+      : typeof value === 'string' && value.trim() !== ''
+      ? Number(value.trim())
+      : NaN;
+  if (!Number.isFinite(raw)) {
+    return { valid: false, error: 'يرجى إدخال حجم رقمي صالح بالبكسل.' };
+  }
+  const rounded = Math.round(raw);
+  if (rounded < MIN_AD_SLOT_SIZE_PX || rounded > MAX_AD_SLOT_SIZE_PX) {
+    return {
+      valid: false,
+      error: `يجب أن يكون حجم النافذة الإعلانية بين ${MIN_AD_SLOT_SIZE_PX} و ${MAX_AD_SLOT_SIZE_PX} بكسل.`,
+    };
+  }
+  return { valid: true, value: rounded };
+}
+
+export function normalizeDisabledAdPages(value: unknown): AdPageKey[] {
+  if (!Array.isArray(value)) return [];
+  const unique = new Set<AdPageKey>();
+  for (const item of value) {
+    if (isAdPageKey(item)) {
+      unique.add(item);
+    }
+  }
+  return AD_PAGE_KEYS.filter((key) => unique.has(key));
+}
+
+export function normalizeRawAdSettings(raw?: Record<string, unknown> | null): AdSettingsData {
+  if (!raw || typeof raw !== 'object') {
+    return { ...DEFAULT_AD_SETTINGS, disabledPages: [] };
+  }
+  return {
+    id: AD_SETTINGS_DOC_ID,
+    enabled: raw.enabled !== false,
+    slotSizePx: normalizeAdSlotSizePx(raw.slotSizePx),
+    disabledPages: normalizeDisabledAdPages(raw.disabledPages),
+    updatedAt:
+      typeof raw.updatedAt === 'string' && raw.updatedAt.trim()
+        ? raw.updatedAt.trim()
+        : DEFAULT_AD_SETTINGS.updatedAt,
+  };
+}
+
+export function isAdPageEnabled(
+  pageOrSlot: AdPageKey | AdSlotId,
+  disabledPages?: readonly AdPageKey[]
+): boolean {
+  if (!disabledPages || disabledPages.length === 0) return true;
+  const pageKey = isAdPageKey(pageOrSlot) ? pageOrSlot : getAdPageKeyForSlot(pageOrSlot);
+  return !disabledPages.includes(pageKey);
+}
 
 const AD_ID_REGEX = /^[a-zA-Z0-9_\-]+$/;
 
@@ -339,14 +466,7 @@ export function ensureAdCollectionsRegistered(force = false): void {
     docId: AD_SETTINGS_DOC_ID,
     defaultValue: DEFAULT_AD_SETTINGS,
     isArray: false,
-    normalizeItem: (_id, raw) => ({
-      id: AD_SETTINGS_DOC_ID,
-      enabled: raw.enabled !== false,
-      updatedAt:
-        typeof raw.updatedAt === 'string' && raw.updatedAt
-          ? raw.updatedAt
-          : DEFAULT_AD_SETTINGS.updatedAt,
-    }),
+    normalizeItem: (_id, raw) => normalizeRawAdSettings(raw),
   });
 
   DataSyncService.registerCollection<AdBannerItem[]>({

@@ -3,7 +3,11 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ExternalLink, ImageOff } from 'lucide-react';
 import { AdSlotId } from '../../types';
 import { useAds } from '../../contexts/AdsContext';
-import { hasValidAdCta, MIN_AD_DURATION_SECONDS } from '../../services/adValidation';
+import {
+  hasValidAdCta,
+  MIN_AD_DURATION_SECONDS,
+  normalizeAdSlotSizePx,
+} from '../../services/adValidation';
 
 export interface AdSlotProps {
   slotId: AdSlotId;
@@ -26,6 +30,8 @@ export const AdSlot: React.FC<AdSlotProps> = ({
   const {
     activeAds,
     isEnabled,
+    slotSizePx,
+    isPageEnabled,
     claimSlotAdIndex,
     setSlotAdIndex,
     advanceSlotAdIndex,
@@ -36,7 +42,10 @@ export const AdSlot: React.FC<AdSlotProps> = ({
   } = useAds();
 
   const total = activeAds.length;
-  const shouldRender = isEnabled && total > 0 && slotIndex < total;
+  const pageEnabled = isPageEnabled(slotId);
+  const shouldRender = isEnabled && pageEnabled && total > 0 && slotIndex < total;
+  const resolvedSizePx = normalizeAdSlotSizePx(slotSizePx);
+  const isCompact = resolvedSizePx < 240;
   const deterministicInitial = total > 0 ? slotIndex % total : 0;
 
   const [currentIndex, setCurrentIndex] = useState<number>(deterministicInitial);
@@ -220,9 +229,19 @@ export const AdSlot: React.FC<AdSlotProps> = ({
         }
       }}
     >
-      <div className="w-full max-w-[420px] mx-auto rounded-3xl bg-white dark:bg-[#09204a] border border-[#BCEBFF]/80 dark:border-[#16958E]/35 shadow-sm p-2.5 sm:p-3 space-y-2.5">
+      <div
+        data-ad-size={resolvedSizePx}
+        style={{ maxWidth: `min(100%, ${resolvedSizePx}px)` }}
+        className={`w-full mx-auto bg-white dark:bg-[#09204a] border border-[#BCEBFF]/80 dark:border-[#16958E]/35 shadow-sm ${
+          isCompact ? 'rounded-2xl p-1.5 space-y-1.5' : 'rounded-3xl p-2.5 sm:p-3 space-y-2.5'
+        }`}
+      >
         {/* Strictly 1:1 Square Ad Media Frame */}
-        <div className="relative w-full aspect-square rounded-2xl overflow-hidden bg-slate-100 dark:bg-[#071A3D]">
+        <div
+          className={`relative w-full aspect-square overflow-hidden bg-slate-100 dark:bg-[#071A3D] ${
+            isCompact ? 'rounded-xl' : 'rounded-2xl'
+          }`}
+        >
           <AnimatePresence mode="sync" initial={false}>
             <motion.div
               key={currentAd.id}
@@ -259,7 +278,13 @@ export const AdSlot: React.FC<AdSlotProps> = ({
           </AnimatePresence>
 
           {/* Subtle, Clear Disclosure Label */}
-          <span className="absolute top-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-lg bg-[#071A3D]/80 text-white text-[11px] font-bold tracking-wide backdrop-blur-sm border border-white/15 pointer-events-none select-none">
+          <span
+            className={`absolute z-10 rounded-lg bg-[#071A3D]/80 text-white font-bold tracking-wide backdrop-blur-sm border border-white/15 pointer-events-none select-none ${
+              isCompact
+                ? 'top-1.5 right-1.5 px-1.5 py-0.5 text-[10px]'
+                : 'top-2.5 right-2.5 px-2.5 py-0.5 text-[11px]'
+            }`}
+          >
             إعلان
           </span>
         </div>
@@ -321,10 +346,17 @@ export const AdSlot: React.FC<AdSlotProps> = ({
             target="_blank"
             rel="noopener noreferrer sponsored"
             onClick={() => recordClick(currentAd.id)}
-            className="w-full min-h-[44px] px-4 py-3 rounded-2xl bg-[#071A3D] hover:bg-[#16958E] dark:bg-[#16958E] dark:hover:bg-[#127d77] text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors duration-200 shadow-sm active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16958E] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#09204a]"
+            className={`w-full bg-[#071A3D] hover:bg-[#16958E] dark:bg-[#16958E] dark:hover:bg-[#127d77] text-white font-bold flex items-center justify-center transition-colors duration-200 shadow-sm active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16958E] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#09204a] ${
+              isCompact
+                ? 'min-h-[38px] px-2.5 py-2 rounded-xl text-xs gap-1.5'
+                : 'min-h-[44px] px-4 py-3 rounded-2xl text-sm gap-2'
+            }`}
           >
             <span className="truncate">{currentAd.buttonText}</span>
-            <ExternalLink className="w-4 h-4 flex-shrink-0 text-[#BCEBFF]" aria-hidden="true" />
+            <ExternalLink
+              className={`${isCompact ? 'w-3.5 h-3.5' : 'w-4 h-4'} flex-shrink-0 text-[#BCEBFF]`}
+              aria-hidden="true"
+            />
           </a>
         )}
       </div>

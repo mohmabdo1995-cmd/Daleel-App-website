@@ -407,11 +407,21 @@
     },
     "ad_settings": {
       "title": "Advertising Slots Global Settings",
-      "description": "Global master enable/disable toggle for the site-wide square advertising slots system",
+      "description": "Global master toggle, custom square box size, and per-page visibility controls for the site-wide advertising slots system",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128, "pattern": "^global$", "description": "Singleton document identifier (global)" },
         "enabled": { "type": "boolean", "description": "Master switch controlling whether ad slots render across public pages" },
+        "slotSizePx": { "type": "integer", "minimum": 120, "maximum": 1200, "description": "Maximum square ad box width in pixels (120 to 1200, default 420); automatically clamped to 100% of container width on smaller screens" },
+        "disabledPages": {
+          "type": "array",
+          "maxItems": 11,
+          "items": {
+            "type": "string",
+            "enum": ["landing", "home", "college", "subjects", "subject_detail", "resources", "schedule", "articles", "dictionary", "videos", "innova"]
+          },
+          "description": "Optional list of public page keys where ad slots are hidden (empty means all pages enabled)"
+        },
         "updatedAt": { "type": "string", "minLength": 1, "maxLength": 50, "description": "Last update ISO timestamp" }
       },
       "required": ["id", "enabled", "updatedAt"]

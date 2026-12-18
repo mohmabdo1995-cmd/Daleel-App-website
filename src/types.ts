@@ -254,11 +254,26 @@ export type AdSlotId =
   | 'innova_top'
   | 'innova_mid_1';
 
+export type AdPageKey =
+  | 'landing'
+  | 'home'
+  | 'college'
+  | 'subjects'
+  | 'subject_detail'
+  | 'resources'
+  | 'schedule'
+  | 'articles'
+  | 'dictionary'
+  | 'videos'
+  | 'innova';
+
 export type AdScheduleStatus = 'active' | 'paused' | 'scheduled' | 'expired';
 
 export interface AdSettingsData {
   id: string;
   enabled: boolean;
+  slotSizePx: number;
+  disabledPages: AdPageKey[];
   updatedAt: string;
 }
 

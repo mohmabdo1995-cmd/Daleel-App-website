@@ -7,12 +7,16 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { AdBannerItem, AdSettingsData } from '../types';
+import { AdBannerItem, AdPageKey, AdSettingsData, AdSlotId } from '../types';
 import {
   AdService,
   DEFAULT_AD_SETTINGS,
+  DEFAULT_AD_SLOT_SIZE_PX,
   ensureAdCollectionsRegistered,
+  getAdPageKeyForSlot,
+  isAdPageKey,
   isAdPubliclyVisible,
+  normalizeAdSlotSizePx,
   pickInitialSlotAdIndex,
   pickNextNonDuplicateAdIndex,
 } from '../services/adService';
@@ -20,6 +24,9 @@ import {
 export interface AdsContextValue {
   activeAds: AdBannerItem[];
   isEnabled: boolean;
+  slotSizePx: number;
+  disabledPages: AdPageKey[];
+  isPageEnabled: (slotOrPage: AdSlotId | AdPageKey) => boolean;
   claimSlotAdIndex: (slotId: string, slotIndex: number, totalAds: number) => number;
   setSlotAdIndex: (slotId: string, adIndex: number) => void;
   advanceSlotAdIndex: (slotId: string, currentIndex: number, totalAds: number) => number;
@@ -32,6 +39,9 @@ export interface AdsContextValue {
 const NOOP_CONTEXT: AdsContextValue = {
   activeAds: [],
   isEnabled: false,
+  slotSizePx: DEFAULT_AD_SLOT_SIZE_PX,
+  disabledPages: [],
+  isPageEnabled: () => false,
   claimSlotAdIndex: () => 0,
   setSlotAdIndex: () => {},
   advanceSlotAdIndex: () => 0,
@@ -200,10 +210,25 @@ export const AdsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     void AdService.recordAdClick(adId);
   }, []);
 
+  const slotSizePx = normalizeAdSlotSizePx(settings.slotSizePx);
+  const disabledPages = settings.disabledPages;
+  const disabledPagesSet = useMemo(() => new Set<AdPageKey>(disabledPages), [disabledPages]);
+
+  const isPageEnabled = useCallback(
+    (slotOrPage: AdSlotId | AdPageKey): boolean => {
+      const pageKey = isAdPageKey(slotOrPage) ? slotOrPage : getAdPageKeyForSlot(slotOrPage);
+      return !disabledPagesSet.has(pageKey);
+    },
+    [disabledPagesSet]
+  );
+
   const value = useMemo<AdsContextValue>(
     () => ({
       activeAds,
       isEnabled: settings.enabled,
+      slotSizePx,
+      disabledPages,
+      isPageEnabled,
       claimSlotAdIndex,
       setSlotAdIndex,
       advanceSlotAdIndex,
@@ -215,6 +240,9 @@ export const AdsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [
       activeAds,
       settings.enabled,
+      slotSizePx,
+      disabledPages,
+      isPageEnabled,
       claimSlotAdIndex,
       setSlotAdIndex,
       advanceSlotAdIndex,

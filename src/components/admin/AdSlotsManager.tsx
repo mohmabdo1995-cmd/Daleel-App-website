@@ -16,10 +16,13 @@ import {
   ImageIcon,
   Loader2,
   MapPin,
+  Maximize2,
   Megaphone,
+  Minus,
   MousePointerClick,
   Plus,
   RefreshCw,
+  RotateCcw,
   Save,
   ShieldCheck,
   Trash2,
@@ -28,23 +31,32 @@ import {
 } from 'lucide-react';
 import {
   AdBannerItem,
+  AdPageKey,
   AdScheduleStatus,
   AdSettingsData,
   AdStatsItem,
 } from '../../types';
 import {
+  AD_PAGE_DIRECTORY,
+  AD_PAGE_KEYS,
   AD_SLOT_DIRECTORY,
+  AD_SLOT_SIZE_PRESETS,
   AdService,
   DEFAULT_AD_DURATION_SECONDS,
   DEFAULT_AD_SETTINGS,
+  DEFAULT_AD_SLOT_SIZE_PX,
   formatIsoToDateTimeLocal,
   getAdScheduleStatus,
   hasValidAdCta,
   MAX_AD_ALT_LENGTH,
   MAX_AD_BUTTON_TEXT_LENGTH,
   MAX_AD_DURATION_SECONDS,
+  MAX_AD_SLOT_SIZE_PX,
   MIN_AD_DURATION_SECONDS,
+  MIN_AD_SLOT_SIZE_PX,
   normalizeAdDateForStorage,
+  normalizeAdSlotSizePx,
+  validateAdSlotSizePx,
 } from '../../services/adService';
 import {
   formatBytesLabel,
@@ -110,6 +122,12 @@ export const AdSlotsManager: React.FC<AdSlotsManagerProps> = ({
   const [statsMap, setStatsMap] = useState<Record<string, AdStatsItem>>({});
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isTogglingGlobal, setIsTogglingGlobal] = useState<boolean>(false);
+  const [draftSizeInput, setDraftSizeInput] = useState<string>(String(DEFAULT_AD_SLOT_SIZE_PX));
+  const [sizeError, setSizeError] = useState<string | null>(null);
+  const [isSavingSize, setIsSavingSize] = useState<boolean>(false);
+  const [togglingPageKey, setTogglingPageKey] = useState<
+    AdPageKey | 'all_on' | 'all_off' | null
+  >(null);
   const [togglingAdId, setTogglingAdId] = useState<string | null>(null);
   const [isReordering, setIsReordering] = useState<boolean>(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -117,7 +135,7 @@ export const AdSlotsManager: React.FC<AdSlotsManagerProps> = ({
   const [draggedAdId, setDraggedAdId] = useState<string | null>(null);
   const [dragOverAdId, setDragOverAdId] = useState<string | null>(null);
   const [brokenThumbIds, setBrokenThumbIds] = useState<Record<string, string>>({});
-  const [showSlotMap, setShowSlotMap] = useState<boolean>(false);
+  const [showSlotMap, setShowSlotMap] = useState<boolean>(true);
 
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; message: string } | null>(
     null
@@ -181,6 +199,8 @@ export const AdSlotsManager: React.FC<AdSlotsManagerProps> = ({
       setAds(result.ads);
       setStatsMap(result.statsMap);
       setSettings(result.settings);
+      setDraftSizeInput(String(normalizeAdSlotSizePx(result.settings.slotSizePx)));
+      setSizeError(null);
       onCountChangeRef.current?.(result.ads.length);
     } catch (err) {
       reportError(
@@ -194,6 +214,13 @@ export const AdSlotsManager: React.FC<AdSlotsManagerProps> = ({
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
+
+  const formatActionError = (err: unknown, fallback: string): string => {
+    if (err instanceof Error && err.message && !err.message.trim().startsWith('{')) {
+      return err.message;
+    }
+    return mapFirestoreErrorToArabic(err, fallback);
+  };
 
   const handleVerifyGoogle = async () => {
     setIsVerifyingGoogle(true);
@@ -218,7 +245,16 @@ export const AdSlotsManager: React.FC<AdSlotsManagerProps> = ({
     setIsTogglingGlobal(true);
     setBanner(null);
     try {
-      const updated = await AdService.updateAdSettings(nextEnabled);
+      const updated = await AdService.updateAdSettings(
+        { enabled: nextEnabled },
+        settings,
+        {
+          action: nextEnabled ? 'تفعيل النوافذ الإعلانية' : 'إيقاف النوافذ الإعلانية',
+          details: nextEnabled
+            ? 'تم تفعيل العرض العام للإعلانات.'
+            : 'تم إيقاف عرض جميع النوافذ الإعلانية.',
+        }
+      );
       setSettings(updated);
       reportSuccess(
         updated.enabled
@@ -227,10 +263,119 @@ export const AdSlotsManager: React.FC<AdSlotsManagerProps> = ({
       );
     } catch (err) {
       reportError(
-        mapFirestoreErrorToArabic(err, 'تعذر تحديث حالة التفعيل العامة للإعلانات.')
+        formatActionError(err, 'تعذر تحديث حالة التفعيل العامة للإعلانات.')
       );
     } finally {
       setIsTogglingGlobal(false);
+    }
+  };
+
+  const handleSaveSlotSize = async (overridePx?: number) => {
+    const candidate = overridePx !== undefined ? overridePx : draftSizeInput;
+    const checked = validateAdSlotSizePx(candidate);
+    if (checked.valid === false) {
+      setSizeError(checked.error);
+      return;
+    }
+    setSizeError(null);
+    setDraftSizeInput(String(checked.value));
+    if (checked.value === settings.slotSizePx) {
+      return;
+    }
+
+    setIsSavingSize(true);
+    setBanner(null);
+    try {
+      const updated = await AdService.updateAdSettings(
+        { slotSizePx: checked.value },
+        settings,
+        {
+          action: 'تعديل حجم النافذة الإعلانية',
+          details: `تم ضبط عرض مربع الإعلان إلى ${checked.value} × ${checked.value} بكسل.`,
+        }
+      );
+      setSettings(updated);
+      setDraftSizeInput(String(updated.slotSizePx));
+      reportSuccess(`تم حفظ حجم النافذة الإعلانية (${updated.slotSizePx} × ${updated.slotSizePx} بكسل).`);
+    } catch (err) {
+      reportError(formatActionError(err, 'تعذر حفظ حجم النافذة الإعلانية.'));
+    } finally {
+      setIsSavingSize(false);
+    }
+  };
+
+  const handleStepDraftSize = (delta: number) => {
+    const currentParsed = Number(draftSizeInput);
+    const base = Number.isFinite(currentParsed) ? currentParsed : settings.slotSizePx;
+    const next = Math.max(MIN_AD_SLOT_SIZE_PX, Math.min(MAX_AD_SLOT_SIZE_PX, Math.round(base + delta)));
+    setDraftSizeInput(String(next));
+    setSizeError(null);
+  };
+
+  const handleTogglePageVisibility = async (pageKey: AdPageKey, pageLabelAr: string) => {
+    if (togglingPageKey !== null || isTogglingGlobal || isLoading) return;
+    const isCurrentlyDisabled = settings.disabledPages.includes(pageKey);
+    const nextDisabled = isCurrentlyDisabled
+      ? settings.disabledPages.filter((key) => key !== pageKey)
+      : [...settings.disabledPages, pageKey];
+
+    setTogglingPageKey(pageKey);
+    setBanner(null);
+    try {
+      const updated = await AdService.updateAdSettings(
+        { disabledPages: nextDisabled },
+        settings,
+        {
+          action: isCurrentlyDisabled ? 'تفعيل إعلانات صفحة' : 'إيقاف إعلانات صفحة',
+          details: `${isCurrentlyDisabled ? 'تشغيل' : 'إيقاف'} ظهور الإعلانات في صفحة «${pageLabelAr}».`,
+        }
+      );
+      setSettings(updated);
+      reportSuccess(
+        isCurrentlyDisabled
+          ? `تم تشغيل ظهور الإعلانات في صفحة «${pageLabelAr}».`
+          : `تم إيقاف ظهور الإعلانات في صفحة «${pageLabelAr}».`
+      );
+    } catch (err) {
+      reportError(
+        formatActionError(err, `تعذر تحديث حالة الإعلانات في صفحة «${pageLabelAr}».`)
+      );
+    } finally {
+      setTogglingPageKey(null);
+    }
+  };
+
+  const handleSetAllPagesVisibility = async (enableAll: boolean) => {
+    if (togglingPageKey !== null || isTogglingGlobal || isLoading) return;
+    const nextDisabled: AdPageKey[] = enableAll ? [] : [...AD_PAGE_KEYS];
+    const alreadyMatches = enableAll
+      ? settings.disabledPages.length === 0
+      : settings.disabledPages.length === AD_PAGE_KEYS.length;
+    if (alreadyMatches) return;
+
+    setTogglingPageKey(enableAll ? 'all_on' : 'all_off');
+    setBanner(null);
+    try {
+      const updated = await AdService.updateAdSettings(
+        { disabledPages: nextDisabled },
+        settings,
+        {
+          action: enableAll ? 'تفعيل إعلانات جميع الصفحات' : 'إيقاف إعلانات جميع الصفحات',
+          details: enableAll
+            ? 'تم تشغيل ظهور الإعلانات في جميع صفحات المنصة.'
+            : 'تم إيقاف ظهور الإعلانات في جميع صفحات المنصة بشكل فردي.',
+        }
+      );
+      setSettings(updated);
+      reportSuccess(
+        enableAll
+          ? 'تم تشغيل ظهور الإعلانات في جميع الصفحات.'
+          : 'تم إيقاف ظهور الإعلانات في جميع الصفحات.'
+      );
+    } catch (err) {
+      reportError(formatActionError(err, 'تعذر تحديث إعدادات ظهور الإعلانات للصفحات.'));
+    } finally {
+      setTogglingPageKey(null);
     }
   };
 
@@ -463,6 +608,29 @@ export const AdSlotsManager: React.FC<AdSlotsManagerProps> = ({
 
   const previewHasCta = hasValidAdCta({ buttonText, buttonUrl });
 
+  const disabledPagesSet = useMemo(
+    () => new Set<AdPageKey>(settings.disabledPages),
+    [settings.disabledPages]
+  );
+  const enabledPagesCount = AD_PAGE_DIRECTORY.length - disabledPagesSet.size;
+  const savedSlotSizePx = normalizeAdSlotSizePx(settings.slotSizePx);
+  const draftSizeValidation = useMemo(
+    () => validateAdSlotSizePx(draftSizeInput),
+    [draftSizeInput]
+  );
+  const previewSlotSizePx = draftSizeValidation.valid
+    ? draftSizeValidation.value
+    : normalizeAdSlotSizePx(draftSizeInput);
+  const hasUnsavedSizeChange =
+    draftSizeValidation.valid && draftSizeValidation.value !== savedSlotSizePx;
+  const sizePreviewSampleAd = useMemo(
+    () => ads.find((a) => a.active && a.imageUrl.trim()) || ads[0] || null,
+    [ads]
+  );
+  const isSizePreviewSampleBroken = Boolean(
+    sizePreviewSampleAd && brokenThumbIds[sizePreviewSampleAd.id] === sizePreviewSampleAd.imageUrl
+  );
+
   return (
     <div className="space-y-6 text-right" dir="rtl">
       {/* Header Row */}
@@ -562,62 +730,279 @@ export const AdSlotsManager: React.FC<AdSlotsManagerProps> = ({
         </div>
       )}
 
-      {/* Global Master Toggle Card */}
-      <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h3 className="text-base font-extrabold font-tajawal text-[#071A3D]">
-              التفعيل العام للنوافذ الإعلانية
-            </h3>
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-bold border ${
-                settings.enabled
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : 'bg-slate-100 text-slate-700 border-slate-200'
-              }`}
-            >
+      {/* Unified Settings Card: Global Master Toggle + Square Size Control */}
+      <div className="rounded-3xl bg-white border border-slate-200 shadow-sm divide-y divide-slate-200">
+        {/* Global Master Toggle */}
+        <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-base font-extrabold font-tajawal text-[#071A3D]">
+                التفعيل العام للنوافذ الإعلانية
+              </h3>
               <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  settings.enabled ? 'bg-emerald-500' : 'bg-slate-400'
+                className={`text-xs font-extrabold ${
+                  settings.enabled ? 'text-emerald-700' : 'text-slate-500'
                 }`}
-              />
-              {settings.enabled ? 'مفعّل' : 'متوقف'}
-            </span>
+              >
+                {settings.enabled ? '· مفعّل' : '· متوقف'}
+              </span>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              {settings.enabled
+                ? disabledPagesSet.size === 0
+                  ? 'جميع النوافذ الإعلانية في الموقع تعمل حالياً وتعرض الإعلانات النشطة ضمن مواعيدها.'
+                  : `النوافذ الإعلانية تعمل حالياً في ${enabledPagesCount} من ${AD_PAGE_DIRECTORY.length} صفحة حسب إعدادات خريطة التوضع أدناه.`
+                : 'تم إيقاف عرض جميع الإعلانات مؤقتاً في الموقع بالكامل دون حذف أي إعلان.'}
+            </p>
           </div>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            {settings.enabled
-              ? 'جميع النوافذ الإعلانية في الموقع تعمل حالياً وتعرض الإعلانات النشطة ضمن مواعيدها.'
-              : 'تم إيقاف عرض جميع الإعلانات مؤقتاً في الموقع بالكامل دون حذف أي إعلان.'}
-          </p>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.enabled}
+            aria-label="تفعيل أو إيقاف النوافذ الإعلانية في الموقع"
+            disabled={isTogglingGlobal || isLoading}
+            onClick={() => void handleToggleGlobal()}
+            className={`min-h-[44px] px-4 py-2 rounded-2xl text-xs font-bold inline-flex items-center gap-3 border transition-colors cursor-pointer disabled:opacity-60 flex-shrink-0 self-start sm:self-center whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16958E] focus-visible:ring-offset-2 ${
+              settings.enabled
+                ? 'bg-[#16958E] text-white border-[#16958E] hover:bg-[#127d77]'
+                : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+            }`}
+          >
+            {isTogglingGlobal ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <span
+                aria-hidden="true"
+                className={`w-9 h-5 rounded-full p-0.5 flex items-center transition-colors ${
+                  settings.enabled ? 'bg-white/30 justify-start' : 'bg-slate-300 justify-end'
+                }`}
+              >
+                <span className="w-4 h-4 rounded-full bg-white shadow-sm block" />
+              </span>
+            )}
+            <span>{settings.enabled ? 'إيقاف جميع الإعلانات' : 'تشغيل جميع الإعلانات'}</span>
+          </button>
         </div>
 
-        <button
-          type="button"
-          role="switch"
-          aria-checked={settings.enabled}
-          aria-label="تفعيل أو إيقاف النوافذ الإعلانية في الموقع"
-          disabled={isTogglingGlobal || isLoading}
-          onClick={() => void handleToggleGlobal()}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-xs font-bold inline-flex items-center gap-3 border transition-colors cursor-pointer disabled:opacity-60 flex-shrink-0 self-start sm:self-center ${
-            settings.enabled
-              ? 'bg-[#16958E] text-white border-[#16958E] hover:bg-[#127d77]'
-              : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
-          }`}
+        {/* Custom Square Ad Box Size Control */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleSaveSlotSize();
+          }}
+          className="p-5 flex flex-col lg:flex-row lg:items-center gap-6"
         >
-          {isTogglingGlobal ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <span
-              aria-hidden="true"
-              className={`w-9 h-5 rounded-full p-0.5 flex items-center transition-colors ${
-                settings.enabled ? 'bg-white/30 justify-start' : 'bg-slate-300 justify-end'
-              }`}
+          <div className="flex-1 min-w-0 space-y-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="space-y-0.5">
+                <h3 className="text-sm sm:text-base font-extrabold font-tajawal text-[#071A3D] inline-flex items-center gap-2">
+                  <Maximize2 className="w-4 h-4 text-[#16958E]" aria-hidden="true" />
+                  <span>حجم النافذة الإعلانية</span>
+                </h3>
+                <p className="text-xs text-slate-500">
+                  يحافظ مربع الإعلان على نسبة 1:1 ويتكيّف تلقائياً مع عرض الشاشات الصغيرة دون تجاوز الحواف.
+                </p>
+              </div>
+              <div className="text-xs font-extrabold text-[#071A3D] tabular-nums flex items-center gap-2">
+                <span dir="ltr">{previewSlotSizePx} × {previewSlotSizePx} px</span>
+                {hasUnsavedSizeChange && (
+                  <span className="text-amber-700 font-bold">· غير محفوظ</span>
+                )}
+              </div>
+            </div>
+
+            {/* Quick Size Presets */}
+            <div
+              className="flex flex-wrap items-center gap-1.5"
+              role="group"
+              aria-label="مقاسات جاهزة للنافذة الإعلانية"
             >
-              <span className="w-4 h-4 rounded-full bg-white shadow-sm block" />
-            </span>
-          )}
-          <span>{settings.enabled ? 'إيقاف جميع الإعلانات' : 'تشغيل جميع الإعلانات'}</span>
-        </button>
+              {AD_SLOT_SIZE_PRESETS.map((preset) => {
+                const isSelected = previewSlotSizePx === preset.px && draftSizeValidation.valid;
+                return (
+                  <button
+                    key={preset.px}
+                    type="button"
+                    disabled={isSavingSize || isLoading}
+                    onClick={() => {
+                      setDraftSizeInput(String(preset.px));
+                      setSizeError(null);
+                    }}
+                    className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16958E] disabled:opacity-60 ${
+                      isSelected
+                        ? 'bg-[#071A3D] text-white'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    {preset.labelAr} ({preset.px})
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Range Slider + Exact Pixel Input */}
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+              <div className="sm:col-span-7 space-y-1">
+                <input
+                  type="range"
+                  dir="ltr"
+                  min={MIN_AD_SLOT_SIZE_PX}
+                  max={MAX_AD_SLOT_SIZE_PX}
+                  step={10}
+                  value={previewSlotSizePx}
+                  disabled={isSavingSize || isLoading}
+                  aria-label="شريط تحديد حجم مربع الإعلان بالبكسل"
+                  onChange={(e) => {
+                    setDraftSizeInput(e.target.value);
+                    setSizeError(null);
+                  }}
+                  className="w-full h-2 accent-[#16958E] cursor-pointer disabled:opacity-60"
+                />
+                <div
+                  dir="ltr"
+                  className="flex items-center justify-between text-[11px] font-bold text-slate-400 tabular-nums"
+                >
+                  <span>{MIN_AD_SLOT_SIZE_PX} px</span>
+                  <span>{DEFAULT_AD_SLOT_SIZE_PX} px</span>
+                  <span>{MAX_AD_SLOT_SIZE_PX} px</span>
+                </div>
+              </div>
+
+              <div className="sm:col-span-5 flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleStepDraftSize(-20)}
+                  disabled={isSavingSize || isLoading || previewSlotSizePx <= MIN_AD_SLOT_SIZE_PX}
+                  aria-label="تصغير حجم الإعلان بمقدار 20 بكسل"
+                  className="min-w-[40px] min-h-[40px] rounded-xl bg-slate-100 hover:bg-slate-200 text-[#071A3D] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+                >
+                  <Minus className="w-4 h-4" />
+                </button>
+                <div className="relative flex-1 min-w-0">
+                  <label htmlFor="ad-slot-size-input" className="sr-only">
+                    الحجم المخصص بالبكسل
+                  </label>
+                  <input
+                    id="ad-slot-size-input"
+                    type="number"
+                    inputMode="numeric"
+                    dir="ltr"
+                    min={MIN_AD_SLOT_SIZE_PX}
+                    max={MAX_AD_SLOT_SIZE_PX}
+                    step={1}
+                    value={draftSizeInput}
+                    disabled={isSavingSize || isLoading}
+                    onChange={(e) => {
+                      setDraftSizeInput(e.target.value);
+                      setSizeError(null);
+                    }}
+                    className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-extrabold text-[#071A3D] text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-[#16958E]"
+                  />
+                </div>
+                <span className="text-xs font-bold text-slate-500 flex-shrink-0">بكسل</span>
+                <button
+                  type="button"
+                  onClick={() => handleStepDraftSize(20)}
+                  disabled={isSavingSize || isLoading || previewSlotSizePx >= MAX_AD_SLOT_SIZE_PX}
+                  aria-label="تكبير حجم الإعلان بمقدار 20 بكسل"
+                  className="min-w-[40px] min-h-[40px] rounded-xl bg-slate-100 hover:bg-slate-200 text-[#071A3D] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {(sizeError || (!draftSizeValidation.valid && draftSizeInput.trim() !== '')) && (
+              <p role="alert" className="text-xs font-bold text-rose-700">
+                {sizeError || (draftSizeValidation.valid === false ? draftSizeValidation.error : '')}
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="submit"
+                disabled={isSavingSize || isLoading || !hasUnsavedSizeChange}
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#071A3D] hover:bg-[#16958E] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16958E] focus-visible:ring-offset-2"
+              >
+                {isSavingSize ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Save className="w-4 h-4" />
+                )}
+                <span>{isSavingSize ? 'جاري الحفظ...' : 'حفظ الحجم'}</span>
+              </button>
+
+              {(savedSlotSizePx !== DEFAULT_AD_SLOT_SIZE_PX ||
+                previewSlotSizePx !== DEFAULT_AD_SLOT_SIZE_PX) && (
+                <button
+                  type="button"
+                  disabled={isSavingSize || isLoading}
+                  onClick={() => {
+                    if (savedSlotSizePx !== DEFAULT_AD_SLOT_SIZE_PX) {
+                      void handleSaveSlotSize(DEFAULT_AD_SLOT_SIZE_PX);
+                    } else {
+                      setDraftSizeInput(String(DEFAULT_AD_SLOT_SIZE_PX));
+                      setSizeError(null);
+                    }
+                  }}
+                  className="min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>استعادة الافتراضي ({DEFAULT_AD_SLOT_SIZE_PX})</span>
+                </button>
+              )}
+
+              <span className="text-[11px] text-slate-500 tabular-nums sm:ms-auto">
+                المحفوظ حالياً: {savedSlotSizePx} بكسل
+              </span>
+            </div>
+          </div>
+
+          {/* Live Proportional Scale Preview */}
+          <div className="lg:w-56 flex-shrink-0 border-t lg:border-t-0 lg:border-r border-slate-200 pt-4 lg:pt-0 lg:pr-6 flex flex-col items-center gap-2.5">
+            <div
+              aria-hidden="true"
+              className="w-36 h-36 rounded-2xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center p-1 overflow-hidden"
+            >
+              <div
+                style={{
+                  width: `${Math.max(10, Math.min(100, (previewSlotSizePx / MAX_AD_SLOT_SIZE_PX) * 100))}%`,
+                }}
+                className="aspect-square rounded-lg overflow-hidden border border-[#16958E]/60 shadow-xs bg-gradient-to-br from-[#071A3D] to-[#16958E] flex items-center justify-center relative"
+              >
+                {sizePreviewSampleAd && !isSizePreviewSampleBroken ? (
+                  <img
+                    src={sizePreviewSampleAd.imageUrl}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    onError={() =>
+                      setBrokenThumbIds((prev) => ({
+                        ...prev,
+                        [sizePreviewSampleAd.id]: sizePreviewSampleAd.imageUrl,
+                      }))
+                    }
+                    className="w-full h-full object-cover block"
+                  />
+                ) : (
+                  previewSlotSizePx >= 260 && (
+                    <span className="text-[10px] font-extrabold text-white/95 select-none">
+                      إعلان
+                    </span>
+                  )
+                )}
+              </div>
+            </div>
+            <div className="text-center space-y-0.5 text-[11px] text-slate-500 tabular-nums">
+              <p className="font-bold text-[#071A3D]">
+                نسبة من عرض {MAX_AD_SLOT_SIZE_PX} بكسل
+              </p>
+              <p>
+                على الجوال (375): {Math.min(previewSlotSizePx, 343)} بكسل
+              </p>
+            </div>
+          </div>
+        </form>
       </div>
 
       {/* Compact Stats Row */}
@@ -933,55 +1318,153 @@ export const AdSlotsManager: React.FC<AdSlotsManagerProps> = ({
         )}
       </div>
 
-      {/* Collapsible Slot Locations Directory */}
-      <div className="rounded-3xl bg-slate-50 border border-slate-200 overflow-hidden">
+      {/* Interactive Per-Page Ad Placement Map */}
+      <div
+        id="ad-page-map"
+        className="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden"
+      >
         <button
           type="button"
           onClick={() => setShowSlotMap((prev) => !prev)}
           aria-expanded={showSlotMap}
-          className="w-full p-4 flex items-center justify-between gap-3 text-right hover:bg-slate-100/70 transition-colors cursor-pointer"
+          className="w-full p-4 sm:px-5 flex items-center justify-between gap-3 text-right hover:bg-slate-50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#16958E]"
         >
-          <div className="flex items-center gap-2.5">
-            <MapPin className="w-4 h-4 text-[#16958E]" />
-            <span className="text-xs sm:text-sm font-extrabold text-[#071A3D]">
-              خريطة مواقع النوافذ الإعلانية الثابتة ({AD_SLOT_DIRECTORY.length} موضعاً)
-            </span>
+          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+            <MapPin className="w-4 h-4 text-[#16958E] flex-shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+            <div className="min-w-0 flex flex-col sm:flex-row sm:items-center sm:gap-2">
+              <span className="text-sm font-extrabold font-tajawal text-[#071A3D]">
+                خريطة توضع الإعلانات والتحكم بالصفحات
+              </span>
+              <span className="text-xs text-slate-500 tabular-nums">
+                {enabledPagesCount} من {AD_PAGE_DIRECTORY.length} صفحة مفعّلة · {AD_SLOT_DIRECTORY.length} موضعاً
+              </span>
+            </div>
           </div>
           {showSlotMap ? (
-            <ChevronUp className="w-4 h-4 text-slate-500" />
+            <ChevronUp className="w-4 h-4 text-slate-500 flex-shrink-0" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-slate-500" />
+            <ChevronDown className="w-4 h-4 text-slate-500 flex-shrink-0" />
           )}
         </button>
 
         {showSlotMap && (
-          <div className="px-4 pb-4 border-t border-slate-200 pt-3">
-            <p className="text-[11px] text-slate-600 mb-3 leading-relaxed">
-              إذا كان عدد الإعلانات النشطة أقل من عدد النوافذ في الصفحة، يعرض النظام النوافذ ذات
-              الأولوية الأعلى فقط (بدءاً بنافذة أعلى الصفحة) دون تكرار نفس الإعلان على نفس الشاشة.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              {AD_SLOT_DIRECTORY.map((slot) => (
-                <div
-                  key={slot.slotId}
-                  className="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-xs"
+          <div className="border-t border-slate-200">
+            <div className="px-4 sm:px-5 py-3 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200">
+              <p className="text-xs text-slate-600 leading-relaxed">
+                أوقف أو شغّل ظهور جميع النوافذ الإعلانية في كل صفحة بشكل مستقل. عند إيقاف صفحة تختفي
+                إعلاناتها بالكامل دون ترك أي فراغ.
+              </p>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <button
+                  type="button"
+                  disabled={
+                    togglingPageKey !== null ||
+                    isTogglingGlobal ||
+                    isLoading ||
+                    disabledPagesSet.size === 0
+                  }
+                  onClick={() => void handleSetAllPagesVisibility(true)}
+                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-[#16958E] text-[#071A3D] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed"
                 >
-                  <div className="min-w-0">
-                    <p className="font-bold text-[#071A3D] truncate">{slot.pageLabelAr}</p>
-                    <p className="text-[11px] text-slate-500 truncate">{slot.positionLabelAr}</p>
-                  </div>
-                  <span
-                    dir="ltr"
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold flex-shrink-0 ${
-                      slot.kind === 'top'
-                        ? 'bg-[#071A3D] text-[#BCEBFF]'
-                        : 'bg-[#BCEBFF]/40 text-[#071A3D]'
+                  {togglingPageKey === 'all_on' ? 'جاري التشغيل...' : 'تشغيل الكل'}
+                </button>
+                <button
+                  type="button"
+                  disabled={
+                    togglingPageKey !== null ||
+                    isTogglingGlobal ||
+                    isLoading ||
+                    disabledPagesSet.size === AD_PAGE_DIRECTORY.length
+                  }
+                  onClick={() => void handleSetAllPagesVisibility(false)}
+                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-rose-300 text-slate-700 hover:text-rose-700 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed"
+                >
+                  {togglingPageKey === 'all_off' ? 'جاري الإيقاف...' : 'إيقاف الكل'}
+                </button>
+              </div>
+            </div>
+
+            {!settings.enabled && (
+              <div className="px-4 sm:px-5 py-2.5 bg-amber-50 border-b border-amber-200 text-xs font-bold text-amber-900">
+                التفعيل العام متوقف حالياً؛ يمكنك تعديل خيارات كل صفحة وستُطبّق تلقائياً فور إعادة تشغيل الإعلانات.
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-slate-200">
+              {AD_PAGE_DIRECTORY.map((page) => {
+                const isPageOn = !disabledPagesSet.has(page.pageKey);
+                const isBusy =
+                  togglingPageKey === page.pageKey ||
+                  togglingPageKey === 'all_on' ||
+                  togglingPageKey === 'all_off';
+                const slotCountLabel =
+                  page.slots.length === 1
+                    ? 'موضع واحد'
+                    : page.slots.length === 2
+                    ? 'موضعان'
+                    : `${page.slots.length} مواضع`;
+
+                return (
+                  <div
+                    key={page.pageKey}
+                    className={`p-4 flex flex-col justify-between gap-2 transition-colors ${
+                      isPageOn ? 'bg-white' : 'bg-slate-50/90'
                     }`}
                   >
-                    {slot.slotId}
-                  </span>
+                    <div className="flex items-center justify-between gap-3">
+                      <p
+                        className={`text-sm font-extrabold truncate ${
+                          isPageOn ? 'text-[#071A3D]' : 'text-slate-500'
+                        }`}
+                      >
+                        {page.labelAr}
+                      </p>
+
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={isPageOn}
+                        aria-label={`${isPageOn ? 'إيقاف' : 'تشغيل'} الإعلانات في صفحة ${page.labelAr}`}
+                        disabled={togglingPageKey !== null || isTogglingGlobal || isLoading}
+                        onClick={() => void handleTogglePageVisibility(page.pageKey, page.labelAr)}
+                        className={`min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16958E] ${
+                          isPageOn
+                            ? 'text-emerald-800 hover:bg-emerald-50'
+                            : 'text-slate-500 hover:bg-slate-200/70'
+                        }`}
+                      >
+                        <span>{isPageOn ? 'مفعّلة' : 'متوقفة'}</span>
+                        {isBusy ? (
+                          <Loader2 className="w-4 h-4 animate-spin text-[#16958E]" />
+                        ) : (
+                          <span
+                            aria-hidden="true"
+                            className={`w-9 h-5 rounded-full p-0.5 flex items-center transition-colors ${
+                              isPageOn ? 'bg-[#16958E] justify-start' : 'bg-slate-300 justify-end'
+                            }`}
+                          >
+                            <span className="w-4 h-4 rounded-full bg-white shadow-sm block" />
+                          </span>
+                        )}
+                      </button>
+                    </div>
+
+                    <p className="text-xs text-slate-600 leading-relaxed tabular-nums">
+                      {slotCountLabel} · {page.slots.map((s) => s.positionLabelAr.replace(' (أسفل شريط الأخبار)', '')).join(' · ')}
+                    </p>
+
+                    <p dir="ltr" className="text-[11px] font-mono text-slate-400 truncate text-left">
+                      {page.slots.map((s) => s.slotId).join(' · ')}
+                    </p>
+                  </div>
+                );
+              })}
+
+              {AD_PAGE_DIRECTORY.length % 2 === 1 && (
+                <div className="hidden md:flex items-center justify-center p-4 bg-slate-50/60 text-xs text-slate-500 text-center leading-relaxed">
+                  عند قلة عدد الإعلانات النشطة تُعرض النوافذ ذات الأولوية الأعلى فقط (بدءاً بالأعلى) دون تكرار.
                 </div>
-              ))}
+              )}
             </div>
           </div>
         )}
@@ -1035,7 +1518,10 @@ export const AdSlotsManager: React.FC<AdSlotsManagerProps> = ({
           {/* Live Preview + Upload */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
             <div className="md:col-span-5">
-              <p className="text-xs font-bold text-[#071A3D] mb-2">معاينة فورية للنافذة</p>
+              <p className="text-xs font-bold text-[#071A3D] mb-2 tabular-nums">
+                معاينة فورية للنافذة ·{' '}
+                <span className="font-normal text-slate-500">الحجم الحالي {savedSlotSizePx} بكسل</span>
+              </p>
               <div className="w-full max-w-[240px] mx-auto rounded-3xl bg-white border border-[#BCEBFF] shadow-sm p-2 space-y-2">
                 <div className="relative w-full aspect-square rounded-2xl overflow-hidden bg-slate-100 flex items-center justify-center">
                   {imageUrl.trim() && !previewImgError ? (

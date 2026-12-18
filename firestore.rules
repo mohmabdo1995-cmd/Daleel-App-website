@@ -477,10 +477,31 @@ service cloud.firestore {
 
     function isValidAdSettings(data, settingId) {
       return data.keys().hasAll(['id', 'enabled', 'updatedAt']) &&
-        data.keys().hasOnly(['id', 'enabled', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'enabled', 'slotSizePx', 'disabledPages', 'updatedAt']) &&
         data.id == 'global' &&
         data.id == settingId &&
         data.enabled is bool &&
+        (!('slotSizePx' in data) || (data.slotSizePx is int && data.slotSizePx >= 120 && data.slotSizePx <= 1200)) &&
+        (!('disabledPages' in data) || (
+          data.disabledPages is list &&
+          data.disabledPages.size() <= 11 &&
+          (data.disabledPages.size() == 0 || (
+            data.disabledPages[0] is string &&
+            data.disabledPages.hasOnly([
+              'landing',
+              'home',
+              'college',
+              'subjects',
+              'subject_detail',
+              'resources',
+              'schedule',
+              'articles',
+              'dictionary',
+              'videos',
+              'innova'
+            ])
+          ))
+        )) &&
         isValidString(data.updatedAt, 1, 50);
     }
 
@@ -766,7 +787,7 @@ service cloud.firestore {
       allow update: if isValidId(settingId) && settingId == 'global' && isAdmin() &&
         isValidAdSettings(incoming(), settingId) &&
         incoming().id == existing().id &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt']);
+        incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'slotSizePx', 'disabledPages', 'updatedAt']);
       allow delete: if isValidId(settingId) && settingId == 'global' && isAdmin();
     }
 

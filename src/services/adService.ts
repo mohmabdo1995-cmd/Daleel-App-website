@@ -18,7 +18,7 @@ import {
   markFirestoreQuotaExceeded,
   OperationType,
 } from './firebase';
-import { AdBannerItem, AdSettingsData, AdStatsItem } from '../types';
+import { AdBannerItem, AdPageKey, AdSettingsData, AdStatsItem } from '../types';
 import { DataSyncService } from './dataSyncService';
 import { FirestoreAuditMetrics } from './smartCache';
 import { MedicalTermsService } from './medicalTermsService';
@@ -31,10 +31,19 @@ import {
   DEFAULT_AD_SETTINGS,
   ensureAdCollectionsRegistered,
   isValidAdId,
+  normalizeDisabledAdPages,
   normalizeRawAdBanner,
+  normalizeRawAdSettings,
   sanitizeAndValidateAdBanner,
   sortAdBanners,
+  validateAdSlotSizePx,
 } from './adValidation';
+
+export interface AdSettingsPatch {
+  enabled?: boolean;
+  slotSizePx?: number;
+  disabledPages?: AdPageKey[];
+}
 
 export * from './adValidation';
 
@@ -104,11 +113,7 @@ export class AdService {
   static subscribeAdSettings(callback: (settings: AdSettingsData) => void): () => void {
     ensureAdCollectionsRegistered();
     return DataSyncService.subscribeCollection<AdSettingsData>('ad_settings', (data) => {
-      callback({
-        id: AD_SETTINGS_DOC_ID,
-        enabled: data?.enabled !== false,
-        updatedAt: data?.updatedAt || DEFAULT_AD_SETTINGS.updatedAt,
-      });
+      callback(normalizeRawAdSettings(data as unknown as Record<string, unknown>));
     });
   }
 
@@ -120,11 +125,48 @@ export class AdService {
     });
   }
 
-  static async updateAdSettings(enabled: boolean): Promise<AdSettingsData> {
+  static async updateAdSettings(
+    patch: AdSettingsPatch,
+    currentSettings?: AdSettingsData,
+    auditNote?: { action: string; details: string }
+  ): Promise<AdSettingsData> {
     ensureAdCollectionsRegistered();
     const isAdmin = await this.isVerifiedAdminSession();
     if (!isAdmin) {
       throw new Error('يجب تسجيل الدخول كمشرف موثّق لتعديل إعدادات النوافذ الإعلانية.');
+    }
+
+    const base = normalizeRawAdSettings(
+      (currentSettings || DEFAULT_AD_SETTINGS) as unknown as Record<string, unknown>
+    );
+
+    const nextEnabled =
+      typeof patch.enabled === 'boolean' ? patch.enabled : base.enabled;
+
+    let nextSlotSizePx = base.slotSizePx;
+    if (patch.slotSizePx !== undefined) {
+      const checked = validateAdSlotSizePx(patch.slotSizePx);
+      if (checked.valid === false) {
+        throw new Error(checked.error);
+      }
+      nextSlotSizePx = checked.value;
+    }
+
+    const nextDisabledPages =
+      patch.disabledPages !== undefined
+        ? normalizeDisabledAdPages(patch.disabledPages)
+        : base.disabledPages;
+
+    const pagesChanged =
+      nextDisabledPages.length !== base.disabledPages.length ||
+      nextDisabledPages.some((key, idx) => key !== base.disabledPages[idx]);
+    const hasChanges =
+      nextEnabled !== base.enabled ||
+      nextSlotSizePx !== base.slotSizePx ||
+      pagesChanged;
+
+    if (currentSettings && !hasChanges) {
+      return base;
     }
 
     const docRef = doc(db, AD_SETTINGS_COLLECTION, AD_SETTINGS_DOC_ID);
@@ -132,20 +174,30 @@ export class AdService {
     const nowIso = new Date().toISOString();
     const payload: AdSettingsData = {
       id: AD_SETTINGS_DOC_ID,
-      enabled: Boolean(enabled),
+      enabled: nextEnabled,
+      slotSizePx: nextSlotSizePx,
+      disabledPages: nextDisabledPages,
       updatedAt: nowIso,
     };
 
+    const updateFields: Record<string, unknown> = { updatedAt: nowIso };
+    if (patch.enabled !== undefined) updateFields.enabled = nextEnabled;
+    if (patch.slotSizePx !== undefined) updateFields.slotSizePx = nextSlotSizePx;
+    if (patch.disabledPages !== undefined) updateFields.disabledPages = nextDisabledPages;
+
     try {
-      const snap = await getDoc(docRef);
-      FirestoreAuditMetrics.recordGetDoc(AD_SETTINGS_COLLECTION, 1, false);
-      if (snap.exists()) {
-        await updateDoc(docRef, {
-          enabled: payload.enabled,
-          updatedAt: payload.updatedAt,
-        });
-      } else {
-        await setDoc(docRef, payload);
+      try {
+        await updateDoc(docRef, updateFields);
+      } catch (updateErr) {
+        const code =
+          typeof updateErr === 'object' && updateErr !== null && 'code' in updateErr
+            ? String((updateErr as { code?: unknown }).code)
+            : '';
+        if (code === 'not-found' || code.endsWith('/not-found')) {
+          await setDoc(docRef, payload);
+        } else {
+          throw updateErr;
+        }
       }
 
       await DataSyncService.recordConfirmedMutation('ad_settings', {
@@ -153,10 +205,18 @@ export class AdService {
         data: payload,
       });
 
-      FirebaseService.addAdminLog(
-        payload.enabled ? 'تفعيل النوافذ الإعلانية' : 'إيقاف النوافذ الإعلانية',
-        payload.enabled ? 'تم تفعيل العرض العام للإعلانات.' : 'تم إيقاف عرض جميع النوافذ الإعلانية.'
-      ).catch(() => {});
+      const logAction =
+        auditNote?.action ||
+        (patch.enabled !== undefined
+          ? nextEnabled
+            ? 'تفعيل النوافذ الإعلانية'
+            : 'إيقاف النوافذ الإعلانية'
+          : 'تحديث إعدادات النوافذ الإعلانية');
+      const logDetails =
+        auditNote?.details ||
+        `الحالة: ${nextEnabled ? 'مفعّل' : 'متوقف'} · الحجم: ${nextSlotSizePx}px · الصفحات الموقوفة: ${nextDisabledPages.length}`;
+
+      FirebaseService.addAdminLog(logAction, logDetails).catch(() => {});
 
       return payload;
     } catch (err) {
@@ -172,7 +232,9 @@ export class AdService {
     ensureAdCollectionsRegistered();
     const isAdmin = await this.isVerifiedAdminSession();
     const fallbackSettingsRes = await DataSyncService.loadCollection<AdSettingsData>('ad_settings');
-    const fallbackSettings = fallbackSettingsRes.data || DEFAULT_AD_SETTINGS;
+    const fallbackSettings = normalizeRawAdSettings(
+      fallbackSettingsRes.data as unknown as Record<string, unknown>
+    );
 
     if (!isAdmin || isFirestoreQuotaExceeded() || isBrowserOffline()) {
       const cachedAds = await DataSyncService.loadCollection<AdBannerItem[]>('ad_banners');
@@ -212,15 +274,8 @@ export class AdService {
       }
 
       const settings: AdSettingsData = settingsSnap.exists()
-        ? {
-            id: AD_SETTINGS_DOC_ID,
-            enabled: (settingsSnap.data() as Record<string, unknown>).enabled !== false,
-            updatedAt: String(
-              (settingsSnap.data() as Record<string, unknown>).updatedAt ||
-                DEFAULT_AD_SETTINGS.updatedAt
-            ),
-          }
-        : DEFAULT_AD_SETTINGS;
+        ? normalizeRawAdSettings(settingsSnap.data() as Record<string, unknown>)
+        : { ...DEFAULT_AD_SETTINGS, disabledPages: [] };
 
       return { ads, statsMap, settings };
     } catch (err) {
