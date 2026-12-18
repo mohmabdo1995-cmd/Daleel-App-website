@@ -493,6 +493,9 @@ const firestoreSyncAdapter: SyncBackendAdapter = {
     if (options?.publishedOnly) {
       constraints.push(where('published', '==', true));
     }
+    if (options?.activeOnly) {
+      constraints.push(where('active', '==', true));
+    }
     if (options?.updatedAfter && options?.updatedAtField) {
       constraints.push(where(options.updatedAtField, '>', options.updatedAfter));
     }

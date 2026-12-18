@@ -4,6 +4,7 @@ import { COLLEGE_INFO } from '../data/academicContent';
 import { GraduationCap, BookOpen, CheckCircle2, Award, Clock, ArrowRight, Lightbulb } from 'lucide-react';
 import { FirebaseService } from '../services/firebase';
 import { CollegeInfoData } from '../types';
+import { AdSlot } from './common/AdSlot';
 
 interface CollegeInfoSectionProps {
   onBack: () => void;
@@ -115,6 +116,8 @@ export const CollegeInfoSection: React.FC<CollegeInfoSectionProps> = ({
           </p>
         </motion.div>
 
+        <AdSlot slotId="college_mid_1" slotIndex={1} />
+
         {/* Credit System Box */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -166,6 +169,9 @@ export const CollegeInfoSection: React.FC<CollegeInfoSectionProps> = ({
         })}
 
         {/* Freshman Survival Tips */}
+        {info.survivalTips && info.survivalTips.length > 0 && (
+          <AdSlot slotId="college_mid_2" slotIndex={2} />
+        )}
         {info.survivalTips && info.survivalTips.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}

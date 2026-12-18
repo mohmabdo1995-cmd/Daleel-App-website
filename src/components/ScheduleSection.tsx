@@ -11,6 +11,7 @@ import {
 import confetti from 'canvas-confetti';
 import { Modal } from './common/Modal';
 import { getDraftState, setDraftState, clearDraftState } from '../services/navigationState';
+import { AdSlot } from './common/AdSlot';
 
 interface ScheduleFormDraft {
   isModalOpen: boolean;
@@ -885,6 +886,8 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
 
           </div>
 
+          <AdSlot slotId="schedule_mid_1" slotIndex={1} />
+
           {/* Selected Day Detailed Panel (أحداث اليوم المحدد) */}
           <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 shadow-md">
             
@@ -1146,10 +1149,8 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                 <span>إضافة محاضرة جديدة</span>
               </button>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <AnimatePresence>
-                {filteredLectures.map((lec) => (
+          ) : (() => {
+            const renderLectureCard = (lec: Lecture) => (
                   <motion.div
                     key={lec.id}
                     layout
@@ -1291,10 +1292,28 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                     </div>
 
                   </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-          )}
+            );
+
+            if (filteredLectures.length >= 6) {
+              return (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <AnimatePresence>{filteredLectures.slice(0, 4).map(renderLectureCard)}</AnimatePresence>
+                  </div>
+                  <AdSlot slotId="schedule_mid_1" slotIndex={1} />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <AnimatePresence>{filteredLectures.slice(4).map(renderLectureCard)}</AnimatePresence>
+                  </div>
+                </div>
+              );
+            }
+
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <AnimatePresence>{filteredLectures.map(renderLectureCard)}</AnimatePresence>
+              </div>
+            );
+          })()}
         </div>
       )}
 

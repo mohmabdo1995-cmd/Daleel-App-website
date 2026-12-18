@@ -468,6 +468,50 @@ service cloud.firestore {
         isValidString(data.updatedAt, 1, 50);
     }
 
+    function isValidAdImageUrl(val) {
+      return isValidString(val, 10, 350000) && (
+        val.matches('^https?://.*') ||
+        val.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$')
+      );
+    }
+
+    function isValidAdSettings(data, settingId) {
+      return data.keys().hasAll(['id', 'enabled', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'enabled', 'updatedAt']) &&
+        data.id == 'global' &&
+        data.id == settingId &&
+        data.enabled is bool &&
+        isValidString(data.updatedAt, 1, 50);
+    }
+
+    function isValidAdBanner(data, adId) {
+      return data.keys().hasAll(['id', 'imageUrl', 'altText', 'buttonText', 'buttonUrl', 'durationSeconds', 'order', 'active', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'imageUrl', 'altText', 'buttonText', 'buttonUrl', 'durationSeconds', 'order', 'active', 'startDate', 'endDate', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == adId &&
+        isValidAdImageUrl(data.imageUrl) &&
+        isValidString(data.altText, 1, 200) &&
+        isValidString(data.buttonText, 0, 60) &&
+        isValidOptionalHttpsUrl(data.buttonUrl, 2000) &&
+        data.durationSeconds is int && data.durationSeconds >= 2 && data.durationSeconds <= 120 &&
+        data.order is int && data.order >= 0 && data.order <= 10000 &&
+        data.active is bool &&
+        (!('startDate' in data) || isValidString(data.startDate, 0, 40)) &&
+        (!('endDate' in data) || isValidString(data.endDate, 0, 40)) &&
+        isValidString(data.createdAt, 1, 50) &&
+        isValidString(data.updatedAt, 1, 50);
+    }
+
+    function isValidAdStats(data, adId) {
+      return data.keys().hasAll(['id', 'views', 'clicks', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'views', 'clicks', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == adId &&
+        data.views is int && data.views >= 0 && data.views <= 1000000000 &&
+        data.clicks is int && data.clicks >= 0 && data.clicks <= 1000000000 &&
+        isValidString(data.updatedAt, 1, 50);
+    }
+
     // --- Admin Access Control & Integrations (Strict Admin Only) ---
     match /admins/{adminId} {
       allow get: if isValidId(adminId) && isVerifiedUser() && (request.auth.uid == adminId || isAdmin());
@@ -711,6 +755,72 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().diff(existing()).affectedKeys().hasOnly(['category', 'title', 'description', 'imageUrl', 'imageStoragePath', 'published', 'eventDate', 'updatedAt']);
       allow delete: if isValidId(contentId) && isAdmin();
+    }
+
+    // --- Square Advertising Slots System (Public Read of Active Ads, Strict Verified Admin Write) ---
+    match /ad_settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'global';
+      allow list: if true;
+      allow create: if isValidId(settingId) && settingId == 'global' && isAdmin() &&
+        isValidAdSettings(incoming(), settingId);
+      allow update: if isValidId(settingId) && settingId == 'global' && isAdmin() &&
+        isValidAdSettings(incoming(), settingId) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt']);
+      allow delete: if isValidId(settingId) && settingId == 'global' && isAdmin();
+    }
+
+    match /ad_banners/{adId} {
+      allow get: if isValidId(adId) && (existing().active == true || isAdmin());
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isValidId(adId) && isAdmin() && isValidAdBanner(incoming(), adId);
+      allow update: if isValidId(adId) && isAdmin() &&
+        isValidAdBanner(incoming(), adId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'imageUrl',
+          'altText',
+          'buttonText',
+          'buttonUrl',
+          'durationSeconds',
+          'order',
+          'active',
+          'startDate',
+          'endDate',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(adId) && isAdmin();
+    }
+
+    match /ad_stats/{adId} {
+      allow get: if isValidId(adId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(adId) &&
+        isValidAdStats(incoming(), adId) &&
+        exists(/databases/$(database)/documents/ad_banners/$(adId)) &&
+        (
+          isAdmin() ||
+          (incoming().views == 1 && incoming().clicks == 0) ||
+          (incoming().views == 0 && incoming().clicks == 1)
+        );
+      allow update: if isValidId(adId) &&
+        isValidAdStats(incoming(), adId) &&
+        incoming().id == existing().id &&
+        (
+          isAdmin() ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt']) &&
+            incoming().views == existing().views + 1 &&
+            incoming().clicks == existing().clicks
+          ) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['clicks', 'updatedAt']) &&
+            incoming().clicks == existing().clicks + 1 &&
+            incoming().views == existing().views
+          )
+        );
+      allow delete: if isValidId(adId) && isAdmin();
     }
   }
 }

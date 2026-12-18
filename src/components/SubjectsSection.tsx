@@ -6,6 +6,7 @@ import { BookOpen, ArrowLeft, ArrowRight, Search, Sparkles, Activity, HeartPulse
 import { SubjectDetailView } from './SubjectDetailView';
 import { FirebaseService } from '../services/firebase';
 import { getDraftState, setDraftState } from '../services/navigationState';
+import { AdSlot } from './common/AdSlot';
 
 interface SubjectsSectionProps {
   onBack: () => void;
@@ -136,8 +137,8 @@ export const SubjectsSection: React.FC<SubjectsSectionProps> = ({
       {/* Subjects Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredSubjects.map((subject, index) => (
+          <React.Fragment key={subject.id}>
           <motion.div
-            key={subject.id}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: index * 0.08 }}
@@ -208,6 +209,13 @@ export const SubjectsSection: React.FC<SubjectsSectionProps> = ({
             </div>
 
           </motion.div>
+          {index === 2 && filteredSubjects.length > 3 && (
+            <AdSlot slotId="subjects_mid_1" slotIndex={1} className="col-span-full py-2" />
+          )}
+          {index === 5 && filteredSubjects.length > 6 && (
+            <AdSlot slotId="subjects_mid_2" slotIndex={2} className="col-span-full py-2" />
+          )}
+          </React.Fragment>
         ))}
       </div>
 

@@ -19,6 +19,7 @@ import {
 import { DEFAULT_INNOVA_INFO, InnovaService } from '../services/innovaService';
 import { Modal } from './common/Modal';
 import { getDraftState, setDraftState } from '../services/navigationState';
+import { AdSlot } from './common/AdSlot';
 
 interface InnovaAssociationSectionProps {
   onBack: () => void;
@@ -270,6 +271,8 @@ export const InnovaAssociationSection: React.FC<InnovaAssociationSectionProps> =
           </div>
         )}
       </section>
+
+      <AdSlot slotId="innova_mid_1" slotIndex={1} />
 
       {/* SECTION 4: Articles & Events ("المقالات والفعاليات") */}
       <section aria-labelledby="innova-content-heading" className="space-y-6">

@@ -404,6 +404,49 @@
         "updatedAt": { "type": "string", "maxLength": 50, "description": "Last update ISO timestamp" }
       },
       "required": ["id", "category", "title", "description", "imageUrl", "published", "createdAt", "updatedAt"]
+    },
+    "ad_settings": {
+      "title": "Advertising Slots Global Settings",
+      "description": "Global master enable/disable toggle for the site-wide square advertising slots system",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^global$", "description": "Singleton document identifier (global)" },
+        "enabled": { "type": "boolean", "description": "Master switch controlling whether ad slots render across public pages" },
+        "updatedAt": { "type": "string", "minLength": 1, "maxLength": 50, "description": "Last update ISO timestamp" }
+      },
+      "required": ["id", "enabled", "updatedAt"]
+    },
+    "ad_banners": {
+      "title": "Square Advertising Banners",
+      "description": "Shared pool of square 1:1 promotional banners rotated across advertising slots with per-ad duration, optional CTA, and schedule dates",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Ad banner document ID" },
+        "imageUrl": { "type": "string", "minLength": 10, "maxLength": 350000, "description": "Square ad image HTTPS URL or compressed raster Base64 Data URL (JPG/PNG/WebP)" },
+        "altText": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Accessible alternative text describing the ad" },
+        "buttonText": { "type": "string", "minLength": 0, "maxLength": 60, "description": "Optional CTA button label; empty hides the CTA button" },
+        "buttonUrl": { "type": "string", "minLength": 0, "maxLength": 2000, "description": "Optional validated HTTP/HTTPS CTA destination URL" },
+        "durationSeconds": { "type": "integer", "minimum": 2, "maximum": 120, "description": "Display duration in seconds before rotating to the next ad" },
+        "order": { "type": "integer", "minimum": 0, "maximum": 10000, "description": "Display sort order index" },
+        "active": { "type": "boolean", "description": "Whether the ad is enabled for public rotation" },
+        "startDate": { "type": "string", "minLength": 0, "maxLength": 40, "description": "Optional ISO start timestamp for scheduled display" },
+        "endDate": { "type": "string", "minLength": 0, "maxLength": 40, "description": "Optional ISO end timestamp for scheduled display" },
+        "createdAt": { "type": "string", "minLength": 1, "maxLength": 50, "description": "Immutable creation ISO timestamp" },
+        "updatedAt": { "type": "string", "minLength": 1, "maxLength": 50, "description": "Last update ISO timestamp" }
+      },
+      "required": ["id", "imageUrl", "altText", "buttonText", "buttonUrl", "durationSeconds", "order", "active", "createdAt", "updatedAt"]
+    },
+    "ad_stats": {
+      "title": "Advertising Banner Performance Counters",
+      "description": "Lightweight isolated document storing impression views and CTA clicks per ad banner without touching the image payload",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Matches the parent ad_banners document ID" },
+        "views": { "type": "integer", "minimum": 0, "description": "Total session-deduplicated impression count" },
+        "clicks": { "type": "integer", "minimum": 0, "description": "Total CTA button click count" },
+        "updatedAt": { "type": "string", "minLength": 1, "maxLength": 50, "description": "Last counter increment ISO timestamp" }
+      },
+      "required": ["id", "views", "clicks", "updatedAt"]
     }
   },
   "firestore": {
@@ -474,6 +517,18 @@
     "/innova_contents/{contentId}": {
       "schema": "innova_contents",
       "description": "Publicly readable (published only), admin-managed INNOVA articles and events"
+    },
+    "/ad_settings/{settingId}": {
+      "schema": "ad_settings",
+      "description": "Publicly readable, admin-managed global on/off setting for advertising slots"
+    },
+    "/ad_banners/{adId}": {
+      "schema": "ad_banners",
+      "description": "Publicly readable (active only), admin-managed square advertising banners"
+    },
+    "/ad_stats/{adId}": {
+      "schema": "ad_stats",
+      "description": "Admin-readable performance counters (views/clicks) with strict +1 public increment rules"
     },
     "/users/{userId}": {
       "schema": "users",

@@ -14,13 +14,14 @@ import {
 } from '../../services/firebase';
 import { formatBytesLabel, processCoverImageFile, validateCollegeImageUrlValue } from '../../services/imageProcessor';
 import { AdminAuthService } from '../../services/adminAuth';
-import { ArticleItem, VideoItem, CollegeInfoData, Subject, TickerItem, StudyResource, InnovaMemberItem, InnovaContentItem } from '../../types';
+import { ArticleItem, VideoItem, CollegeInfoData, Subject, TickerItem, StudyResource, InnovaMemberItem, InnovaContentItem, AdBannerItem } from '../../types';
 import { COLLEGE_INFO, SUBJECTS_DATA } from '../../data/academicContent';
 import { Modal } from '../common/Modal';
 import { GoogleDriveStorageManager } from './GoogleDriveStorageManager';
 import { StudyResourcesManager } from './StudyResourcesManager';
 import { MedicalTermsManager } from './MedicalTermsManager';
 import { InnovaAdminManager } from './InnovaAdminManager';
+import { AdSlotsManager } from './AdSlotsManager';
 import { MedicalTermsService } from '../../services/medicalTermsService';
 import { MEDICAL_TERMS_SEED } from '../../data/medicalTermsSeed';
 import { CacheDiagnosticsSnapshot, DataSyncService } from '../../services/dataSyncService';
@@ -40,6 +41,7 @@ type AdminTab =
   | 'overview'
   | 'ticker'
   | 'innova'
+  | 'ad_slots'
   | 'medical_dictionary'
   | 'study_resources'
   | 'articles'
@@ -84,6 +86,7 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
   const [medicalTermsFirestoreActive, setMedicalTermsFirestoreActive] = useState<boolean>(false);
   const [innovaMembersCount, setInnovaMembersCount] = useState<number>(0);
   const [innovaContentsCount, setInnovaContentsCount] = useState<number>(0);
+  const [adBannersCount, setAdBannersCount] = useState<number>(0);
 
   const [isSaving, setIsSaving] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -190,7 +193,7 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
 
     // Hydrate overview counters from IndexedDB cache without triggering Firestore reads
     void (async () => {
-      const [artRec, vidRec, annRec, tickRec, subjRec, resRec, medSummary, innovaMemRec, innovaContRec] = await Promise.all([
+      const [artRec, vidRec, annRec, tickRec, subjRec, resRec, medSummary, innovaMemRec, innovaContRec, adBannersRec] = await Promise.all([
         SmartCache.getCollection<ArticleItem[]>('articles'),
         SmartCache.getCollection<VideoItem[]>('videos'),
         SmartCache.getCollection<AnnouncementItem[]>('announcements'),
@@ -200,6 +203,7 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
         MedicalTermsService.getCachedAdminTermsSummary(),
         SmartCache.getCollection<InnovaMemberItem[]>('innova_members'),
         SmartCache.getCollection<InnovaContentItem[]>('innova_contents'),
+        SmartCache.getCollection<AdBannerItem[]>('ad_banners'),
       ]);
 
       if (Array.isArray(artRec?.data)) setArticles(artRec!.data);
@@ -210,6 +214,7 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
       if (Array.isArray(resRec?.data)) setStudyResourcesCount(resRec!.data.length);
       if (Array.isArray(innovaMemRec?.data)) setInnovaMembersCount(innovaMemRec!.data.length);
       if (Array.isArray(innovaContRec?.data)) setInnovaContentsCount(innovaContRec!.data.length);
+      if (Array.isArray(adBannersRec?.data)) setAdBannersCount(adBannersRec!.data.length);
 
       setMedicalTermsCount(medSummary.total);
       setMedicalTermsNeedsReviewCount(medSummary.needsReview);
@@ -944,6 +949,27 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
             </button>
 
             <button
+              onClick={() => setActiveTab('ad_slots')}
+              className={`w-full text-right px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-between transition-all ${
+                activeTab === 'ad_slots'
+                  ? 'bg-[#071A3D] text-white shadow-md'
+                  : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <Megaphone className="w-4 h-4 text-[#16958E]" />
+                <span>النوافذ الإعلانية</span>
+              </div>
+              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+                activeTab === 'ad_slots'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-[#16958E]/15 text-[#16958E]'
+              }`}>
+                {adBannersCount}
+              </span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('articles')}
               className={`w-full text-right px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-between transition-all ${
                 activeTab === 'articles'
@@ -1257,6 +1283,35 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
                   className="px-4 py-2.5 rounded-xl bg-[#071A3D] hover:bg-[#16958E] text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all flex-shrink-0 cursor-pointer self-start sm:self-center"
                 >
                   <span>إدارة جمعية إنوفا</span>
+                  <ArrowRight className="w-4 h-4 rotate-180" />
+                </button>
+              </div>
+
+              {/* Coordinated Card for Square Advertising Slots */}
+              <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-[#071A3D] text-[#BCEBFF] flex items-center justify-center flex-shrink-0 shadow-xs">
+                    <Megaphone className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-base font-extrabold font-tajawal text-[#071A3D]">
+                      النوافذ الإعلانية المربعة
+                    </h3>
+                    <p className="text-xs text-slate-600 leading-relaxed max-w-xl">
+                      إدارة الإعلانات الموحدة (1:1)، رفع الصور مع القص التلقائي، ضبط مدة العرض والجدولة، وترتيب الظهور وتفعيلها أو إيقافها بضغطة واحدة.
+                    </p>
+                    <div className="text-xs font-bold text-[#071A3D] pt-1 tabular-nums">
+                      الإعلانات المحفوظة: <span className="font-mono text-[#16958E]">{adBannersCount}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('ad_slots')}
+                  className="px-4 py-2.5 rounded-xl bg-[#071A3D] hover:bg-[#16958E] text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all flex-shrink-0 cursor-pointer self-start sm:self-center"
+                >
+                  <span>إدارة النوافذ الإعلانية</span>
                   <ArrowRight className="w-4 h-4 rotate-180" />
                 </button>
               </div>
@@ -1711,6 +1766,16 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
               onNotify={(msg) => {
                 showToast(msg);
               }}
+            />
+          )}
+
+          {/* TAB: SQUARE ADVERTISING SLOTS (النوافذ الإعلانية) */}
+          {activeTab === 'ad_slots' && (
+            <AdSlotsManager
+              onNotify={(msg) => {
+                showToast(msg);
+              }}
+              onCountChange={(count) => setAdBannersCount(count)}
             />
           )}
 

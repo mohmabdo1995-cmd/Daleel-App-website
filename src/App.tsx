@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { ActivePage, SubjectId } from './types';
+import { ActivePage, AdSlotId, SubjectId } from './types';
 import { NotificationService } from './services/notifications';
 import {
   FirebaseService,
@@ -43,6 +43,8 @@ import { UserAuthModal } from './components/auth/UserAuthModal';
 import { UserProfileModal } from './components/auth/UserProfileModal';
 import { MedicalDictionarySection } from './components/MedicalDictionarySection';
 import { InnovaAssociationSection } from './components/InnovaAssociationSection';
+import { AdsProvider } from './contexts/AdsContext';
+import { AdSlot } from './components/common/AdSlot';
 
 export default function App() {
   const {
@@ -602,7 +604,37 @@ export default function App() {
   // 3. Public Web App view (No admin links visible to visitors)
   const vis = siteConfig.sectionVisibility || DEFAULT_SITE_CONFIG.sectionVisibility;
 
+  const topAdSlotId: AdSlotId | null = (() => {
+    switch (activePage) {
+      case 'landing':
+        return vis.heroSection !== false ? 'landing_top' : null;
+      case 'main':
+        return 'home_top';
+      case 'college':
+        return vis.collegeInfoSection !== false ? 'college_top' : null;
+      case 'subjects':
+        return vis.subjectsSection !== false ? 'subjects_top' : null;
+      case 'subject-detail':
+        return vis.subjectsSection !== false ? 'subject_detail_top' : null;
+      case 'resources':
+        return vis.resourcesSection !== false ? 'resources_top' : null;
+      case 'schedule':
+        return vis.scheduleSection !== false ? 'schedule_top' : null;
+      case 'articles':
+        return 'articles_top';
+      case 'dictionary':
+        return vis.medicalDictionarySection !== false ? 'dictionary_top' : null;
+      case 'videos':
+        return 'videos_top';
+      case 'innova':
+        return 'innova_top';
+      default:
+        return null;
+    }
+  })();
+
   return (
+    <AdsProvider>
     <div
       className="min-h-screen flex flex-col bg-white dark:bg-[#071A3D] text-[#071A3D] dark:text-white transition-colors duration-300 font-cairo"
       dir="rtl"
@@ -624,6 +656,17 @@ export default function App() {
         siteConfig={siteConfig}
         onNavigate={(p) => handleNavigate(p)}
       />
+
+      {/* Mandatory Top-of-Page Advertising Slot directly below NewsTickerBar */}
+      {topAdSlotId && (
+        <AdSlot
+          key={`top-${activePage}`}
+          slotId={topAdSlotId}
+          slotIndex={0}
+          priority="high"
+          className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6"
+        />
+      )}
 
       {syncError && (
         <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
@@ -800,5 +843,6 @@ export default function App() {
       {/* PWA Install Prompt */}
       {vis.pwaInstallPrompt !== false && <PwaInstallPrompt />}
     </div>
+    </AdsProvider>
   );
 }

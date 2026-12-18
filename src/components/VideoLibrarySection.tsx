@@ -8,6 +8,7 @@ import { VideoItem } from '../types';
 import { FirebaseService } from '../services/firebase';
 import { Modal } from './common/Modal';
 import { getDraftState, setDraftState } from '../services/navigationState';
+import { AdSlot } from './common/AdSlot';
 
 interface VideoLibrarySectionProps {
   onBack: () => void;
@@ -192,9 +193,9 @@ export const VideoLibrarySection: React.FC<VideoLibrarySectionProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredVideos.map((vid) => (
+          {filteredVideos.map((vid, idx) => (
+            <React.Fragment key={vid.id}>
             <motion.div
-              key={vid.id}
               whileHover={{ y: -4 }}
               onClick={() => {
                 if (onSelectVideo) {
@@ -251,6 +252,10 @@ export const VideoLibrarySection: React.FC<VideoLibrarySectionProps> = ({
                 </div>
               </div>
             </motion.div>
+            {idx === 2 && filteredVideos.length >= 5 && (
+              <AdSlot slotId="videos_mid_1" slotIndex={1} className="col-span-full py-2" />
+            )}
+            </React.Fragment>
           ))}
         </div>
       )}

@@ -228,3 +228,60 @@ export interface InnovaContentItem {
   updatedAt: string;
 }
 
+export type AdSlotId =
+  | 'landing_top'
+  | 'home_top'
+  | 'home_mid_1'
+  | 'home_mid_2'
+  | 'college_top'
+  | 'college_mid_1'
+  | 'college_mid_2'
+  | 'subjects_top'
+  | 'subjects_mid_1'
+  | 'subjects_mid_2'
+  | 'subject_detail_top'
+  | 'resources_top'
+  | 'resources_mid_1'
+  | 'schedule_top'
+  | 'schedule_mid_1'
+  | 'articles_top'
+  | 'articles_mid_1'
+  | 'dictionary_top'
+  | 'dictionary_mid_1'
+  | 'dictionary_mid_2'
+  | 'videos_top'
+  | 'videos_mid_1'
+  | 'innova_top'
+  | 'innova_mid_1';
+
+export type AdScheduleStatus = 'active' | 'paused' | 'scheduled' | 'expired';
+
+export interface AdSettingsData {
+  id: string;
+  enabled: boolean;
+  updatedAt: string;
+}
+
+export interface AdBannerItem {
+  id: string;
+  imageUrl: string;
+  altText: string;
+  buttonText: string;
+  buttonUrl: string;
+  durationSeconds: number;
+  order: number;
+  active: boolean;
+  startDate?: string;
+  endDate?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdStatsItem {
+  id: string;
+  views: number;
+  clicks: number;
+  updatedAt: string;
+}
+
+

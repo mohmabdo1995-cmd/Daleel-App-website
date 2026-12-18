@@ -5,6 +5,7 @@ import { GraduationCap, BookOpen, CalendarCheck, ArrowLeft, Send, Sparkles, Cloc
 import { useAuth } from '../contexts/AuthContext';
 import { SUBJECTS_DATA } from '../data/academicContent';
 import { FirebaseService } from '../services/firebase';
+import { AdSlot } from './common/AdSlot';
 
 interface MainDashboardProps {
   onNavigate: (page: ActivePage) => void;
@@ -465,6 +466,8 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({
 
       </div>
 
+      <AdSlot slotId="home_mid_1" slotIndex={1} />
+
       {/* Core 3 Main Section Bento Cards Grid - STRICT REQUIREMENT */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         
@@ -568,6 +571,8 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({
         </motion.div>
 
       </div>
+
+      <AdSlot slotId="home_mid_2" slotIndex={2} />
 
       {/* Secondary Bento Grid Row: Subjects Quick Access & Telegram & Smart Notifications */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">

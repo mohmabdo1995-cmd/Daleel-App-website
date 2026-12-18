@@ -7,6 +7,7 @@ import { sanitizeSafeHttpUrl } from '../services/userAccount';
 import { useAuth } from '../contexts/AuthContext';
 import { Modal } from './common/Modal';
 import { getDraftState, setDraftState, clearDraftState } from '../services/navigationState';
+import { AdSlot } from './common/AdSlot';
 
 interface PersonalResourceDraft {
   isOpen: boolean;
@@ -528,8 +529,8 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
           const isSaved = savedIds.includes(res.id);
 
           return (
+            <React.Fragment key={res.id}>
             <motion.div
-              key={res.id}
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05 }}
@@ -595,6 +596,10 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
                 )}
               </div>
             </motion.div>
+            {index === 3 && filteredResources.length >= 5 && (
+              <AdSlot slotId="resources_mid_1" slotIndex={1} className="col-span-full py-2" />
+            )}
+            </React.Fragment>
           );
         })}
       </div>

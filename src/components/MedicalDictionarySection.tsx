@@ -27,6 +27,7 @@ import {
 import { MedicalTermsService } from '../services/medicalTermsService';
 import { PronunciationService } from '../services/pronunciation';
 import { MedicalTermDetailModal } from './MedicalTermDetailModal';
+import { AdSlot } from './common/AdSlot';
 
 interface MedicalDictionarySectionProps {
   onBack: () => void;
@@ -480,13 +481,13 @@ export const MedicalDictionarySection: React.FC<MedicalDictionarySectionProps> =
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {visibleResults.map(({ term, matchReason }) => {
+          {visibleResults.map(({ term, matchReason }, idx) => {
             const specialtyAr = MEDICAL_SPECIALTY_AR_LABELS[term.specialty];
             const isCardSpeaking = speakingCardId === term.id;
 
             return (
+              <React.Fragment key={term.id}>
               <article
-                key={term.id}
                 onClick={() => onSelectTerm(term.id)}
                 role="button"
                 tabIndex={0}
@@ -558,6 +559,13 @@ export const MedicalDictionarySection: React.FC<MedicalDictionarySectionProps> =
                   </span>
                 </div>
               </article>
+              {idx === 8 && visibleResults.length > 9 && (
+                <AdSlot slotId="dictionary_mid_1" slotIndex={1} className="col-span-full py-2" />
+              )}
+              {idx === 17 && visibleResults.length > 18 && (
+                <AdSlot slotId="dictionary_mid_2" slotIndex={2} className="col-span-full py-2" />
+              )}
+              </React.Fragment>
             );
           })}
         </div>

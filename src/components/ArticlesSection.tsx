@@ -8,6 +8,7 @@ import { ArticleItem } from '../types';
 import { FirebaseService } from '../services/firebase';
 import { Modal } from './common/Modal';
 import { getDraftState, setDraftState } from '../services/navigationState';
+import { AdSlot } from './common/AdSlot';
 
 interface ArticlesSectionProps {
   onBack: () => void;
@@ -222,9 +223,9 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredArticles.map((art) => (
+          {filteredArticles.map((art, idx) => (
+            <React.Fragment key={art.id}>
             <motion.div
-              key={art.id}
               whileHover={{ y: -4 }}
               onClick={() => {
                 if (onSelectArticle) {
@@ -291,6 +292,10 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                 </div>
               </div>
             </motion.div>
+            {idx === 2 && filteredArticles.length >= 5 && (
+              <AdSlot slotId="articles_mid_1" slotIndex={1} className="col-span-full py-2" />
+            )}
+            </React.Fragment>
           ))}
         </div>
       )}

@@ -17,6 +17,8 @@ export type PublicCollectionKey =
   | 'innova_info'
   | 'innova_members'
   | 'innova_contents'
+  | 'ad_settings'
+  | 'ad_banners'
   | 'admin_logs';
 
 export type CacheSourceKind = 'cloud' | 'cache' | 'fallback';
@@ -133,6 +135,18 @@ export const CACHE_POLICIES: Record<PublicCollectionKey, CachePolicy> = {
     ttlMs: 60 * 60 * 1000, // 1 hour
     supportsDeltaQuery: true,
   },
+  ad_settings: {
+    key: 'ad_settings',
+    labelAr: 'إعدادات النوافذ الإعلانية',
+    ttlMs: 10 * 60 * 1000, // 10 min
+    supportsDeltaQuery: false,
+  },
+  ad_banners: {
+    key: 'ad_banners',
+    labelAr: 'النوافذ الإعلانية',
+    ttlMs: 10 * 60 * 1000, // 10 min
+    supportsDeltaQuery: false,
+  },
   admin_logs: {
     key: 'admin_logs',
     labelAr: 'سجل عمليات المشرف',
@@ -199,6 +213,8 @@ const DEFAULT_MANIFEST: SyncManifest = {
     innova_info: 1,
     innova_members: 1,
     innova_contents: 1,
+    ad_settings: 1,
+    ad_banners: 1,
     admin_logs: 1,
   },
   deleted: {},

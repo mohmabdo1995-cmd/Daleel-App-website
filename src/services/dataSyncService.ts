@@ -29,6 +29,8 @@ export const PUBLIC_COLLECTION_KEYS: PublicCollectionKey[] = [
   'innova_info',
   'innova_members',
   'innova_contents',
+  'ad_settings',
+  'ad_banners',
 ];
 
 const MANIFEST_CACHE_KEY = '__sync_manifest__';
@@ -49,6 +51,7 @@ export interface CollectionFetchConfig<T> {
   sortItems?: (items: unknown[]) => unknown[];
   filterPublicQuery?: boolean; // For medical_terms verified rule compliance
   publishedOnly?: boolean; // For innova_contents published == true rule compliance
+  activeOnly?: boolean; // For ad_banners active == true rule compliance
 }
 
 export interface SyncBackendAdapter {
@@ -58,7 +61,7 @@ export interface SyncBackendAdapter {
   getSyncManifest: () => Promise<SyncManifest | null>;
   saveSyncManifest: (manifest: SyncManifest) => Promise<void>;
   fetchSingleDoc: (collectionName: string, docId: string) => Promise<Record<string, unknown> | null>;
-  fetchCollection: (collectionName: string, options?: { updatedAfter?: string; updatedAtField?: string; verifiedOnly?: boolean; publishedOnly?: boolean; limitCount?: number }) => Promise<Array<{ id: string; data: Record<string, unknown> }>>;
+  fetchCollection: (collectionName: string, options?: { updatedAfter?: string; updatedAtField?: string; verifiedOnly?: boolean; publishedOnly?: boolean; activeOnly?: boolean; limitCount?: number }) => Promise<Array<{ id: string; data: Record<string, unknown> }>>;
   fetchDocById: (collectionName: string, docId: string) => Promise<{ id: string; data: Record<string, unknown> } | null>;
 }
 
@@ -516,6 +519,7 @@ class CentralizedDataSyncEngine {
             updatedAfter: existingCache.lastSyncAt,
             updatedAtField: cfg.updatedAtField,
             publishedOnly: Boolean(cfg.publishedOnly),
+            activeOnly: Boolean(cfg.activeOnly),
           });
 
           const mergedMap = new Map<string, { id: string } & Record<string, unknown>>();
@@ -545,6 +549,7 @@ class CentralizedDataSyncEngine {
           // Full snapshot read
           const rawRows = await this.backend.fetchCollection(cfg.firestoreCollection, {
             publishedOnly: Boolean(cfg.publishedOnly),
+            activeOnly: Boolean(cfg.activeOnly),
           });
           finalItems = rawRows.map((row) =>
             cfg.normalizeItem ? cfg.normalizeItem(row.id, row.data) : { id: row.id, ...row.data }
@@ -910,6 +915,8 @@ class CentralizedDataSyncEngine {
         'innova_info',
         'innova_members',
         'innova_contents',
+        'ad_settings',
+        'ad_banners',
       ];
 
       for (const k of targetKeys) {
