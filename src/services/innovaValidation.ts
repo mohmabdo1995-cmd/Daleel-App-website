@@ -5,13 +5,19 @@ import {
   InnovaMemberItem,
 } from '../types';
 import { DataSyncService } from './dataSyncService';
+import {
+  MAX_FIRESTORE_INNOVA_IMAGE_LENGTH,
+  MAX_INPUT_IMAGE_BYTES,
+  validateOptionalInnovaImageUrlValue,
+} from './imageProcessor';
 
 export const INNOVA_INFO_COLLECTION = 'innova_info';
 export const INNOVA_INFO_DOC_ID = 'profile';
 export const INNOVA_MEMBERS_COLLECTION = 'innova_members';
 export const INNOVA_CONTENTS_COLLECTION = 'innova_contents';
 
-export const MAX_INNOVA_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_INNOVA_IMAGE_BYTES = MAX_INPUT_IMAGE_BYTES;
+export { MAX_FIRESTORE_INNOVA_IMAGE_LENGTH };
 
 export const DEFAULT_INNOVA_INFO: InnovaInfoData = {
   id: INNOVA_INFO_DOC_ID,
@@ -40,6 +46,10 @@ export function isValidOptionalHttpUrl(url: string, maxLen = 2000): boolean {
   } catch {
     return false;
   }
+}
+
+export function isValidOptionalInnovaImageUrl(url: string): boolean {
+  return validateOptionalInnovaImageUrlValue(url).valid;
 }
 
 export function createInnovaDocId(prefix: string): string {
@@ -88,8 +98,8 @@ export function sanitizeAndValidateInnovaMember(
 ): { valid: true; data: InnovaMemberItem } | { valid: false; error: string } {
   const name = (input.name || '').trim();
   const position = (input.position || '').trim();
-  const photoUrl = (input.photoUrl || '').trim();
-  const photoStoragePath = (input.photoStoragePath || '').trim().slice(0, 500);
+  const rawPhotoUrl = (input.photoUrl || '').trim();
+  const rawPhotoStoragePath = (input.photoStoragePath || '').trim().slice(0, 500);
 
   if (name.length < 2 || name.length > 150) {
     return { valid: false, error: 'يرجى إدخال اسم العضو الكامل (من 2 إلى 150 حرفاً).' };
@@ -97,12 +107,12 @@ export function sanitizeAndValidateInnovaMember(
   if (position.length < 2 || position.length > 150) {
     return { valid: false, error: 'يرجى إدخال المسمى أو المسؤولية التنفيذية (من 2 إلى 150 حرفاً).' };
   }
-  if (!isValidOptionalHttpUrl(photoUrl, 2000)) {
-    return {
-      valid: false,
-      error: 'رابط صورة العضو يجب أن يبدأ بـ https:// أو http:// (بحد أقصى 2000 حرف).',
-    };
+  const photoCheck = validateOptionalInnovaImageUrlValue(rawPhotoUrl);
+  if (photoCheck.valid === false) {
+    return { valid: false, error: photoCheck.error };
   }
+  const photoUrl = photoCheck.normalized;
+  const photoStoragePath = photoUrl && !photoUrl.startsWith('data:') ? rawPhotoStoragePath : '';
 
   const orderRaw =
     typeof input.order === 'number' && Number.isFinite(input.order) ? Math.round(input.order) : 0;
@@ -140,8 +150,8 @@ export function sanitizeAndValidateInnovaContent(
   const category: InnovaContentCategory = input.category === 'events' ? 'events' : 'articles';
   const title = (input.title || '').trim();
   const description = (input.description || '').trim();
-  const imageUrl = (input.imageUrl || '').trim();
-  const imageStoragePath = (input.imageStoragePath || '').trim().slice(0, 500);
+  const rawImageUrl = (input.imageUrl || '').trim();
+  const rawImageStoragePath = (input.imageStoragePath || '').trim().slice(0, 500);
   const eventDate = (input.eventDate || '').trim().slice(0, 40);
   const published = input.published !== false;
 
@@ -151,12 +161,12 @@ export function sanitizeAndValidateInnovaContent(
   if (description.length < 2 || description.length > 8000) {
     return { valid: false, error: 'يرجى إدخال الوصف الكامل (من 2 إلى 8000 حرف).' };
   }
-  if (!isValidOptionalHttpUrl(imageUrl, 2000)) {
-    return {
-      valid: false,
-      error: 'رابط صورة البطاقة يجب أن يبدأ بـ https:// أو http:// (بحد أقصى 2000 حرف).',
-    };
+  const imageCheck = validateOptionalInnovaImageUrlValue(rawImageUrl);
+  if (imageCheck.valid === false) {
+    return { valid: false, error: imageCheck.error };
   }
+  const imageUrl = imageCheck.normalized;
+  const imageStoragePath = imageUrl && !imageUrl.startsWith('data:') ? rawImageStoragePath : '';
 
   const id = input.id && isValidInnovaId(input.id) ? input.id : createInnovaDocId('innova');
   const nowIso = new Date().toISOString();

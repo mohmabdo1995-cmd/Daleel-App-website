@@ -9,10 +9,8 @@ import {
 } from 'firebase/firestore';
 import {
   deleteObject,
-  getDownloadURL,
   getStorage,
   ref,
-  uploadBytes,
 } from 'firebase/storage';
 import {
   app,
@@ -34,6 +32,10 @@ import { DataSyncService } from './dataSyncService';
 import { FirestoreAuditMetrics } from './smartCache';
 import { MedicalTermsService } from './medicalTermsService';
 import {
+  processCoverImageFile,
+  processMemberPhotoFile,
+} from './imageProcessor';
+import {
   createInnovaDocId,
   DEFAULT_INNOVA_INFO,
   ensureInnovaCollectionsRegistered,
@@ -43,6 +45,8 @@ import {
   INNOVA_MEMBERS_COLLECTION,
   isValidInnovaId,
   isValidOptionalHttpUrl,
+  isValidOptionalInnovaImageUrl,
+  MAX_FIRESTORE_INNOVA_IMAGE_LENGTH,
   MAX_INNOVA_IMAGE_BYTES,
   sanitizeAndValidateInnovaContent,
   sanitizeAndValidateInnovaInfo,
@@ -59,20 +63,22 @@ export {
   INNOVA_MEMBERS_COLLECTION,
   isValidInnovaId,
   isValidOptionalHttpUrl,
+  isValidOptionalInnovaImageUrl,
+  MAX_FIRESTORE_INNOVA_IMAGE_LENGTH,
   MAX_INNOVA_IMAGE_BYTES,
   sanitizeAndValidateInnovaContent,
   sanitizeAndValidateInnovaInfo,
   sanitizeAndValidateInnovaMember,
 };
 
-const ALLOWED_IMAGE_MIME_TYPES = new Set([
-  'image/jpeg',
-  'image/jpg',
-  'image/png',
-  'image/webp',
-  'image/gif',
-  'image/svg+xml',
-]);
+export interface ProcessedInnovaImageUpload {
+  url: string;
+  storagePath: string;
+  width: number;
+  height: number;
+  compressedLength: number;
+  mimeType: string;
+}
 
 // Register immediately on module load so DataSyncService knows about all INNOVA keys
 ensureInnovaCollectionsRegistered();
@@ -157,39 +163,34 @@ export class InnovaService {
     }
   }
 
-  static async uploadInnovaImage(
-    file: File,
-    folder: 'members' | 'content',
-    itemId?: string
-  ): Promise<{ url: string; storagePath: string }> {
+  private static async assertVerifiedAdmin(actionLabel: string): Promise<void> {
     const isAdmin = await this.isVerifiedAdminSession();
     if (!isAdmin) {
-      throw new Error('يجب توثيق جلسة المشرف عبر Google أولاً قبل رفع الصور إلى Firebase Storage.');
+      throw new Error(`يجب توثيق جلسة المشرف عبر Google أولاً قبل ${actionLabel}.`);
     }
+  }
 
-    if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type.toLowerCase())) {
-      throw new Error('صيغة الصورة غير مدعومة. الصيغ المسموحة: JPG, PNG, WEBP, GIF, SVG.');
-    }
-    if (file.size > MAX_INNOVA_IMAGE_BYTES) {
-      throw new Error('حجم الصورة يتجاوز الحد الأقصى المسموح (5 ميجابايت).');
-    }
+  /**
+   * Resizes and compresses an uploaded INNOVA image locally in the browser as a safe raster
+   * Data URL (WebP with JPEG fallback), matching the Firestore-backed college cover & ad banner flow.
+   */
+  static async uploadInnovaImage(
+    file: File,
+    folder: 'members' | 'content'
+  ): Promise<ProcessedInnovaImageUpload> {
+    const processed =
+      folder === 'members'
+        ? await processMemberPhotoFile(file)
+        : await processCoverImageFile(file);
 
-    const storage = getStorage(app);
-    const safePrefix = (itemId || createInnovaDocId(folder)).replace(/[^a-zA-Z0-9_\-]/g, '');
-    const ext = (file.name.split('.').pop() || 'png').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'png';
-    const storagePath = `innova/${folder}/${safePrefix}_${Date.now()}.${ext}`;
-    const storageRef = ref(storage, storagePath);
-
-    try {
-      await uploadBytes(storageRef, file, { contentType: file.type || 'image/png' });
-      const url = await getDownloadURL(storageRef);
-      return { url, storagePath };
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      throw new Error(
-        `تعذر رفع الصورة إلى Firebase Storage (${message}). يمكنك أيضاً إدخال رابط صورة مباشر (https://).`
-      );
-    }
+    return {
+      url: processed.dataUrl,
+      storagePath: '',
+      width: processed.width,
+      height: processed.height,
+      compressedLength: processed.compressedLength,
+      mimeType: processed.mimeType,
+    };
   }
 
   static async deleteInnovaStorageFile(storagePath?: string): Promise<void> {
@@ -207,22 +208,39 @@ export class InnovaService {
     aboutDescription: string;
   }): Promise<InnovaInfoData> {
     ensureInnovaCollectionsRegistered();
+    await this.assertVerifiedAdmin('حفظ تعريف جمعية إنوفا');
+
+    const preCheck = sanitizeAndValidateInnovaInfo(input);
+    if (preCheck.valid === false) {
+      throw new Error(preCheck.error);
+    }
+
     const docRef = doc(db, INNOVA_INFO_COLLECTION, INNOVA_INFO_DOC_ID);
     const path = `${INNOVA_INFO_COLLECTION}/${INNOVA_INFO_DOC_ID}`;
 
+    let docExists = false;
+    let existingCreatedAt: string | undefined;
     try {
       const existingSnap = await getDoc(docRef);
       FirestoreAuditMetrics.recordGetDoc(INNOVA_INFO_COLLECTION, 1, false);
-      const existingCreatedAt = existingSnap.exists()
-        ? String((existingSnap.data() as Record<string, unknown>).createdAt || '')
-        : undefined;
-
-      const validated = sanitizeAndValidateInnovaInfo(input, existingCreatedAt || undefined);
-      if (!validated.valid) {
-        throw new Error((validated as { valid: false; error: string }).error);
+      docExists = existingSnap.exists();
+      if (docExists) {
+        const rawCreated = (existingSnap.data() as Record<string, unknown>).createdAt;
+        if (typeof rawCreated === 'string' && rawCreated.trim()) {
+          existingCreatedAt = rawCreated.trim();
+        }
       }
+    } catch (err) {
+      handleFirestoreError(err, OperationType.GET, path);
+    }
 
-      if (existingSnap.exists()) {
+    const validated = sanitizeAndValidateInnovaInfo(input, existingCreatedAt);
+    if (validated.valid === false) {
+      throw new Error(validated.error);
+    }
+
+    try {
+      if (docExists) {
         await updateDoc(docRef, {
           aboutTitle: validated.data.aboutTitle,
           aboutDescription: validated.data.aboutDescription,
@@ -244,10 +262,7 @@ export class InnovaService {
 
       return validated.data;
     } catch (err) {
-      if (err instanceof Error && err.message.startsWith('يرجى')) {
-        throw err;
-      }
-      handleFirestoreError(err, OperationType.WRITE, path);
+      handleFirestoreError(err, docExists ? OperationType.UPDATE : OperationType.CREATE, path);
     }
   }
 
@@ -259,6 +274,7 @@ export class InnovaService {
     order?: number;
   }): Promise<InnovaMemberItem> {
     ensureInnovaCollectionsRegistered();
+    await this.assertVerifiedAdmin('إضافة عضو جديد لجمعية إنوفا');
     const validated = sanitizeAndValidateInnovaMember(input);
     if (!validated.valid) {
       throw new Error((validated as { valid: false; error: string }).error);
@@ -296,26 +312,43 @@ export class InnovaService {
     existingCreatedAt?: string
   ): Promise<InnovaMemberItem> {
     ensureInnovaCollectionsRegistered();
+    await this.assertVerifiedAdmin('تحديث بيانات عضو جمعية إنوفا');
+
+    const preCheck = sanitizeAndValidateInnovaMember({ ...input, id: memberId }, existingCreatedAt);
+    if (preCheck.valid === false) {
+      throw new Error(preCheck.error);
+    }
+
     const docRef = doc(db, INNOVA_MEMBERS_COLLECTION, memberId);
     const path = `${INNOVA_MEMBERS_COLLECTION}/${memberId}`;
 
+    let docExists = false;
+    let preservedCreatedAt = existingCreatedAt;
     try {
       const snap = await getDoc(docRef);
       FirestoreAuditMetrics.recordGetDoc(INNOVA_MEMBERS_COLLECTION, 1, false);
-      const preservedCreatedAt = snap.exists()
-        ? String((snap.data() as Record<string, unknown>).createdAt || existingCreatedAt || '')
-        : existingCreatedAt;
-
-      const validated = sanitizeAndValidateInnovaMember(
-        { ...input, id: memberId },
-        preservedCreatedAt || undefined
-      );
-      if (!validated.valid) {
-        throw new Error((validated as { valid: false; error: string }).error);
+      docExists = snap.exists();
+      if (docExists) {
+        const rawCreated = (snap.data() as Record<string, unknown>).createdAt;
+        if (typeof rawCreated === 'string' && rawCreated.trim()) {
+          preservedCreatedAt = rawCreated.trim();
+        }
       }
+    } catch (err) {
+      handleFirestoreError(err, OperationType.GET, path);
+    }
 
-      const member = validated.data;
-      if (snap.exists()) {
+    const validated = sanitizeAndValidateInnovaMember(
+      { ...input, id: memberId },
+      preservedCreatedAt || undefined
+    );
+    if (validated.valid === false) {
+      throw new Error(validated.error);
+    }
+
+    const member = validated.data;
+    try {
+      if (docExists) {
         const updatePayload: Record<string, unknown> = {
           name: member.name,
           position: member.position,
@@ -339,21 +372,19 @@ export class InnovaService {
       ).catch(() => {});
       return member;
     } catch (err) {
-      if (err instanceof Error && err.message.startsWith('يرجى')) {
-        throw err;
-      }
-      handleFirestoreError(err, OperationType.UPDATE, path);
+      handleFirestoreError(err, docExists ? OperationType.UPDATE : OperationType.CREATE, path);
     }
   }
 
   static async deleteInnovaMember(memberId: string, photoStoragePath?: string): Promise<void> {
     ensureInnovaCollectionsRegistered();
+    await this.assertVerifiedAdmin('حذف عضو من جمعية إنوفا');
     const docRef = doc(db, INNOVA_MEMBERS_COLLECTION, memberId);
     const path = `${INNOVA_MEMBERS_COLLECTION}/${memberId}`;
 
     try {
       await deleteDoc(docRef);
-      await this.deleteInnovaStorageFile(photoStoragePath);
+      void this.deleteInnovaStorageFile(photoStoragePath);
       await DataSyncService.recordConfirmedMutation('innova_members', {
         type: 'delete',
         id: memberId,
@@ -376,6 +407,7 @@ export class InnovaService {
     eventDate?: string;
   }): Promise<InnovaContentItem> {
     ensureInnovaCollectionsRegistered();
+    await this.assertVerifiedAdmin('إضافة مقال أو فعالية لجمعية إنوفا');
     const validated = sanitizeAndValidateInnovaContent(input);
     if (!validated.valid) {
       throw new Error((validated as { valid: false; error: string }).error);
@@ -416,26 +448,43 @@ export class InnovaService {
     existingCreatedAt?: string
   ): Promise<InnovaContentItem> {
     ensureInnovaCollectionsRegistered();
+    await this.assertVerifiedAdmin('تحديث محتوى جمعية إنوفا');
+
+    const preCheck = sanitizeAndValidateInnovaContent({ ...input, id: contentId }, existingCreatedAt);
+    if (preCheck.valid === false) {
+      throw new Error(preCheck.error);
+    }
+
     const docRef = doc(db, INNOVA_CONTENTS_COLLECTION, contentId);
     const path = `${INNOVA_CONTENTS_COLLECTION}/${contentId}`;
 
+    let docExists = false;
+    let preservedCreatedAt = existingCreatedAt;
     try {
       const snap = await getDoc(docRef);
       FirestoreAuditMetrics.recordGetDoc(INNOVA_CONTENTS_COLLECTION, 1, false);
-      const preservedCreatedAt = snap.exists()
-        ? String((snap.data() as Record<string, unknown>).createdAt || existingCreatedAt || '')
-        : existingCreatedAt;
-
-      const validated = sanitizeAndValidateInnovaContent(
-        { ...input, id: contentId },
-        preservedCreatedAt || undefined
-      );
-      if (!validated.valid) {
-        throw new Error((validated as { valid: false; error: string }).error);
+      docExists = snap.exists();
+      if (docExists) {
+        const rawCreated = (snap.data() as Record<string, unknown>).createdAt;
+        if (typeof rawCreated === 'string' && rawCreated.trim()) {
+          preservedCreatedAt = rawCreated.trim();
+        }
       }
+    } catch (err) {
+      handleFirestoreError(err, OperationType.GET, path);
+    }
 
-      const item = validated.data;
-      if (snap.exists()) {
+    const validated = sanitizeAndValidateInnovaContent(
+      { ...input, id: contentId },
+      preservedCreatedAt || undefined
+    );
+    if (validated.valid === false) {
+      throw new Error(validated.error);
+    }
+
+    const item = validated.data;
+    try {
+      if (docExists) {
         await updateDoc(docRef, {
           category: item.category,
           title: item.title,
@@ -462,21 +511,19 @@ export class InnovaService {
       ).catch(() => {});
       return item;
     } catch (err) {
-      if (err instanceof Error && err.message.startsWith('يرجى')) {
-        throw err;
-      }
-      handleFirestoreError(err, OperationType.UPDATE, path);
+      handleFirestoreError(err, docExists ? OperationType.UPDATE : OperationType.CREATE, path);
     }
   }
 
   static async deleteInnovaContent(contentId: string, imageStoragePath?: string): Promise<void> {
     ensureInnovaCollectionsRegistered();
+    await this.assertVerifiedAdmin('حذف محتوى جمعية إنوفا');
     const docRef = doc(db, INNOVA_CONTENTS_COLLECTION, contentId);
     const path = `${INNOVA_CONTENTS_COLLECTION}/${contentId}`;
 
     try {
       await deleteDoc(docRef);
-      await this.deleteInnovaStorageFile(imageStoragePath);
+      void this.deleteInnovaStorageFile(imageStoragePath);
       await DataSyncService.recordConfirmedMutation('innova_contents', {
         type: 'delete',
         id: contentId,

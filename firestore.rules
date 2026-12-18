@@ -445,7 +445,7 @@ service cloud.firestore {
         data.id == memberId &&
         isValidString(data.name, 2, 150) &&
         isValidString(data.position, 2, 150) &&
-        isValidOptionalHttpsUrl(data.photoUrl, 2000) &&
+        isValidRasterImageOrHttpsUrl(data.photoUrl, 350000) &&
         (!('photoStoragePath' in data) || isValidString(data.photoStoragePath, 0, 500)) &&
         data.order is number && data.order >= 0 && data.order <= 10000 &&
         isValidString(data.createdAt, 1, 50) &&
@@ -460,7 +460,7 @@ service cloud.firestore {
         data.category in ['articles', 'events'] &&
         isValidString(data.title, 2, 250) &&
         isValidString(data.description, 2, 8000) &&
-        isValidOptionalHttpsUrl(data.imageUrl, 2000) &&
+        isValidRasterImageOrHttpsUrl(data.imageUrl, 350000) &&
         (!('imageStoragePath' in data) || isValidString(data.imageStoragePath, 0, 500)) &&
         data.published is bool &&
         (!('eventDate' in data) || isValidString(data.eventDate, 0, 40)) &&

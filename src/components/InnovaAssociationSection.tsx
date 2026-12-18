@@ -247,7 +247,7 @@ export const InnovaAssociationSection: React.FC<InnovaAssociationSectionProps> =
                         onError={() =>
                           setFailedMemberImgIds((prev) => ({ ...prev, [member.id]: true }))
                         }
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover object-top"
                       />
                     ) : (
                       <div className="flex flex-col items-center justify-center gap-2 text-[#16958E]/70 dark:text-[#BCEBFF]/60">

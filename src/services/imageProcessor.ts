@@ -1,6 +1,8 @@
 export const MAX_INPUT_IMAGE_BYTES = 20 * 1024 * 1024; // 20 MB raw camera/gallery limit
 export const TARGET_MAX_DATA_URL_LENGTH = 240_000; // ~175 KB binary, well inside 1 MiB Firestore doc limit
 export const MAX_FIRESTORE_COVER_IMAGE_LENGTH = 350_000; // Matches firestore.rules isValidCollegeInfo limit
+export const TARGET_MAX_MEMBER_PHOTO_DATA_URL_LENGTH = 160_000; // ~120 KB binary to keep member list fast
+export const MAX_FIRESTORE_INNOVA_IMAGE_LENGTH = 350_000; // Matches firestore.rules isValidInnovaMember/Content limit
 
 const ALLOWED_IMAGE_EXTENSIONS = new Set([
   'jpg',
@@ -75,7 +77,7 @@ export function validateImageFileCandidate(
   if (normalizedType === 'image/svg+xml' || ext === 'svg') {
     return {
       valid: false,
-      error: 'ملفات SVG غير مدعومة لصورة الغلاف لأسباب أمنية. يرجى اختيار صورة JPG أو PNG أو WebP.',
+      error: 'ملفات SVG غير مدعومة لأسباب أمنية. يرجى اختيار صورة JPG أو PNG أو WebP.',
     };
   }
 
@@ -565,6 +567,146 @@ export async function processSquareAdImageFile(file: File): Promise<ProcessedCov
 
     throw new Error(
       'تعذر ضغط الصورة إلى الحجم المناسب للتخزين السحابي. يرجى اختيار صورة أبسط أو استخدام رابط https:// مباشر.'
+    );
+  } finally {
+    decoded.cleanup();
+  }
+}
+
+export function validateOptionalInnovaImageUrlValue(
+  value: string
+): { valid: true; normalized: string } | { valid: false; error: string } {
+  const trimmed = (value || '').trim();
+  if (trimmed.length === 0) {
+    return { valid: true, normalized: '' };
+  }
+
+  if (/^blob:/i.test(trimmed)) {
+    return {
+      valid: false,
+      error: 'روابط المتصفح المؤقتة (blob:) لا يمكن حفظها سحابياً. يرجى رفع الصورة عبر زر الرفع أو لصق رابط https:// مباشر.',
+    };
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    return validateHttpUrlStrict(trimmed, 4000);
+  }
+
+  if (trimmed.length > MAX_FIRESTORE_INNOVA_IMAGE_LENGTH) {
+    return {
+      valid: false,
+      error: 'حجم بيانات الصورة أكبر من الحد المسموح للحفظ في قاعدة البيانات. يرجى إعادة رفع الصورة ليتم ضغطها تلقائياً.',
+    };
+  }
+
+  if (SAFE_RASTER_DATA_URL_REGEX.test(trimmed)) {
+    return { valid: true, normalized: trimmed };
+  }
+
+  if (/^data:/i.test(trimmed)) {
+    return {
+      valid: false,
+      error: 'صيغة الصورة غير مدعومة أو غير صالحة للحفظ. يرجى استخدام JPG أو PNG أو WebP أو GIF.',
+    };
+  }
+
+  return {
+    valid: false,
+    error: 'رابط الصورة غير صالح. يجب أن يبدأ بـ https:// أو يكون صورة مرفوعة من الجهاز.',
+  };
+}
+
+export async function processMemberPhotoFile(file: File): Promise<ProcessedCoverImageResult> {
+  const preCheck = validateImageFileCandidate(file);
+  if (preCheck.valid === false) {
+    throw new Error(preCheck.error);
+  }
+
+  let decoded: Awaited<ReturnType<typeof decodeImageSource>>;
+  try {
+    decoded = await decodeImageSource(file);
+  } catch {
+    throw new Error(
+      'تعذر قراءة الصورة المختارة. تأكد من أن الملف غير تالف وبصيغة قياسية مثل JPG أو PNG أو WebP.'
+    );
+  }
+
+  try {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('تعذر تهيئة معالج الصور في المتصفح.');
+    }
+
+    const baseBounds = calculateConstrainedDimensions(decoded.width, decoded.height, 640, 640);
+    const scaleSteps = [1, 0.85, 0.72, 0.58, 0.45];
+    const qualitySteps = [0.86, 0.76, 0.66, 0.56, 0.46, 0.36];
+
+    canvas.width = 2;
+    canvas.height = 2;
+    const supportsWebp = canvas.toDataURL('image/webp', 0.8).startsWith('data:image/webp;base64,');
+    const preferredMime = supportsWebp ? 'image/webp' : 'image/jpeg';
+
+    let bestDataUrl = '';
+    let bestWidth = baseBounds.width;
+    let bestHeight = baseBounds.height;
+
+    for (const scale of scaleSteps) {
+      const targetW = Math.max(1, Math.round(baseBounds.width * scale));
+      const targetH = Math.max(1, Math.round(baseBounds.height * scale));
+      if (scale < 1 && Math.max(targetW, targetH) < 120) {
+        break;
+      }
+
+      canvas.width = targetW;
+      canvas.height = targetH;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#F1F5F9';
+      ctx.fillRect(0, 0, targetW, targetH);
+      decoded.draw(ctx, targetW, targetH);
+
+      for (const quality of qualitySteps) {
+        const candidate = canvas.toDataURL(preferredMime, quality);
+        if (
+          SAFE_RASTER_DATA_URL_REGEX.test(candidate) &&
+          candidate.length <= TARGET_MAX_MEMBER_PHOTO_DATA_URL_LENGTH
+        ) {
+          return {
+            dataUrl: candidate,
+            width: targetW,
+            height: targetH,
+            originalSize: file.size,
+            compressedLength: candidate.length,
+            mimeType: preferredMime,
+          };
+        }
+        if (!bestDataUrl || candidate.length < bestDataUrl.length) {
+          bestDataUrl = candidate;
+          bestWidth = targetW;
+          bestHeight = targetH;
+        }
+      }
+    }
+
+    if (
+      bestDataUrl &&
+      SAFE_RASTER_DATA_URL_REGEX.test(bestDataUrl) &&
+      bestDataUrl.length <= MAX_FIRESTORE_INNOVA_IMAGE_LENGTH
+    ) {
+      return {
+        dataUrl: bestDataUrl,
+        width: bestWidth,
+        height: bestHeight,
+        originalSize: file.size,
+        compressedLength: bestDataUrl.length,
+        mimeType: preferredMime,
+      };
+    }
+
+    throw new Error(
+      'تعذر ضغط صورة العضو إلى الحجم المناسب للتخزين السحابي. يرجى اختيار صورة أصغر أو استخدام رابط https:// مباشر.'
     );
   } finally {
     decoded.cleanup();

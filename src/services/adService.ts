@@ -136,68 +136,71 @@ export class AdService {
       throw new Error('يجب تسجيل الدخول كمشرف موثّق لتعديل إعدادات النوافذ الإعلانية.');
     }
 
-    const base = normalizeRawAdSettings(
-      (currentSettings || DEFAULT_AD_SETTINGS) as unknown as Record<string, unknown>
-    );
-
-    const nextEnabled =
-      typeof patch.enabled === 'boolean' ? patch.enabled : base.enabled;
-
-    let nextSlotSizePx = base.slotSizePx;
+    let validatedSlotSizePx: number | undefined;
     if (patch.slotSizePx !== undefined) {
       const checked = validateAdSlotSizePx(patch.slotSizePx);
       if (checked.valid === false) {
         throw new Error(checked.error);
       }
-      nextSlotSizePx = checked.value;
-    }
-
-    const nextDisabledPages =
-      patch.disabledPages !== undefined
-        ? normalizeDisabledAdPages(patch.disabledPages)
-        : base.disabledPages;
-
-    const pagesChanged =
-      nextDisabledPages.length !== base.disabledPages.length ||
-      nextDisabledPages.some((key, idx) => key !== base.disabledPages[idx]);
-    const hasChanges =
-      nextEnabled !== base.enabled ||
-      nextSlotSizePx !== base.slotSizePx ||
-      pagesChanged;
-
-    if (currentSettings && !hasChanges) {
-      return base;
+      validatedSlotSizePx = checked.value;
     }
 
     const docRef = doc(db, AD_SETTINGS_COLLECTION, AD_SETTINGS_DOC_ID);
     const path = `${AD_SETTINGS_COLLECTION}/${AD_SETTINGS_DOC_ID}`;
-    const nowIso = new Date().toISOString();
-    const payload: AdSettingsData = {
-      id: AD_SETTINGS_DOC_ID,
-      enabled: nextEnabled,
-      slotSizePx: nextSlotSizePx,
-      disabledPages: nextDisabledPages,
-      updatedAt: nowIso,
-    };
-
-    const updateFields: Record<string, unknown> = { updatedAt: nowIso };
-    if (patch.enabled !== undefined) updateFields.enabled = nextEnabled;
-    if (patch.slotSizePx !== undefined) updateFields.slotSizePx = nextSlotSizePx;
-    if (patch.disabledPages !== undefined) updateFields.disabledPages = nextDisabledPages;
+    let currentOp: OperationType = OperationType.GET;
 
     try {
-      try {
-        await updateDoc(docRef, updateFields);
-      } catch (updateErr) {
-        const code =
-          typeof updateErr === 'object' && updateErr !== null && 'code' in updateErr
-            ? String((updateErr as { code?: unknown }).code)
-            : '';
-        if (code === 'not-found' || code.endsWith('/not-found')) {
-          await setDoc(docRef, payload);
-        } else {
-          throw updateErr;
-        }
+      const snap = await getDoc(docRef);
+      FirestoreAuditMetrics.recordGetDoc(AD_SETTINGS_COLLECTION, 1, false);
+      const docExists = snap.exists();
+
+      const base = docExists
+        ? normalizeRawAdSettings(snap.data() as Record<string, unknown>)
+        : normalizeRawAdSettings(
+            (currentSettings || DEFAULT_AD_SETTINGS) as unknown as Record<string, unknown>
+          );
+
+      const nextEnabled =
+        typeof patch.enabled === 'boolean' ? patch.enabled : base.enabled;
+      const nextSlotSizePx =
+        validatedSlotSizePx !== undefined ? validatedSlotSizePx : base.slotSizePx;
+      const nextDisabledPages =
+        patch.disabledPages !== undefined
+          ? normalizeDisabledAdPages(patch.disabledPages)
+          : base.disabledPages;
+
+      const pagesChanged =
+        nextDisabledPages.length !== base.disabledPages.length ||
+        nextDisabledPages.some((key, idx) => key !== base.disabledPages[idx]);
+      const hasChanges =
+        nextEnabled !== base.enabled ||
+        nextSlotSizePx !== base.slotSizePx ||
+        pagesChanged;
+
+      if (docExists && !hasChanges) {
+        return base;
+      }
+
+      const nowIso = new Date().toISOString();
+      const payload: AdSettingsData = {
+        id: AD_SETTINGS_DOC_ID,
+        enabled: nextEnabled,
+        slotSizePx: nextSlotSizePx,
+        disabledPages: nextDisabledPages,
+        updatedAt: nowIso,
+      };
+
+      if (docExists) {
+        currentOp = OperationType.UPDATE;
+        await updateDoc(docRef, {
+          enabled: nextEnabled,
+          slotSizePx: nextSlotSizePx,
+          disabledPages: nextDisabledPages,
+          updatedAt: nowIso,
+        });
+      } else {
+        currentOp = OperationType.CREATE;
+        await setDoc(docRef, payload);
       }
 
       await DataSyncService.recordConfirmedMutation('ad_settings', {
@@ -220,7 +223,7 @@ export class AdService {
 
       return payload;
     } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, path);
+      handleFirestoreError(err, currentOp, path);
     }
   }
 

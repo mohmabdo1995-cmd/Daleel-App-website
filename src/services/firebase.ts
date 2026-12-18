@@ -164,10 +164,14 @@ export function mapFirestoreErrorToArabic(error: unknown, fallbackMessage: strin
   }
   const rawMessage = error instanceof Error ? error.message : String(error);
   let innerError = rawMessage;
+  let errorPath = '';
   try {
-    const parsed = JSON.parse(rawMessage) as { error?: unknown };
+    const parsed = JSON.parse(rawMessage) as { error?: unknown; path?: unknown };
     if (typeof parsed?.error === 'string' && parsed.error) {
       innerError = parsed.error;
+    }
+    if (typeof parsed?.path === 'string' && parsed.path) {
+      errorPath = parsed.path;
     }
   } catch {
     // not JSON-wrapped
@@ -176,16 +180,25 @@ export function mapFirestoreErrorToArabic(error: unknown, fallbackMessage: strin
   const lower = `${code} ${innerError}`.toLowerCase();
 
   if (lower.includes('permission-denied') || lower.includes('missing or insufficient permissions')) {
-    return 'تم رفض الحفظ من قواعد أمان قاعدة البيانات: تأكد من تسجيل الدخول بحساب المشرف المصرح به وأن بيانات الصورة صالحة.';
+    if (errorPath.startsWith('ad_settings')) {
+      return 'تم رفض حفظ إعدادات النوافذ الإعلانية من قواعد أمان قاعدة البيانات: تأكد من تسجيل الدخول بحساب المشرف المصرح به وأن الحجم بين 120 و1200 بكسل.';
+    }
+    if (errorPath.startsWith('innova_')) {
+      return 'تم رفض حفظ بيانات جمعية إنوفا من قواعد أمان قاعدة البيانات: تأكد من تسجيل الدخول بحساب المشرف المصرح به وأن الصورة والبيانات ضمن الحدود المسموحة.';
+    }
+    if (errorPath.startsWith('college_info') || errorPath.startsWith('ad_banners')) {
+      return 'تم رفض الحفظ من قواعد أمان قاعدة البيانات: تأكد من تسجيل الدخول بحساب المشرف المصرح به وأن بيانات الصورة والحقول صالحة.';
+    }
+    return 'تم رفض الحفظ من قواعد أمان قاعدة البيانات: تأكد من تسجيل الدخول بحساب المشرف المصرح به وأن البيانات المدخلة صالحة ضمن الحدود المسموحة.';
   }
   if (lower.includes('unauthenticated')) {
     return 'انتهت جلسة تسجيل الدخول. يرجى تسجيل الدخول بحساب المشرف ثم إعادة المحاولة.';
   }
   if (lower.includes('invalid-argument') || lower.includes('exceeds the maximum allowed size')) {
-    return 'حجم بيانات الصفحة أو الصورة يتجاوز الحد المسموح في قاعدة البيانات. يرجى رفع صورة أصغر أو مضغوطة.';
+    return 'حجم البيانات أو الصورة يتجاوز الحد المسموح في قاعدة البيانات. يرجى رفع صورة أصغر أو مضغوطة.';
   }
   if (lower.includes('unavailable') || lower.includes('network') || lower.includes('offline')) {
-    return 'تعذر الاتصال بالخادم السحابي. تحقق من اتصال الإنترنت وأعد المحاولة (تم الاحتفاظ بالصورة السابقة).';
+    return 'تعذر الاتصال بالخادم السحابي. تحقق من اتصال الإنترنت وأعد المحاولة (تم الاحتفاظ بالبيانات السابقة).';
   }
   if (innerError && /[\u0600-\u06FF]/.test(innerError)) {
     return innerError;

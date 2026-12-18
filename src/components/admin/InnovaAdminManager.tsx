@@ -32,6 +32,8 @@ import {
   sanitizeAndValidateInnovaInfo,
   sanitizeAndValidateInnovaMember,
 } from '../../services/innovaService';
+import { mapFirestoreErrorToArabic } from '../../services/firebase';
+import { formatBytesLabel } from '../../services/imageProcessor';
 import { Modal } from '../common/Modal';
 
 interface InnovaAdminManagerProps {
@@ -68,6 +70,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
   const [memberPosition, setMemberPosition] = useState('');
   const [memberPhotoUrl, setMemberPhotoUrl] = useState('');
   const [memberPhotoStoragePath, setMemberPhotoStoragePath] = useState('');
+  const [memberPhotoMetaNote, setMemberPhotoMetaNote] = useState<string | null>(null);
   const [memberOrder, setMemberOrder] = useState<number>(1);
   const [memberFormError, setMemberFormError] = useState<string | null>(null);
   const [isUploadingMemberPhoto, setIsUploadingMemberPhoto] = useState(false);
@@ -88,6 +91,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
   const [contentDescription, setContentDescription] = useState('');
   const [contentImageUrl, setContentImageUrl] = useState('');
   const [contentImageStoragePath, setContentImageStoragePath] = useState('');
+  const [contentImageMetaNote, setContentImageMetaNote] = useState<string | null>(null);
   const [contentEventDate, setContentEventDate] = useState('');
   const [contentPublished, setContentPublished] = useState(true);
   const [contentFormError, setContentFormError] = useState<string | null>(null);
@@ -105,6 +109,13 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
   const reportError = (msg: string) => {
     setBanner({ type: 'error', message: msg });
     onNotify?.(msg, 'error');
+  };
+
+  const formatInnovaError = (err: unknown, fallback: string): string => {
+    if (err instanceof Error && err.message && !err.message.trim().startsWith('{')) {
+      return err.message;
+    }
+    return mapFirestoreErrorToArabic(err, fallback);
   };
 
   useEffect(() => {
@@ -192,9 +203,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
       reportSuccess('تم حفظ عنوان ونص التعريف بجمعية إنوفا بنجاح.');
     } catch (err: unknown) {
       reportError(
-        err instanceof Error
-          ? err.message
-          : 'تعذر حفظ التعريف في Firestore. تأكد من توثيق حساب المشرف.'
+        formatInnovaError(err, 'تعذر حفظ التعريف في قاعدة البيانات. تأكد من توثيق حساب المشرف.')
       );
     } finally {
       setIsSavingInfo(false);
@@ -209,6 +218,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
     setMemberPosition('');
     setMemberPhotoUrl('');
     setMemberPhotoStoragePath('');
+    setMemberPhotoMetaNote(null);
     setMemberOrder(members.length + 1);
     setMemberFormError(null);
     setIsMemberModalOpen(true);
@@ -221,6 +231,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
     setMemberPosition(member.position);
     setMemberPhotoUrl(member.photoUrl || '');
     setMemberPhotoStoragePath(member.photoStoragePath || '');
+    setMemberPhotoMetaNote(null);
     setMemberOrder(member.order ?? 1);
     setMemberFormError(null);
     setIsMemberModalOpen(true);
@@ -228,23 +239,25 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
 
   const handleUploadMemberPhoto = async (file: File) => {
     setMemberFormError(null);
+    setMemberPhotoMetaNote(null);
     setIsUploadingMemberPhoto(true);
     try {
       const oldStoragePath = memberPhotoStoragePath;
-      const uploaded = await InnovaService.uploadInnovaImage(
-        file,
-        'members',
-        editingMemberId || undefined
-      );
+      const uploaded = await InnovaService.uploadInnovaImage(file, 'members');
       setMemberPhotoUrl(uploaded.url);
-      setMemberPhotoStoragePath(uploaded.storagePath);
-      if (oldStoragePath && oldStoragePath !== uploaded.storagePath) {
+      setMemberPhotoStoragePath('');
+      const formatLabel = uploaded.mimeType === 'image/webp' ? 'WebP' : 'JPEG';
+      const approxBytes = Math.round((uploaded.compressedLength * 3) / 4);
+      setMemberPhotoMetaNote(
+        `تم ضغط الصورة: ${uploaded.width}×${uploaded.height} بكسل · ${formatLabel} · ~${formatBytesLabel(approxBytes)}`
+      );
+      if (oldStoragePath) {
         void InnovaService.deleteInnovaStorageFile(oldStoragePath);
       }
-      reportSuccess('تم رفع صورة العضو إلى Firebase Storage بنجاح.');
+      reportSuccess('تم تجهيز وضغط صورة العضو بنجاح — اضغط «حفظ العضو» لاعتمادها.');
     } catch (err: unknown) {
       setMemberFormError(
-        err instanceof Error ? err.message : 'تعذر رفع الصورة. تحقق من الاتصال وصلاحيات المشرف.'
+        formatInnovaError(err, 'تعذر معالجة الصورة المختارة. تأكد من أنها صورة صالحة.')
       );
     } finally {
       setIsUploadingMemberPhoto(false);
@@ -308,9 +321,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
       setIsMemberModalOpen(false);
     } catch (err: unknown) {
       setMemberFormError(
-        err instanceof Error
-          ? err.message
-          : 'تعذر حفظ بيانات العضو في Firestore. تأكد من توثيق حساب المشرف.'
+        formatInnovaError(err, 'تعذر حفظ بيانات العضو في قاعدة البيانات. تأكد من توثيق حساب المشرف.')
       );
     } finally {
       setIsSavingMember(false);
@@ -326,9 +337,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
       setConfirmDeleteMemberId(null);
       reportSuccess(`تم حذف العضو "${member.name}" بنجاح.`);
     } catch (err: unknown) {
-      reportError(
-        err instanceof Error ? err.message : 'تعذر حذف العضو من قاعدة البيانات.'
-      );
+      reportError(formatInnovaError(err, 'تعذر حذف العضو من قاعدة البيانات.'));
     } finally {
       setIsDeletingMemberId(null);
     }
@@ -343,6 +352,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
     setContentDescription('');
     setContentImageUrl('');
     setContentImageStoragePath('');
+    setContentImageMetaNote(null);
     setContentEventDate(new Date().toISOString().split('T')[0]);
     setContentPublished(true);
     setContentFormError(null);
@@ -357,6 +367,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
     setContentDescription(item.description);
     setContentImageUrl(item.imageUrl || '');
     setContentImageStoragePath(item.imageStoragePath || '');
+    setContentImageMetaNote(null);
     setContentEventDate(item.eventDate || '');
     setContentPublished(item.published !== false);
     setContentFormError(null);
@@ -365,23 +376,29 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
 
   const handleUploadContentImage = async (file: File) => {
     setContentFormError(null);
+    setContentImageMetaNote(null);
     setIsUploadingContentImg(true);
     try {
       const oldStoragePath = contentImageStoragePath;
-      const uploaded = await InnovaService.uploadInnovaImage(
-        file,
-        'content',
-        editingContentId || undefined
-      );
+      const uploaded = await InnovaService.uploadInnovaImage(file, 'content');
       setContentImageUrl(uploaded.url);
-      setContentImageStoragePath(uploaded.storagePath);
-      if (oldStoragePath && oldStoragePath !== uploaded.storagePath) {
+      setContentImageStoragePath('');
+      const formatLabel = uploaded.mimeType === 'image/webp' ? 'WebP' : 'JPEG';
+      const approxBytes = Math.round((uploaded.compressedLength * 3) / 4);
+      setContentImageMetaNote(
+        `تم ضغط الصورة: ${uploaded.width}×${uploaded.height} بكسل · ${formatLabel} · ~${formatBytesLabel(approxBytes)}`
+      );
+      if (oldStoragePath) {
         void InnovaService.deleteInnovaStorageFile(oldStoragePath);
       }
-      reportSuccess('تم رفع صورة البطاقة إلى Firebase Storage بنجاح.');
+      reportSuccess(
+        editingContentId
+          ? 'تم تجهيز وضغط صورة البطاقة بنجاح — اضغط «حفظ التعديلات» لاعتمادها.'
+          : 'تم تجهيز وضغط صورة البطاقة بنجاح — اضغط «نشر البطاقة» لاعتمادها.'
+      );
     } catch (err: unknown) {
       setContentFormError(
-        err instanceof Error ? err.message : 'تعذر رفع الصورة. تحقق من الاتصال وصلاحيات المشرف.'
+        formatInnovaError(err, 'تعذر معالجة الصورة المختارة. تأكد من أنها صورة صالحة.')
       );
     } finally {
       setIsUploadingContentImg(false);
@@ -477,9 +494,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
       setIsContentModalOpen(false);
     } catch (err: unknown) {
       setContentFormError(
-        err instanceof Error
-          ? err.message
-          : 'تعذر حفظ المحتوى في Firestore. تأكد من توثيق حساب المشرف.'
+        formatInnovaError(err, 'تعذر حفظ المحتوى في قاعدة البيانات. تأكد من توثيق حساب المشرف.')
       );
     } finally {
       setIsSavingContent(false);
@@ -495,9 +510,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
       setConfirmDeleteContentId(null);
       reportSuccess(`تم حذف "${item.title}" بنجاح.`);
     } catch (err: unknown) {
-      reportError(
-        err instanceof Error ? err.message : 'تعذر حذف المحتوى من قاعدة البيانات.'
-      );
+      reportError(formatInnovaError(err, 'تعذر حذف المحتوى من قاعدة البيانات.'));
     } finally {
       setIsDeletingContentId(null);
     }
@@ -547,7 +560,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
                 مطلوب توثيق حساب المشرف عبر Google لتفعيل الحفظ ورفع الصور
               </p>
               <p className="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
-                قواعد أمان Firestore و Storage تقبل التعديلات فقط من حساب المشرف الموثّق (mohmabdo1995@gmail.com).
+                قواعد أمان قاعدة البيانات تقبل التعديلات وحفظ الصور فقط من حساب المشرف الموثّق (mohmabdo1995@gmail.com).
               </p>
             </div>
           </div>
@@ -746,7 +759,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
                 أعضاء المجلس التنفيذي لجمعية إنوفا
               </h3>
               <p className="text-[11px] text-slate-500">
-                إضافة وتعديل وحذف الأعضاء مع رفع الصور مباشرة إلى Firebase Storage
+                إضافة وتعديل وحذف الأعضاء مع ضغط الصور وحفظها تلقائياً في قاعدة البيانات أو عبر رابط مباشر
               </p>
             </div>
 
@@ -782,7 +795,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
                           src={member.photoUrl}
                           alt={member.name}
                           referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover object-top"
                         />
                       ) : (
                         <User className="w-10 h-10 text-slate-400" />
@@ -1083,14 +1096,22 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
             {/* Member Photo Upload + Replace / Remove */}
             <div className="space-y-2">
               <label className="block text-xs font-bold text-slate-700">
-                صورة العضو (رفع إلى Firebase Storage أو رابط مباشر):
+                صورة العضو (رفع من الجهاز أو رابط مباشر HTTPS):
               </label>
               <div className="flex flex-wrap gap-2">
                 <input
                   type="text"
-                  value={memberPhotoUrl}
-                  onChange={(e) => setMemberPhotoUrl(e.target.value)}
-                  placeholder="https://... أو ارفع صورة من جهازك"
+                  value={memberPhotoUrl.startsWith('data:') ? '' : memberPhotoUrl}
+                  onChange={(e) => {
+                    setMemberPhotoUrl(e.target.value);
+                    setMemberPhotoStoragePath('');
+                    setMemberPhotoMetaNote(null);
+                  }}
+                  placeholder={
+                    memberPhotoUrl.startsWith('data:')
+                      ? 'تم تجهيز صورة مضغوطة من الجهاز — أو الصق رابط https://'
+                      : 'https://... أو ارفع صورة من جهازك'
+                  }
                   className="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono outline-none focus:border-[#16958E]"
                 />
 
@@ -1102,14 +1123,14 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
                   )}
                   <span>
                     {isUploadingMemberPhoto
-                      ? 'جاري الرفع...'
+                      ? 'جاري المعالجة...'
                       : memberPhotoUrl
                       ? 'استبدال الصورة'
-                      : 'رفع صورة'}
+                      : 'رفع صورة من الجهاز'}
                   </span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                     disabled={isUploadingMemberPhoto}
                     className="hidden"
                     onChange={(e) => {
@@ -1126,6 +1147,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
                     onClick={() => {
                       setMemberPhotoUrl('');
                       setMemberPhotoStoragePath('');
+                      setMemberPhotoMetaNote(null);
                     }}
                     className="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer"
                   >
@@ -1134,13 +1156,17 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
                 )}
               </div>
 
+              {memberPhotoMetaNote && (
+                <p className="text-[11px] font-bold text-emerald-700">{memberPhotoMetaNote}</p>
+              )}
+
               {memberPhotoUrl && (
                 <div className="w-32 aspect-[4/3] rounded-xl overflow-hidden border border-slate-200 bg-slate-100 mt-2">
                   <img
                     src={memberPhotoUrl}
                     alt="معاينة صورة العضو"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-top"
                   />
                 </div>
               )}
@@ -1282,14 +1308,22 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
             {/* Image upload / replace / remove */}
             <div className="space-y-2">
               <label className="block text-xs font-bold text-slate-700">
-                صورة البطاقة (رفع إلى Firebase Storage أو رابط مباشر):
+                صورة البطاقة (رفع من الجهاز أو رابط مباشر HTTPS):
               </label>
               <div className="flex flex-wrap gap-2">
                 <input
                   type="text"
-                  value={contentImageUrl}
-                  onChange={(e) => setContentImageUrl(e.target.value)}
-                  placeholder="https://... أو ارفع صورة من جهازك"
+                  value={contentImageUrl.startsWith('data:') ? '' : contentImageUrl}
+                  onChange={(e) => {
+                    setContentImageUrl(e.target.value);
+                    setContentImageStoragePath('');
+                    setContentImageMetaNote(null);
+                  }}
+                  placeholder={
+                    contentImageUrl.startsWith('data:')
+                      ? 'تم تجهيز صورة مضغوطة من الجهاز — أو الصق رابط https://'
+                      : 'https://... أو ارفع صورة من جهازك'
+                  }
                   className="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono outline-none focus:border-[#16958E]"
                 />
                 <label className="px-3.5 py-2 rounded-xl bg-[#071A3D] hover:bg-[#16958E] text-white text-xs font-bold cursor-pointer flex items-center gap-1.5 transition-colors">
@@ -1300,14 +1334,14 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
                   )}
                   <span>
                     {isUploadingContentImg
-                      ? 'جاري الرفع...'
+                      ? 'جاري المعالجة...'
                       : contentImageUrl
                       ? 'استبدال الصورة'
-                      : 'رفع صورة'}
+                      : 'رفع صورة من الجهاز'}
                   </span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                     disabled={isUploadingContentImg}
                     className="hidden"
                     onChange={(e) => {
@@ -1324,6 +1358,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
                     onClick={() => {
                       setContentImageUrl('');
                       setContentImageStoragePath('');
+                      setContentImageMetaNote(null);
                     }}
                     className="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer"
                   >
@@ -1331,6 +1366,10 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
                   </button>
                 )}
               </div>
+
+              {contentImageMetaNote && (
+                <p className="text-[11px] font-bold text-emerald-700">{contentImageMetaNote}</p>
+              )}
 
               {contentImageUrl && (
                 <div className="w-48 aspect-[16/10] rounded-xl overflow-hidden border border-slate-200 bg-slate-100 mt-2">
