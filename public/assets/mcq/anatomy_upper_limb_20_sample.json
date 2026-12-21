@@ -1,0 +1,234 @@
+{
+  "meta": {
+    "subject": "Anatomy",
+    "topic": "Upper Limb",
+    "answer_index_base": 0
+  },
+  "questions": [
+    {
+      "id": "anat_ul_easy_01",
+      "difficulty": "easy",
+      "question": "Which bone is located on the lateral (thumb) side of the forearm in the anatomical position?",
+      "options": ["Radius", "Ulna", "Humerus", "Scaphoid"],
+      "answer": 0,
+      "explanation": "في الوضع التشريحي، يقع عظم الكعبرة (Radius) في الجهة الوحشية (جهة الإبهام) من الساعد، بينما يقع عظم الزند (Ulna) في الجهة الإنسية.",
+      "evidence": "Standard osteology of the forearm (anatomical position)",
+      "slide": 3
+    },
+    {
+      "id": "anat_ul_easy_02",
+      "difficulty": "easy",
+      "question": "Which major nerve passes directly through the carpal tunnel deep to the flexor retinaculum?",
+      "options": ["Ulnar nerve", "Median nerve", "Radial nerve", "Musculocutaneous nerve"],
+      "answer": 1,
+      "explanation": "يمر العصب المتوسط (Median nerve) داخل نفق الرسغ (Carpal tunnel) أسفل قيد المثنيات (Flexor retinaculum)، وانضغاطه يسبب متلازمة النفق الرسغي.",
+      "evidence": "Carpal tunnel contents review",
+      "slide": 8
+    },
+    {
+      "id": "anat_ul_easy_03",
+      "difficulty": "easy",
+      "question": "Which muscle is the primary abductor of the arm from 15° to 90° at the shoulder joint?",
+      "options": ["Supraspinatus", "Infraspinatus", "Deltoid", "Teres major"],
+      "answer": 2,
+      "explanation": "تبدأ العضلة فوق الشوك (Supraspinatus) التبعيد من 0° إلى 15°، ثم تتولى العضلة الدالية (Deltoid) الجزء الرئيسي من التبعيد من 15° إلى 90°.",
+      "evidence": "Shoulder abduction stages",
+      "slide": 12
+    },
+    {
+      "id": "anat_ul_easy_04",
+      "difficulty": "easy",
+      "question": "Which superficial vein ascends along the lateral border of the arm and runs in the deltopectoral groove?",
+      "options": ["Cephalic vein", "Basilic vein", "Median cubital vein", "Brachial vein"],
+      "answer": 0,
+      "explanation": "يصعد الوريد الرأسي (Cephalic vein) على الجانب الوحشي للذراع ويمر في الثلم الدالي الصدري (Deltopectoral groove) ليصب في الوريد الإبطي.",
+      "evidence": "Superficial venous drainage of upper limb",
+      "slide": 15
+    },
+    {
+      "id": "anat_ul_easy_05",
+      "difficulty": "easy",
+      "question": "Which muscle is the most powerful supinator of the flexed forearm and also flexes the elbow joint?",
+      "options": ["Brachioradialis", "Pronator teres", "Triceps brachii", "Biceps brachii"],
+      "answer": 3,
+      "explanation": "تعمل العضلة ذات الرأسين العضدية (Biceps brachii) كأقوى باطحة (Supinator) للساعد عندما يكون المرفق مثنياً، إضافة إلى دورها في ثني المرفق.",
+      "evidence": "Anterior compartment of the arm",
+      "slide": 18
+    },
+    {
+      "id": "anat_ul_med_01",
+      "difficulty": "medium",
+      "question": "Which rotator cuff muscle initiates the first 15° of abduction of the arm at the glenohumeral joint?",
+      "options": ["Subscapularis", "Supraspinatus", "Infraspinatus", "Teres minor"],
+      "answer": 1,
+      "explanation": "العضلة فوق الشوك (Supraspinatus) ويعصبها العصب فوق الكتف (Suprascapular nerve) هي المسؤولة عن بدء التبعيد خلال أول 15 درجة.",
+      "evidence": "Rotator cuff biomechanics",
+      "slide": 22
+    },
+    {
+      "id": "anat_ul_med_02",
+      "difficulty": "medium",
+      "question": "A fracture of the mid-shaft of the humerus most commonly injures which nerve, resulting in wrist drop?",
+      "options": ["Radial nerve", "Axillary nerve", "Ulnar nerve", "Median nerve"],
+      "answer": 0,
+      "explanation": "يلتف العصب الكعبري (Radial nerve) داخل الثلم الكعبري (Radial groove) في منتصف عظم العضد؛ لذا فإن كسر منتصف العضد يؤدي غالباً لإصابته ولسقوط الرسغ (Wrist drop).",
+      "evidence": "Spiral/radial groove clinical correlation",
+      "slide": 26
+    },
+    {
+      "id": "anat_ul_med_03",
+      "difficulty": "medium",
+      "question": "Which artery is commonly palpated on the floor of the anatomical snuffbox?",
+      "options": ["Ulnar artery", "Brachial artery", "Radial artery", "Anterior interosseous artery"],
+      "answer": 2,
+      "explanation": "يعبر الشريان الكعبري (Radial artery) أرضية المسعط التشريحي (Anatomical snuffbox) باتجاه ظهر اليد لتشكيل القوس الراحي العميق.",
+      "evidence": "Anatomical snuffbox relations",
+      "slide": 29
+    },
+    {
+      "id": "anat_ul_med_04",
+      "difficulty": "medium",
+      "question": "Injury to which nerve causes paralysis of the serratus anterior muscle and leads to winging of the scapula?",
+      "options": ["Thoracodorsal nerve", "Long thoracic nerve", "Dorsal scapular nerve", "Accessory nerve"],
+      "answer": 1,
+      "explanation": "يعصب العصب الصدري الطويل (Long thoracic nerve – C5, C6, C7) العضلة المنشارية الأمامية (Serratus anterior)، وإصابته تسبب تبارز أو تجنح لوح الكتف (Winged scapula).",
+      "evidence": "Brachial plexus root branches",
+      "slide": 32
+    },
+    {
+      "id": "anat_ul_med_05",
+      "difficulty": "medium",
+      "question": "The axillary nerve is a terminal branch of which cord of the brachial plexus?",
+      "options": ["Lateral cord", "Medial cord", "Upper trunk", "Posterior cord"],
+      "answer": 3,
+      "explanation": "يتفرع الحبل الخلفي (Posterior cord) للضفيرة العضدية إلى فرعين نهائيين هما العصب الإبطي (Axillary nerve) والعصب الكعبري (Radial nerve).",
+      "evidence": "Brachial plexus terminal branches",
+      "slide": 35
+    },
+    {
+      "id": "anat_ul_hard_01",
+      "difficulty": "hard",
+      "question": "Klumpke palsy results from traction injury to which spinal nerve roots, typically producing a complete claw hand?",
+      "options": ["C5–C6", "C6–C7", "C8–T1", "C4–C5"],
+      "answer": 2,
+      "explanation": "يحدث شلل كلومبكي (Klumpke palsy) نتيجة إصابة الجذور السفلية للضفيرة العضدية (C8–T1)، مما يؤثر على العضلات الداخلية لليد ويسبب اليد المخلبية الكاملة وقد يرافقه متلازمة هورنر.",
+      "evidence": "Lower trunk brachial plexus injury",
+      "slide": 41
+    },
+    {
+      "id": "anat_ul_hard_02",
+      "difficulty": "hard",
+      "question": "Which muscle forms the medial boundary of the cubital fossa?",
+      "options": ["Pronator teres", "Brachioradialis", "Brachialis", "Supinator"],
+      "answer": 0,
+      "explanation": "يحد الحفرة المرفقية (Cubital fossa) إنسياً العضلة الكابة المدورة (Pronator teres)، ووحشياً العضلة العضدية الكعبرية (Brachioradialis)، وأعلى خط يربط اللقمتين العضديتين.",
+      "evidence": "Cubital fossa boundaries",
+      "slide": 44
+    },
+    {
+      "id": "anat_ul_hard_03",
+      "difficulty": "hard",
+      "question": "Which two carpal bones primarily form the palpable floor of the anatomical snuffbox?",
+      "options": ["Lunate and capitate", "Scaphoid and trapezium", "Pisiform and triquetrum", "Hamate and trapezoid"],
+      "answer": 1,
+      "explanation": "يتكون قاع المسعط التشريحي أساساً من عظم الزورقي (Scaphoid) والعظم المربعي (Trapezium)، ولذلك فإن الألم الموضعي في هذه المنطقة بعد السقوط يشتبه معه بكسر العظم الزورقي.",
+      "evidence": "Clinical palpation of carpal bones",
+      "slide": 47
+    },
+    {
+      "id": "anat_ul_hard_04",
+      "difficulty": "hard",
+      "question": "Which nerve passes through the quadrangular space together with the posterior circumflex humeral artery?",
+      "options": ["Radial nerve", "Suprascapular nerve", "Musculocutaneous nerve", "Axillary nerve"],
+      "answer": 3,
+      "explanation": "يمر العصب الإبطي (Axillary nerve) مع الشريان المنعطف العضدي الخلفي عبر الفسحة الرباعية (Quadrangular space) للالتفاف حول العنق الجراحي لعظم العضد.",
+      "evidence": "Posterior scapular spaces",
+      "slide": 50
+    },
+    {
+      "id": "anat_ul_hard_05",
+      "difficulty": "hard",
+      "question": "Which deep extensor muscle innervated by the posterior interosseous nerve originates from the posterior surfaces of the ulna, radius, and interosseous membrane rather than the lateral epicondyle?",
+      "options": ["Extensor digitorum", "Extensor carpi radialis brevis", "Abductor pollicis longus", "Extensor carpi ulnaris"],
+      "answer": 2,
+      "explanation": "تنشأ العضلة المبعدة الطويلة للإبهام (Abductor pollicis longus) من السطوح الخلفية للزند والكعبرة والغشاء بين العظام، وليس من المنشأ الباسط المشترك عند اللقيمة الوحشية.",
+      "evidence": "Deep posterior compartment of forearm",
+      "slide": 53
+    },
+    {
+      "id": "anat_ul_hard_06",
+      "difficulty": "hard",
+      "question": "In a high median nerve lesion at the elbow, the classic \"hand of benediction\" sign appears when the patient attempts to make a fist due to paralysis of which muscles?",
+      "options": [
+        "Flexor digitorum superficialis and radial half of flexor digitorum profundus",
+        "Lumbricals 3 and 4 and palmar interossei",
+        "Extensor digitorum and extensor indicis",
+        "Ulnar half of flexor digitorum profundus and flexor carpi ulnaris"
+      ],
+      "answer": 0,
+      "explanation": "عند محاولة قبض اليد في إصابة العصب المتوسط العالية، يفشل ثني السبابة والوسطى بسبب شلل العضلة المثنية السطحية للأصابع والنصف الوحشي للعضلة المثنية العميقة للأصابع (المسؤولة عن السبابة والوسطى).",
+      "evidence": "High median nerve palsy differentiation",
+      "slide": 56
+    },
+    {
+      "id": "anat_ul_hard_07",
+      "difficulty": "hard",
+      "question": "Which nerve branch travels superficial to the flexor retinaculum, explaining why sensation over the central palm is typically spared in carpal tunnel syndrome?",
+      "options": [
+        "Recurrent motor branch of the median nerve",
+        "Palmar cutaneous branch of the median nerve",
+        "Superficial branch of the radial nerve",
+        "Palmar digital branch to the thumb"
+      ],
+      "answer": 1,
+      "explanation": "ينشأ الفرع الجلدي الراحي للعصب المتوسط (Palmar cutaneous branch) قريباً من الرسغ ويمر سطحياً فوق قيد المثنيات؛ لذلك يبقى الإحساس في وسط راحة اليد سليماً غالباً في متلازمة النفق الرسغي.",
+      "evidence": "Carpal tunnel sensory sparing rule",
+      "slide": 59
+    },
+    {
+      "id": "anat_ul_hard_08",
+      "difficulty": "hard",
+      "question": "A patient cannot flex the interphalangeal joint of the thumb or the DIP joint of the index finger (unable to make an \"OK\" sign) and has NO sensory deficit. Which nerve is most likely compressed?",
+      "options": [
+        "Posterior interosseous nerve",
+        "Deep branch of the ulnar nerve",
+        "Anterior interosseous nerve",
+        "Superficial radial nerve"
+      ],
+      "answer": 2,
+      "explanation": "العصب بين العظام الأمامي (Anterior interosseous nerve) فرع حركي بحت من العصب المتوسط يغذي Flexor pollicis longus والنصف الوحشي من Flexor digitorum profundus وPronator quadratus، لذا تسبب إصابته فقدان علامة \"OK\" دون أي خلل حسي.",
+      "evidence": "Anterior interosseous nerve (Kiloh-Nevin) syndrome",
+      "slide": 62
+    },
+    {
+      "id": "anat_ul_hard_09",
+      "difficulty": "hard",
+      "question": "Which artery accompanies the radial nerve as it passes through the triangular interval of the posterior arm?",
+      "options": [
+        "Profunda brachii artery",
+        "Circumflex scapular artery",
+        "Anterior circumflex humeral artery",
+        "Superior ulnar collateral artery"
+      ],
+      "answer": 0,
+      "explanation": "يمر الشريان العضدي العميق (Profunda brachii artery) برفقة العصب الكعبري عبر الفسحة المثلثية السفلية (Triangular interval) للدخول إلى الحيز الخلفي للذراع.",
+      "evidence": "Triangular interval neurovascular contents",
+      "slide": 65
+    },
+    {
+      "id": "anat_ul_hard_10",
+      "difficulty": "hard",
+      "question": "During axillary lymph node dissection, inadvertent injury to the thoracodorsal nerve primarily weakens which triad of movements at the shoulder joint?",
+      "options": [
+        "Flexion, abduction, and lateral rotation",
+        "Abduction, lateral rotation, and protraction",
+        "Flexion, adduction, and lateral rotation",
+        "Extension, adduction, and medial rotation"
+      ],
+      "answer": 3,
+      "explanation": "يعصب العصب الصدري الظهري (Thoracodorsal nerve) العضلة العريضة الظهرية (Latissimus dorsi)، والتي تقوم ببسط (Extension) وتقريب (Adduction) وتدوير إنسي (Medial rotation) لمفصل الكتف.",
+      "evidence": "Axillary dissection nerve injury correlations",
+      "slide": 68
+    }
+  ]
+}

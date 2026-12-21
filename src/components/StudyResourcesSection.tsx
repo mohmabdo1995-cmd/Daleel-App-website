@@ -347,7 +347,7 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
                 </span>
               </h2>
               <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm mt-1.5 leading-relaxed max-w-2xl break-words">
-                احصل على التجميعات المعتمدة، ملخصات المواد (<span dir="ltr" className="inline [overflow-wrap:anywhere]">Anatomy, Physiology, Biochemistry, Microbiology, Pathology, Pharmacology</span>)، وأسئلة الامتحانات السابقة فورياً.
+                احصل على التجميعات المعتمدة، ملخصات المواد (<span dir="ltr" className="inline [overflow-wrap:anywhere]">Anatomy, Physiology, Biochemistry, Microbiology, Pathology, Pharmacology, Community Medicine, Internal Medicine, Pediatrics, Surgery, Obstetrics & Gynecology</span>)، وأسئلة الامتحانات السابقة فورياً.
               </p>
             </div>
           </div>

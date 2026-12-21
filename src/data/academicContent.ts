@@ -225,6 +225,171 @@ export const SUBJECTS_DATA: Subject[] = [
       { id: 'phar-1', titleAr: 'حركية وديناميكية الدواء', titleEn: 'Pharmacokinetics & Receptor Theory', duration: '2 ساعة', summary: 'مفاهيم التوافر الحيوي (Bioavailability) وفترة النصف الحيوية (Half-life).' },
       { id: 'phar-2', titleAr: 'المضادات الحيوية وآلية تصنيفها', titleEn: 'Antibiotics & Mechanisms of Action', duration: '3 ساعات', summary: 'مثبطات الجدار الخلوي، مثبطات تصنيع البروتينات، ومقاومة البكتيريا للأدوية.' }
     ]
+  },
+  {
+    id: 'community-medicine',
+    nameAr: 'طب المجتمع',
+    nameEn: 'Community Medicine',
+    code: 'CMED-301',
+    icon: 'Users',
+    color: 'from-teal-500 to-cyan-600',
+    image: 'https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?auto=format&fit=crop&w=800&q=80',
+    description: 'علم الصحة العامة والوقاية من الأمراض ومكافحة الأوبئة والإحصاء الحيوي وتعزيز صحة المجتمع.',
+    credits: 3,
+    overview: 'يركز طب المجتمع على حماية صحة السكان وتحسينها عبر الوقاية الأولية والثانوية، ودراسة توزيع الأمراض ومحدداتها، وتصميم البرامج الصحية المجتمعية والتطعيمات.',
+    keyTopics: [
+      'Epidemiology & Study Designs (الوبائيات وتصاميم الدراسات)',
+      'Biostatistics & Screening Tests (الإحصاء الحيوي وفحوصات المسح)',
+      'Immunization & Communicable Diseases',
+      'Environmental & Occupational Health',
+      'Primary Health Care & Health Promotion'
+    ],
+    studyTips: [
+      'أتقن معادلات الحساسية والنوعية (Sensitivity & Specificity) والقيمة التنبؤية من خلال أمثلة عملية.',
+      'فرّق بين تصاميم الدراسات الوبائية (Cohort, Case-Control, Cross-Sectional) ومؤشرات الخطر لكل منها.',
+      'اربط بين طرق انتقال الأمراض المعدية وإجراءات الوقاية والترصد الوبائي.'
+    ],
+    recommendedBooks: [
+      'Park\'s Textbook of Preventive and Social Medicine',
+      'Gordis Epidemiology',
+      'Oxford Handbook of Public Health Practice'
+    ],
+    lectureTopics: [
+      { id: 'cmed-1', titleAr: 'مقدمة في الوبائيات وتصاميم الدراسات', titleEn: 'Introduction to Epidemiology & Study Designs', duration: '2 ساعة', summary: 'معدلات الحدوث والانتشار، الدراسات التحليلية والوصفية، وأسباب التحيز.' },
+      { id: 'cmed-2', titleAr: 'مكافحة الأمراض السارية والتطعيمات', titleEn: 'Communicable Disease Control & Vaccines', duration: '2.5 ساعة', summary: 'سلسلة العدوى، برامج التحصين الوطنية، ومبادئ الترصد والاستجابة للفاشيات.' }
+    ]
+  },
+  {
+    id: 'internal-medicine',
+    nameAr: 'الطب الباطني',
+    nameEn: 'Internal Medicine',
+    code: 'IMED-302',
+    icon: 'Stethoscope',
+    color: 'from-sky-600 to-blue-700',
+    image: 'https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=800&q=80',
+    description: 'تشخيص وعلاج أمراض البالغين الباطنية في أجهزة القلب والتنفس والهضم والكلى والغدد الصماء.',
+    credits: 6,
+    overview: 'يمثل الطب الباطني العمود الفقري للممارسة السريرية للبالغين، حيث يجمع بين التاريخ المرضي الدقيق والفحص السريري والتحاليل والصور لتشخيص وتدبير الأمراض الحادة والمزمنة.',
+    keyTopics: [
+      'Cardiology & Respiratory Medicine (أمراض القلب والجهاز التنفسي)',
+      'Gastroenterology & Hepatology (أمراض الهضم والكبد)',
+      'Nephrology & Fluid-Electrolyte Balance',
+      'Endocrinology & Diabetes Mellitus',
+      'Hematology, Rheumatology & Infectious Diseases'
+    ],
+    studyTips: [
+      'ابدأ دائماً بنهج منظم لأخذ التاريخ المرضي (History Taking) والفحص السريري لكل جهاز.',
+      'تدرّب على قراءة تخطيط القلب (ECG) وصور الأشعة للصدر وتحليل غازات الدم بشكل دوري.',
+      'اربط الأعراض السريرية بالفيزيولوجيا المرضية (Pathophysiology) لتسهيل التشخيص التفريقي.'
+    ],
+    recommendedBooks: [
+      'Davidson\'s Principles and Practice of Medicine',
+      'Kumar and Clark\'s Clinical Medicine',
+      'Harrison\'s Principles of Internal Medicine'
+    ],
+    lectureTopics: [
+      { id: 'imed-1', titleAr: 'أمراض القلب الإقفارية وفشل القلب', titleEn: 'Ischemic Heart Disease & Heart Failure', duration: '3 ساعات', summary: 'تقييم ألم الصدر، مبادئ قراءة ECG، وخطوط العلاج الحادة والمزمنة.' },
+      { id: 'imed-2', titleAr: 'السكري واضطرابات الغدة الدرقية', titleEn: 'Diabetes Mellitus & Thyroid Disorders', duration: '2.5 ساعة', summary: 'معايير التشخيص، المضاعفات الحادة والمزمنة، وخيارات التدبير الدوائي.' }
+    ]
+  },
+  {
+    id: 'pediatrics',
+    nameAr: 'طب الأطفال',
+    nameEn: 'Pediatrics',
+    code: 'PEDI-303',
+    icon: 'Baby',
+    color: 'from-pink-500 to-rose-500',
+    image: 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=800&q=80',
+    description: 'رعاية حديثي الولادة والرضع والأطفال والمراهقين ومتابعة النمو والتطور وتشخيص أمراض الطفولة.',
+    credits: 5,
+    overview: 'يعنى طب الأطفال بالصحة الجسدية والنفسية والتطورية منذ الولادة وحتى سن المراهقة، مع التركيز على الوقاية والتغذية والتحصينات والتدبير الآمن لأمراض الطفولة الشائعة والطارئة.',
+    keyTopics: [
+      'Neonatology & Newborn Care (طب حديثي الولادة)',
+      'Growth, Development & Nutrition (النمو والتطور والتغذية)',
+      'Pediatric Infectious Diseases & Immunizations',
+      'Pediatric Respiratory & GI Emergencies',
+      'Congenital Disorders & Pediatric Fluid Therapy'
+    ],
+    studyTips: [
+      'احفظ محطات النمو والتطور الحركي واللغوي (Developmental Milestones) عبر جداول عمرية مختصرة.',
+      'تدرّب على حساب جرعات الأدوية ومحاليل الإماهة الفموية والوريدية وفق وزن الطفل.',
+      'انتبه للاختلافات في العلامات الحيوية الطبيعية بين حديث الولادة والرضيع والطفل الأكبر.'
+    ],
+    recommendedBooks: [
+      'Nelson Essentials of Pediatrics',
+      'Illustrated Textbook of Paediatrics (Lissauer)',
+      'Oxford Handbook of Paediatrics'
+    ],
+    lectureTopics: [
+      { id: 'pedi-1', titleAr: 'تقييم النمو والتطور والتغذية عند الأطفال', titleEn: 'Growth, Development & Pediatric Nutrition', duration: '2.5 ساعة', summary: 'منحنيات النمو، الرضاعة الطبيعية، سوء التغذية، والتطور العصبي.' },
+      { id: 'pedi-2', titleAr: 'الجفاف وطوارئ التنفس عند الرضع', titleEn: 'Dehydration & Pediatric Respiratory Emergencies', duration: '2.5 ساعة', summary: 'تقييم درجات الجفاف، خطط الإماهة، وتدبير الربو والالتهاب الرئوي والخانوق.' }
+    ]
+  },
+  {
+    id: 'surgery',
+    nameAr: 'الجراحة',
+    nameEn: 'Surgery',
+    code: 'SURG-304',
+    icon: 'Scissors',
+    color: 'from-slate-600 to-blue-800',
+    image: 'https://images.unsplash.com/photo-1551190822-a9333d879b1f?auto=format&fit=crop&w=800&q=80',
+    description: 'مبادئ الجراحة العامة وتدبير الإصابات والبطن الحاد والعناية قبل وأثناء وبعد العمليات الجراحية.',
+    credits: 6,
+    overview: 'يغطي مقرر الجراحة التشخيص السريري والتدخل الجراحي لأمراض البطن والغدد والثدي والأوعية الدموية والصدمات، إضافةً إلى أسس التعقيم والتئام الجروح ومضاعفات ما بعد الجراحة.',
+    keyTopics: [
+      'Preoperative & Postoperative Care (العناية قبل وبعد الجراحة)',
+      'Acute Abdomen & GI Surgery (البطن الحاد وجراحة الهضم)',
+      'Trauma & Shock Management (الصدمات والرضوض)',
+      'Hernias, Breast & Endocrine Surgery',
+      'Wound Healing, Fluids & Surgical Infections'
+    ],
+    studyTips: [
+      'اربط كل عرض جراحي بالتشريح الموضعي (Surgical Anatomy) لتوقع التشخيص والاختلاطات.',
+      'راجع بروتوكول التعامل الأولي مع المصابين (ABCDE Approach) بانتظام.',
+      'صنّف مضاعفات ما بعد الجراحة زمنياً (فورية، مبكرة، متأخرة) ليسهل استحضارها في الامتحان.'
+    ],
+    recommendedBooks: [
+      'Bailey & Love\'s Short Practice of Surgery',
+      'Sabiston Textbook of Surgery',
+      'SRB\'s Manual of Surgery'
+    ],
+    lectureTopics: [
+      { id: 'surg-1', titleAr: 'البطن الحاد والتهاب الزائدة الدودية', titleEn: 'Acute Abdomen & Appendicitis', duration: '3 ساعات', summary: 'التشخيص التفريقي لألم البطن الحاد، علامات الفحص السريري، واستطبابات الجراحة.' },
+      { id: 'surg-2', titleAr: 'تدبير الصدمات والإصابات الجراحية', titleEn: 'Shock & Initial Trauma Management', duration: '2.5 ساعة', summary: 'أنواع الصدمة، خطوات التقييم الأولي، والإنعاش بالسوائل ونقل الدم.' }
+    ]
+  },
+  {
+    id: 'obstetrics-gynecology',
+    nameAr: 'النساء والتوليد',
+    nameEn: 'Obstetrics & Gynecology',
+    code: 'OBGY-305',
+    icon: 'HeartHandshake',
+    color: 'from-fuchsia-500 to-purple-600',
+    image: '/assets/images/obgyn_cover.jpg',
+    description: 'رعاية الحمل والولادة الطبيعية والطارئة وتشخيص وعلاج أمراض الجهاز التناسلي الأنثوي وتنظيم الأسرة.',
+    credits: 5,
+    overview: 'يجمع هذا المقرر بين التوليد (متابعة الحمل والولادة والنفاس ومضاعفاتها) وأمراض النساء (اضطرابات الدورة، العدوى، العقم، الأورام، والصحة الإنجابية).',
+    keyTopics: [
+      'Normal Pregnancy & Antenatal Care (متابعة الحمل الطبيعي)',
+      'Normal & Abnormal Labor (الولادة الطبيعية والعسرة)',
+      'Obstetric Emergencies & Hemorrhage (طوارئ التوليد والنزف)',
+      'Menstrual Disorders & Reproductive Endocrinology',
+      'Gynecological Infections, Oncology & Contraception'
+    ],
+    studyTips: [
+      'احفظ مراحل الولادة الثلاث ومؤشرات التقدم الطبيعي فيها باستخدام مخطط المخاض (Partograph).',
+      'قارن بين أسباب نزف النصف الأول والنصف الثاني من الحمل بطريقة جدولية واضحة.',
+      'اربط الدورة الشهرية بالتغيرات الهرمونية في المبيض والرحم لفهم الاضطرابات والوسائل الهرمونية.'
+    ],
+    recommendedBooks: [
+      'Ten Teachers: Obstetrics & Gynaecology',
+      'Hacker & Moore\'s Essentials of Obstetrics and Gynecology',
+      'DC Dutta\'s Textbook of Obstetrics'
+    ],
+    lectureTopics: [
+      { id: 'obgy-1', titleAr: 'متابعة الحمل وتسمم الحمل', titleEn: 'Antenatal Care & Hypertensive Disorders', duration: '2.5 ساعة', summary: 'الفحوصات الدورية أثناء الحمل، تشخيص ما قبل الإرجاج، وخطط المتابعة الآمنة.' },
+      { id: 'obgy-2', titleAr: 'النزف التوليدي وأمراض النساء الشائعة', titleEn: 'Obstetric Hemorrhage & Common Gynecological Cases', duration: '3 ساعات', summary: 'النزف قبل وبعد الولادة، اضطرابات الطمث، ومبادئ الوقاية والفحص المبكر.' }
+    ]
   }
 ];
 

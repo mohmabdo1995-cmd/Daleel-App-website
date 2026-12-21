@@ -6,11 +6,11 @@ import {
   Plus, Trash2, Eye, EyeOff, Download, Upload, Clock, Layers, Sparkles,
   BookOpen, Calendar, HelpCircle, ExternalLink, Globe, Phone, Mail, MapPin,
   Video, Play, MoveUp, MoveDown, Heading, Bold, Italic, List, ListOrdered,
-  Quote, ImageIcon, FileCode, Check, X, ArrowRight, Edit3, Film, AlertTriangle, Radio, Cloud, Stethoscope, Database, HardDrive, Wifi, WifiOff, Activity, RotateCcw, Building2, Loader2
+  Quote, ImageIcon, FileCode, Check, X, ArrowRight, Edit3, Film, AlertTriangle, Radio, Cloud, Stethoscope, Database, HardDrive, Wifi, WifiOff, Activity, RotateCcw, Building2, Loader2, ClipboardCheck
 } from 'lucide-react';
 import {
   FirebaseService, SiteConfig, DEFAULT_SITE_CONFIG, SectionVisibility,
-  AnnouncementItem, MediaItem, AdminLogItem, ButtonConfig, mapFirestoreErrorToArabic
+  AnnouncementItem, MediaItem, AdminLogItem, ButtonConfig, mapFirestoreErrorToArabic, normalizeSubjectRecord
 } from '../../services/firebase';
 import { formatBytesLabel, processCoverImageFile, validateCollegeImageUrlValue } from '../../services/imageProcessor';
 import { AdminAuthService } from '../../services/adminAuth';
@@ -22,6 +22,7 @@ import { StudyResourcesManager } from './StudyResourcesManager';
 import { MedicalTermsManager } from './MedicalTermsManager';
 import { InnovaAdminManager } from './InnovaAdminManager';
 import { AdSlotsManager } from './AdSlotsManager';
+import { McqAdminManager } from './McqAdminManager';
 import { MedicalTermsService } from '../../services/medicalTermsService';
 import { MEDICAL_TERMS_SEED } from '../../data/medicalTermsSeed';
 import { CacheDiagnosticsSnapshot, DataSyncService } from '../../services/dataSyncService';
@@ -42,6 +43,7 @@ type AdminTab =
   | 'ticker'
   | 'innova'
   | 'ad_slots'
+  | 'mcq_bank'
   | 'medical_dictionary'
   | 'study_resources'
   | 'articles'
@@ -164,6 +166,8 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
   // --- Smart Cache & Sync Manager States ---
   const [cacheDiagnostics, setCacheDiagnostics] = useState<CacheDiagnosticsSnapshot | null>(null);
   const [isSyncingCache, setIsSyncingCache] = useState(false);
+  const [isSyncingDefaultSubjects, setIsSyncingDefaultSubjects] = useState(false);
+  const [newSubjectKeyTopic, setNewSubjectKeyTopic] = useState('');
   const [confirmClearPublicCache, setConfirmClearPublicCache] = useState(false);
   const [syncResultBanner, setSyncResultBanner] = useState<{
     type: 'success' | 'error';
@@ -210,7 +214,7 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
       if (Array.isArray(vidRec?.data)) setVideos(vidRec!.data);
       if (Array.isArray(annRec?.data)) setAnnouncements(annRec!.data);
       if (Array.isArray(tickRec?.data)) setTickerItems(tickRec!.data);
-      if (Array.isArray(subjRec?.data) && subjRec!.data.length > 0) setSubjects(subjRec!.data);
+      if (Array.isArray(subjRec?.data) && subjRec!.data.length > 0) setSubjects(subjRec!.data.map(normalizeSubjectRecord));
       if (Array.isArray(resRec?.data)) setStudyResourcesCount(resRec!.data.length);
       if (Array.isArray(innovaMemRec?.data)) setInnovaMembersCount(innovaMemRec!.data.length);
       if (Array.isArray(innovaContRec?.data)) setInnovaContentsCount(innovaContRec!.data.length);
@@ -634,35 +638,105 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
     }
   };
 
+  const handleAddSubjectKeyTopic = () => {
+    const clean = newSubjectKeyTopic.trim();
+    if (!clean || !editingSubject) return;
+    const current = Array.isArray(editingSubject.keyTopics) ? editingSubject.keyTopics : [];
+    if (current.length >= 100) {
+      showToast('الحد الأقصى هو 100 محور أساسي لكل مادة');
+      return;
+    }
+    setEditingSubject({ ...editingSubject, keyTopics: [...current, clean] });
+    setNewSubjectKeyTopic('');
+  };
+
+  const handleUpdateSubjectKeyTopic = (index: number, value: string) => {
+    if (!editingSubject) return;
+    const current = Array.isArray(editingSubject.keyTopics) ? [...editingSubject.keyTopics] : [];
+    current[index] = value;
+    setEditingSubject({ ...editingSubject, keyTopics: current });
+  };
+
+  const handleRemoveSubjectKeyTopic = (index: number) => {
+    if (!editingSubject) return;
+    const current = Array.isArray(editingSubject.keyTopics) ? editingSubject.keyTopics : [];
+    setEditingSubject({
+      ...editingSubject,
+      keyTopics: current.filter((_, i) => i !== index),
+    });
+  };
+
+  const handleMoveSubjectKeyTopic = (index: number, direction: 'up' | 'down') => {
+    if (!editingSubject) return;
+    const current = Array.isArray(editingSubject.keyTopics) ? [...editingSubject.keyTopics] : [];
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= current.length) return;
+    const tmp = current[index];
+    current[index] = current[targetIdx];
+    current[targetIdx] = tmp;
+    setEditingSubject({ ...editingSubject, keyTopics: current });
+  };
+
   // --- Save Subject Item ---
   const handleSaveSubject = async () => {
-    if (!editingSubject?.id || !editingSubject?.nameAr) {
+    if (!editingSubject?.id || !editingSubject?.nameAr?.trim()) {
       showToast('يرجى إدخال اسم المادة ومعرف المادة');
       return;
     }
+    const cleanImage = (editingSubject.image || '').trim();
+    if (cleanImage.startsWith('blob:')) {
+      showToast('رابط الصورة غير صالح. يرجى رفع الصورة أو إدخال رابط مباشر.');
+      return;
+    }
     try {
+      const pendingTopic = newSubjectKeyTopic.trim();
+      const rawTopics = Array.isArray(editingSubject.keyTopics) ? editingSubject.keyTopics : [];
+      const sanitizedKeyTopics = [...rawTopics, ...(pendingTopic ? [pendingTopic] : [])]
+        .map((t) => String(t || '').trim())
+        .filter(Boolean)
+        .slice(0, 100);
+
       const fullSub: Subject = {
         id: editingSubject.id,
-        nameAr: editingSubject.nameAr,
-        nameEn: editingSubject.nameEn || '',
-        code: editingSubject.code || 'SUB101',
+        nameAr: editingSubject.nameAr.trim(),
+        nameEn: (editingSubject.nameEn || '').trim(),
+        code: (editingSubject.code || 'SUB101').trim(),
         icon: editingSubject.icon || 'BookOpen',
         color: editingSubject.color || 'from-blue-500 to-indigo-600',
-        image: editingSubject.image || 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&q=80&w=800',
-        description: editingSubject.description || '',
-        credits: editingSubject.credits || 3,
+        image: cleanImage || 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&q=80&w=800',
+        description: (editingSubject.description || '').trim(),
+        credits: typeof editingSubject.credits === 'number' ? editingSubject.credits : 3,
         overview: editingSubject.overview || '',
-        keyTopics: editingSubject.keyTopics || [],
-        studyTips: editingSubject.studyTips || [],
-        recommendedBooks: editingSubject.recommendedBooks || [],
-        lectureTopics: editingSubject.lectureTopics || []
+        keyTopics: sanitizedKeyTopics,
+        studyTips: Array.isArray(editingSubject.studyTips) ? editingSubject.studyTips : [],
+        recommendedBooks: Array.isArray(editingSubject.recommendedBooks) ? editingSubject.recommendedBooks : [],
+        lectureTopics: Array.isArray(editingSubject.lectureTopics) ? editingSubject.lectureTopics : [],
       };
       await FirebaseService.addSubject(fullSub);
-      showToast('تم حفظ المادة الأكاديمية بنجاح!');
+      showToast('تم حفظ المادة الأكاديمية ومحاورها الأساسية بنجاح!');
       setIsSubjectModalOpen(false);
       setEditingSubject(null);
-    } catch (e) {
-      showToast('حدث خطأ أثناء حفظ المادة');
+      setNewSubjectKeyTopic('');
+    } catch (err) {
+      showToast(mapFirestoreErrorToArabic(err, 'حدث خطأ أثناء حفظ المادة'));
+    }
+  };
+
+  const handleSyncDefaultSubjects = async () => {
+    setIsSyncingDefaultSubjects(true);
+    try {
+      const result = await FirebaseService.syncMissingDefaultSubjects();
+      if (result.addedCount > 0) {
+        showToast(`تمت مزامنة ${result.addedCount} مواد جديدة في قاعدة البيانات (الإجمالي: ${result.totalCount})`);
+      } else {
+        showToast(`جميع المواد الافتراضية متزامنة بالفعل (${result.totalCount} مادة)`);
+      }
+    } catch (err) {
+      showToast(
+        mapFirestoreErrorToArabic(err, 'تعذرت مزامنة المواد الافتراضية في قاعدة البيانات')
+      );
+    } finally {
+      setIsSyncingDefaultSubjects(false);
     }
   };
 
@@ -903,6 +977,27 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
                   : 'bg-[#16958E]/15 text-[#16958E]'
               }`}>
                 {medicalTermsCount}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('mcq_bank')}
+              className={`w-full text-right px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-between transition-all ${
+                activeTab === 'mcq_bank'
+                  ? 'bg-[#071A3D] text-white shadow-md'
+                  : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <ClipboardCheck className="w-4 h-4 text-[#16958E]" />
+                <span>إدارة بنك الأسئلة (MCQ)</span>
+              </div>
+              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                activeTab === 'mcq_bank'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-[#16958E]/15 text-[#16958E]'
+              }`}>
+                MCQ
               </span>
             </button>
 
@@ -1245,6 +1340,32 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
                   className="px-4 py-2.5 rounded-xl bg-[#16958E] hover:bg-[#13807a] text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all flex-shrink-0 cursor-pointer self-start sm:self-center"
                 >
                   <span>إدارة فهرس المصطلحات</span>
+                  <ArrowRight className="w-4 h-4 rotate-180" />
+                </button>
+              </div>
+
+              {/* Overview Card: MCQ Question Bank */}
+              <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-[#16958E]/15 border border-[#16958E]/30 text-[#16958E] flex items-center justify-center flex-shrink-0">
+                    <ClipboardCheck className="w-6 h-6" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-base font-extrabold font-tajawal text-slate-900">
+                      إدارة بنك الأسئلة التفاعلي (MCQ)
+                    </h3>
+                    <p className="text-xs text-slate-600 leading-relaxed max-w-xl">
+                      استيراد أسئلة JSON مع التحقق والمعاينة، إدارة المواد والأجزاء ديناميكياً، حذف الأجزاء بأمان، وإعادة بناء فهرس <span className="font-mono">mcq_meta/index</span>.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('mcq_bank')}
+                  className="px-4 py-2.5 rounded-xl bg-[#071A3D] hover:bg-[#16958E] text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all flex-shrink-0 cursor-pointer self-start sm:self-center"
+                >
+                  <span>إدارة بنك الأسئلة</span>
                   <ArrowRight className="w-4 h-4 rotate-180" />
                 </button>
               </div>
@@ -1750,6 +1871,15 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
             />
           )}
 
+          {/* TAB: MCQ QUESTION BANK MANAGEMENT */}
+          {activeTab === 'mcq_bank' && (
+            <McqAdminManager
+              onNotify={(msg) => {
+                showToast(msg);
+              }}
+            />
+          )}
+
           {/* TAB: STUDY RESOURCES & DIGITAL LIBRARY (مصادر الدراسة والمكتبة الرقمية) */}
           {activeTab === 'study_resources' && (
             <StudyResourcesManager
@@ -2209,18 +2339,35 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
 
               {/* Subjects List Management */}
               <div className="space-y-4 bg-slate-50 p-5 rounded-2xl border border-slate-200">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-extrabold font-tajawal text-slate-800 text-sm">إدارة المواد الأكاديمية (الاسم، الشعار، الشرح)</h3>
-                  <button
-                    onClick={() => {
-                      setEditingSubject({ id: 'sub-' + Date.now(), nameAr: '', nameEn: '', code: 'MED101', credits: 3 });
-                      setIsSubjectModalOpen(true);
-                    }}
-                    className="px-3 py-1.5 bg-purple-600 text-white text-xs font-bold rounded-xl flex items-center gap-1"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>إضافة مادة جديدة</span>
-                  </button>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-extrabold font-tajawal text-slate-800 text-sm">
+                    إدارة المواد الأكاديمية ({subjects.length})
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleSyncDefaultSubjects}
+                      disabled={isSyncingDefaultSubjects}
+                      className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white text-xs font-bold rounded-xl flex items-center gap-1 cursor-pointer"
+                    >
+                      {isSyncingDefaultSubjects ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <RefreshCw className="w-3.5 h-3.5" />
+                      )}
+                      <span>مزامنة المواد الافتراضية</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setEditingSubject({ id: 'sub-' + Date.now(), nameAr: '', nameEn: '', code: 'MED101', credits: 3, keyTopics: [] });
+                        setNewSubjectKeyTopic('');
+                        setIsSubjectModalOpen(true);
+                      }}
+                      className="px-3 py-1.5 bg-purple-600 text-white text-xs font-bold rounded-xl flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>إضافة مادة جديدة</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2230,17 +2377,20 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
                         <img src={sub.image} alt={sub.nameAr} className="w-10 h-10 rounded-lg object-cover" />
                         <div>
                           <p className="font-bold text-xs text-slate-900">{sub.nameAr} ({sub.nameEn})</p>
-                          <p className="text-[10px] text-slate-500">{sub.code} • {sub.credits} ساعات</p>
+                          <p className="text-[10px] text-slate-500">
+                            {sub.code} • {sub.credits} ساعات • {(sub.keyTopics || []).length} محاور
+                          </p>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => {
-                            setEditingSubject(sub);
+                            setEditingSubject({ ...sub, keyTopics: Array.isArray(sub.keyTopics) ? [...sub.keyTopics] : [] });
+                            setNewSubjectKeyTopic('');
                             setIsSubjectModalOpen(true);
                           }}
-                          className="p-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-xs font-bold"
+                          className="p-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg text-xs font-bold cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
@@ -3507,14 +3657,25 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
       {isSubjectModalOpen && editingSubject && (
         <Modal
           isOpen={isSubjectModalOpen && Boolean(editingSubject)}
-          onClose={() => setIsSubjectModalOpen(false)}
+          onClose={() => {
+            setIsSubjectModalOpen(false);
+            setNewSubjectKeyTopic('');
+          }}
           maxWidth="xl"
           title="تعديل المادة الأكاديمية"
-          subtitle="تعديل اسم وبيانات المادة والمقررات الدراسية"
+          subtitle="تعديل بيانات المادة وصورتها والمحاور الأساسية"
           icon={<BookOpen className="w-5 h-5 text-purple-600" />}
           footer={
             <>
-              <button onClick={() => setIsSubjectModalOpen(false)} className="px-4 py-2 bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer">إلغاء</button>
+              <button
+                onClick={() => {
+                  setIsSubjectModalOpen(false);
+                  setNewSubjectKeyTopic('');
+                }}
+                className="px-4 py-2 bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer"
+              >
+                إلغاء
+              </button>
               <button onClick={handleSaveSubject} className="px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl shadow-md cursor-pointer">حفظ المادة</button>
             </>
           }
@@ -3583,6 +3744,98 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
                     onChange={(e) => setEditingSubject({ ...editingSubject, description: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs"
                   />
+                </div>
+
+                {/* Key Topics / المحاور الأساسية Editor */}
+                <div className="pt-3 border-t border-slate-200 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block text-xs font-bold text-slate-800">
+                      المحاور الأساسية (Key Topics)
+                    </label>
+                    <span className="text-[11px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-lg border border-purple-200">
+                      {(editingSubject.keyTopics || []).length} / 100 محور
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    يمكنك تعديل نص أي محور مباشرة أو إعادة ترتيبه أو حذفه أو إضافة محاور جديدة، وتظهر تلقائياً في صفحة تفاصيل المادة وبطاقتها.
+                  </p>
+
+                  <div className="space-y-2 max-h-60 overflow-y-auto pl-1">
+                    {(editingSubject.keyTopics || []).length > 0 ? (
+                      (editingSubject.keyTopics || []).map((topic, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl p-1.5"
+                        >
+                          <span className="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                            {idx + 1}
+                          </span>
+                          <input
+                            type="text"
+                            value={topic}
+                            onChange={(e) => handleUpdateSubjectKeyTopic(idx, e.target.value)}
+                            placeholder="اكتب عنوان المحور الأساسي..."
+                            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleMoveSubjectKeyTopic(idx, 'up')}
+                            disabled={idx === 0}
+                            title="تحريك للأعلى"
+                            className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-35 cursor-pointer flex-shrink-0"
+                          >
+                            <MoveUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleMoveSubjectKeyTopic(idx, 'down')}
+                            disabled={idx === (editingSubject.keyTopics || []).length - 1}
+                            title="تحريك للأسفل"
+                            className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-35 cursor-pointer flex-shrink-0"
+                          >
+                            <MoveDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveSubjectKeyTopic(idx)}
+                            title="حذف المحور"
+                            className="p-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 cursor-pointer flex-shrink-0"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-[11px] text-slate-500">
+                        لا توجد محاور أساسية مضافة حالياً. أضف أول محور بالأسفل.
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <input
+                      type="text"
+                      value={newSubjectKeyTopic}
+                      onChange={(e) => setNewSubjectKeyTopic(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddSubjectKeyTopic();
+                        }
+                      }}
+                      placeholder="أضف محوراً أساسياً جديداً (مثال: Epidemiology & Study Designs)..."
+                      className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddSubjectKeyTopic}
+                      disabled={!newSubjectKeyTopic.trim() || (editingSubject.keyTopics || []).length >= 100}
+                      className="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer flex-shrink-0"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>إضافة</span>
+                    </button>
+                  </div>
                 </div>
           </div>
         </Modal>

@@ -22,6 +22,7 @@ import {
 import { Modal } from '../common/Modal';
 import { useAuth } from '../../contexts/AuthContext';
 import { UserPreferences } from '../../types';
+import { SUBJECTS_DATA } from '../../data/academicContent';
 
 const ACADEMIC_YEARS = [
   'السنة الأولى',
@@ -33,14 +34,10 @@ const ACADEMIC_YEARS = [
   'دراسات عليا',
 ];
 
-const SUBJECT_CHOICES = [
-  { id: 'anatomy', label: 'التشريح (Anatomy)' },
-  { id: 'physiology', label: 'وظائف الأعضاء (Physiology)' },
-  { id: 'biochemistry', label: 'الكيمياء الحيوية (Biochemistry)' },
-  { id: 'microbiology', label: 'الأحياء الدقيقة (Microbiology)' },
-  { id: 'pathology', label: 'علم الأمراض (Pathology)' },
-  { id: 'pharmacology', label: 'علم الأدوية (Pharmacology)' },
-];
+const SUBJECT_CHOICES = SUBJECTS_DATA.map((s) => ({
+  id: s.id,
+  label: `${s.nameAr} (${s.nameEn})`,
+}));
 
 export const UserProfileModal: React.FC = () => {
   const {

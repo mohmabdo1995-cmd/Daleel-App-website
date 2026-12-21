@@ -843,5 +843,68 @@ service cloud.firestore {
         );
       allow delete: if isValidId(adId) && isAdmin();
     }
+
+    // --- Interactive Medical MCQ Question Bank (Public Read, Strict Verified Admin Write) ---
+    function isValidMcqQuestion(data, questionId) {
+      return data.keys().hasAll(['id', 'subject', 'topic', 'difficulty', 'question', 'options', 'answer', 'explanation']) &&
+        data.keys().hasOnly(['id', 'subject', 'topic', 'difficulty', 'question', 'options', 'answer', 'explanation', 'evidence', 'slide', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == questionId &&
+        isValidString(data.subject, 1, 120) &&
+        isValidString(data.topic, 1, 160) &&
+        (data.difficulty == 'easy' || data.difficulty == 'medium' || data.difficulty == 'hard') &&
+        isValidString(data.question, 1, 3000) &&
+        data.options is list &&
+        data.options.size() == 4 &&
+        data.options[0] is string && data.options[0].size() >= 1 && data.options[0].size() <= 1000 &&
+        data.options[1] is string && data.options[1].size() >= 1 && data.options[1].size() <= 1000 &&
+        data.options[2] is string && data.options[2].size() >= 1 && data.options[2].size() <= 1000 &&
+        data.options[3] is string && data.options[3].size() >= 1 && data.options[3].size() <= 1000 &&
+        data.answer is int && data.answer >= 0 && data.answer <= 3 &&
+        isValidString(data.explanation, 1, 4000) &&
+        (!('evidence' in data) || isValidString(data.evidence, 0, 2000)) &&
+        (!('slide' in data) || ((data.slide is number && data.slide >= 0 && data.slide <= 100000) || isValidString(data.slide, 0, 40))) &&
+        (!('updatedAt' in data) || data.updatedAt == request.time || isValidString(data.updatedAt, 0, 50));
+    }
+
+    function isValidMcqMetaIndex(data) {
+      return data.keys().hasAll(['subjects', 'updatedAt']) &&
+        data.keys().hasOnly(['subjects', 'updatedAt']) &&
+        data.subjects is map &&
+        data.subjects.size() <= 200 &&
+        data.updatedAt == request.time;
+    }
+
+    match /mcq_questions/{questionId} {
+      allow get: if isValidId(questionId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(questionId) && isValidMcqQuestion(incoming(), questionId);
+      allow update: if isAdmin() && isValidId(questionId) &&
+        isValidMcqQuestion(incoming(), questionId) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'subject',
+          'topic',
+          'difficulty',
+          'question',
+          'options',
+          'answer',
+          'explanation',
+          'evidence',
+          'slide',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(questionId);
+    }
+
+    match /mcq_meta/{metaId} {
+      allow get: if isValidId(metaId) && metaId == 'index';
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(metaId) && metaId == 'index' && isValidMcqMetaIndex(incoming());
+      allow update: if isAdmin() && isValidId(metaId) && metaId == 'index' &&
+        isValidMcqMetaIndex(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['subjects', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(metaId) && metaId == 'index';
+    }
   }
 }

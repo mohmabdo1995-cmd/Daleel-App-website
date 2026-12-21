@@ -596,12 +596,42 @@ DataSyncService.registerCollection<CollegeInfoData>({
   },
 });
 
+const LEGACY_OBGYN_IMAGE_URL =
+  'https://images.unsplash.com/photo-1584516150909-c43483ee7932?auto=format&fit=crop&w=800&q=80';
+const NEW_OBGYN_IMAGE_URL = '/assets/images/obgyn_cover.jpg';
+
+export function normalizeSubjectRecord(subject: Subject): Subject {
+  if (subject.id === 'obstetrics-gynecology' && subject.image === LEGACY_OBGYN_IMAGE_URL) {
+    return { ...subject, image: NEW_OBGYN_IMAGE_URL };
+  }
+  return subject;
+}
+
 DataSyncService.registerCollection<Subject[]>({
   key: 'subjects_data',
   firestoreCollection: 'subjects_data',
   defaultValue: SUBJECTS_DATA,
   isArray: true,
   updatedAtField: 'updatedAt',
+  mergeMissingDefaults: true,
+  normalizeItem: (id, raw) =>
+    normalizeSubjectRecord({
+      id,
+      ...(raw as Omit<Subject, 'id'>),
+      keyTopics: Array.isArray(raw.keyTopics) ? (raw.keyTopics as string[]) : [],
+      studyTips: Array.isArray(raw.studyTips) ? (raw.studyTips as string[]) : [],
+      recommendedBooks: Array.isArray(raw.recommendedBooks) ? (raw.recommendedBooks as string[]) : [],
+      lectureTopics: Array.isArray(raw.lectureTopics) ? (raw.lectureTopics as Subject['lectureTopics']) : [],
+    }),
+  sortItems: (items) => {
+    const orderMap = new Map(SUBJECTS_DATA.map((s, idx) => [s.id, idx]));
+    return [...(items as Subject[])].sort((a, b) => {
+      const rankA = orderMap.has(a.id) ? (orderMap.get(a.id) as number) : Number.MAX_SAFE_INTEGER;
+      const rankB = orderMap.has(b.id) ? (orderMap.get(b.id) as number) : Number.MAX_SAFE_INTEGER;
+      if (rankA !== rankB) return rankA - rankB;
+      return (a.code || a.id).localeCompare(b.code || b.id);
+    });
+  },
 });
 
 DataSyncService.registerCollection<StudyResource[]>({
@@ -961,7 +991,7 @@ export class FirebaseService {
   // 7. Academic Subjects Data
   static subscribeSubjects(callback: (subjects: Subject[]) => void): () => void {
     return DataSyncService.subscribeCollection<Subject[]>('subjects_data', (subjects) => {
-      callback(subjects);
+      callback((subjects || []).map(normalizeSubjectRecord));
     });
   }
 
@@ -1014,6 +1044,63 @@ export class FirebaseService {
       this.addAdminLog('حذف مادة أكاديمية', `معرف المادة: ${id}`).catch(() => {});
     } catch (err) {
       handleFirestoreError(err, OperationType.DELETE, `subjects_data/${id}`);
+    }
+  }
+
+  static async syncMissingDefaultSubjects(): Promise<{ addedCount: number; totalCount: number }> {
+    try {
+      const [snapshot, manifest] = await Promise.all([
+        getDocs(collection(db, 'subjects_data')),
+        DataSyncService.getOrFetchManifest(true),
+      ]);
+
+      const existingIds = new Set<string>();
+      const allItems: Subject[] = [];
+      snapshot.forEach((docSnap) => {
+        existingIds.add(docSnap.id);
+        allItems.push(
+          normalizeSubjectRecord({ id: docSnap.id, ...(docSnap.data() as Omit<Subject, 'id'>) })
+        );
+      });
+
+      const deletedIds = new Set(
+        (manifest?.deleted?.subjects_data || []).map((t) => t.id).filter(Boolean)
+      );
+
+      const missing = SUBJECTS_DATA.filter(
+        (sub) => !existingIds.has(sub.id) && !deletedIds.has(sub.id)
+      );
+
+      const now = new Date().toISOString();
+      for (const sub of missing) {
+        const payload = stripUndefinedFields({ ...sub, updatedAt: now }) as Subject;
+        await setDoc(doc(db, 'subjects_data', sub.id), payload);
+        allItems.push(payload);
+      }
+
+      const orderMap = new Map(SUBJECTS_DATA.map((s, idx) => [s.id, idx]));
+      const sorted = allItems.sort((a, b) => {
+        const rankA = orderMap.has(a.id) ? (orderMap.get(a.id) as number) : Number.MAX_SAFE_INTEGER;
+        const rankB = orderMap.has(b.id) ? (orderMap.get(b.id) as number) : Number.MAX_SAFE_INTEGER;
+        if (rankA !== rankB) return rankA - rankB;
+        return (a.code || a.id).localeCompare(b.code || b.id);
+      });
+
+      if (missing.length > 0) {
+        await DataSyncService.recordConfirmedMutation('subjects_data', {
+          type: 'replace',
+          data: sorted,
+        });
+        this.addAdminLog(
+          'مزامنة المواد الافتراضية',
+          `تمت إضافة ${missing.length} مواد إلى قاعدة البيانات (الإجمالي: ${sorted.length})`
+        ).catch(() => {});
+      }
+
+      return { addedCount: missing.length, totalCount: sorted.length };
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'subjects_data');
+      throw err;
     }
   }
 

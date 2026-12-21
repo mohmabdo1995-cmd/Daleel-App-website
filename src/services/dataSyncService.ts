@@ -52,6 +52,7 @@ export interface CollectionFetchConfig<T> {
   filterPublicQuery?: boolean; // For medical_terms verified rule compliance
   publishedOnly?: boolean; // For innova_contents published == true rule compliance
   activeOnly?: boolean; // For ad_banners active == true rule compliance
+  mergeMissingDefaults?: boolean; // Append missing non-deleted default items without overwriting Firestore edits
 }
 
 export interface SyncBackendAdapter {
@@ -206,6 +207,38 @@ class CentralizedDataSyncEngine {
     return new Set(list.map((t) => t.id).filter(Boolean));
   }
 
+  private mergeMissingDefaultItems<T>(
+    key: PublicCollectionKey,
+    cfg: CollectionFetchConfig<T>,
+    items: unknown[],
+    manifest: SyncManifest | null
+  ): { items: unknown[]; added: boolean } {
+    if (!cfg.mergeMissingDefaults || !Array.isArray(cfg.defaultValue) || cfg.defaultValue.length === 0) {
+      return { items, added: false };
+    }
+
+    const deletedIds = new Set(
+      (manifest?.deleted?.[key] || []).map((t) => t?.id).filter((id): id is string => Boolean(id))
+    );
+    const existingIds = new Set(
+      items
+        .map((item) => (item && typeof item === 'object' ? String((item as { id?: unknown }).id || '') : ''))
+        .filter(Boolean)
+    );
+
+    const missingDefaults = (cfg.defaultValue as unknown[]).filter((def) => {
+      if (!def || typeof def !== 'object') return false;
+      const id = String((def as { id?: unknown }).id || '');
+      return Boolean(id) && !existingIds.has(id) && !deletedIds.has(id);
+    });
+
+    if (missingDefaults.length === 0) {
+      return { items, added: false };
+    }
+
+    return { items: [...items, ...missingDefaults], added: true };
+  }
+
   private isBrowserOffline(): boolean {
     return typeof navigator !== 'undefined' && navigator.onLine === false;
   }
@@ -349,23 +382,38 @@ class CentralizedDataSyncEngine {
     const now = Date.now();
 
     if (cached && !options?.forceRefresh) {
+      let resolvedCache = cached;
+      if (cfg.mergeMissingDefaults && Array.isArray(cached.data)) {
+        const merged = this.mergeMissingDefaultItems(key, cfg, cached.data, this.cachedManifest);
+        if (merged.added) {
+          const sorted = cfg.sortItems ? cfg.sortItems(merged.items) : merged.items;
+          const mergedData = sorted as unknown as T;
+          resolvedCache = {
+            ...cached,
+            data: mergedData,
+            itemCount: sorted.length,
+            byteSizeApprox: estimateByteSize(mergedData),
+          };
+          void SmartCache.setCollection(resolvedCache);
+        }
+      }
       FirestoreAuditMetrics.recordCacheHit();
-      options?.emitToCaller?.(cached.data, 'cache');
+      options?.emitToCaller?.(resolvedCache.data, 'cache');
 
-      if (isCacheRecordFresh(cached, now)) {
+      if (isCacheRecordFresh(resolvedCache, now)) {
         if (options?.forceManifestCheck) {
           const synced = await this.syncCollection<T>(key, {
             forceFull: false,
             forceManifestCheck: true,
-            existingCache: cached,
+            existingCache: resolvedCache,
           });
           if (synced) {
             return { data: synced.data, source: synced.source };
           }
         } else if (Date.now() - this.lastManifestCheckAtMs >= MANIFEST_RECHECK_WINDOW_MS) {
-          void this.revalidateInBackgroundIfChanged(key, cached);
+          void this.revalidateInBackgroundIfChanged(key, resolvedCache);
         }
-        return { data: cached.data, source: 'cache' };
+        return { data: resolvedCache.data, source: 'cache' };
       }
     } else if (!cached) {
       FirestoreAuditMetrics.recordCacheMiss();
@@ -436,13 +484,29 @@ class CentralizedDataSyncEngine {
           remoteVersion !== null &&
           existingCache.version === remoteVersion
         ) {
+          let refreshedData = existingCache.data;
+          let refreshedCount = existingCache.itemCount;
+          if (cfg.mergeMissingDefaults && Array.isArray(existingCache.data)) {
+            const merged = this.mergeMissingDefaultItems(key, cfg, existingCache.data, manifest);
+            if (merged.added) {
+              const sorted = cfg.sortItems ? cfg.sortItems(merged.items) : merged.items;
+              refreshedData = sorted as unknown as T;
+              refreshedCount = sorted.length;
+            }
+          }
           const refreshed: CachedCollectionRecord<T> = {
             ...existingCache,
+            data: refreshedData,
+            itemCount: refreshedCount,
+            byteSizeApprox: estimateByteSize(refreshedData),
             lastCheckedAt: new Date().toISOString(),
             expiresAt: Date.now() + policy.ttlMs,
             source: 'cache',
           };
           await SmartCache.setCollection(refreshed);
+          if (refreshedData !== existingCache.data) {
+            this.notifyCollectionSubscribers(key, refreshed.data, 'cache');
+          }
           FirestoreAuditMetrics.recordSkippedCollectionFetch();
           await this.updateGlobalMeta({
             syncStatus: 'synced',
@@ -571,6 +635,10 @@ class CentralizedDataSyncEngine {
               finalItems = cfg.defaultValue as unknown[];
             }
           }
+        }
+
+        if (cfg.mergeMissingDefaults) {
+          finalItems = this.mergeMissingDefaultItems(key, cfg, finalItems, manifest).items;
         }
 
         if (cfg.sortItems) {

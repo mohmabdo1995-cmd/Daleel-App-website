@@ -457,6 +457,35 @@
         "updatedAt": { "type": "string", "minLength": 1, "maxLength": 50, "description": "Last counter increment ISO timestamp" }
       },
       "required": ["id", "views", "clicks", "updatedAt"]
+    },
+    "mcq_questions": {
+      "title": "MCQ Question",
+      "description": "Single medical multiple-choice exam question keyed by its unique question ID",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Unique question ID matching document ID" },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 120, "description": "Dynamic medical subject name" },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 160, "description": "Dynamic topic / part name within the subject" },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"], "description": "Question difficulty level" },
+        "question": { "type": "string", "minLength": 1, "maxLength": 3000, "description": "Question stem text" },
+        "options": { "type": "array", "description": "Exactly four answer option strings" },
+        "answer": { "type": "integer", "description": "0-based correct option index (0..3)" },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 4000, "description": "Required explanation shown only after exam submission" },
+        "evidence": { "type": "string", "maxLength": 2000, "description": "Optional admin-only reference note (never rendered to students)" },
+        "slide": { "type": "string", "maxLength": 40, "description": "Optional admin-only lecture slide reference (number or string)" },
+        "updatedAt": { "type": "string", "maxLength": 50, "description": "Server timestamp of last update" }
+      },
+      "required": ["id", "subject", "topic", "difficulty", "question", "options", "answer", "explanation"]
+    },
+    "mcq_meta": {
+      "title": "MCQ Metadata Index",
+      "description": "Single summary document at mcq_meta/index tracking subjects, topics, and per-difficulty question counts",
+      "type": "object",
+      "properties": {
+        "subjects": { "type": "object", "description": "Nested map of subject -> { total, active?, order?, topics: { topic -> { total, easy, medium, hard, active? } } }" },
+        "updatedAt": { "type": "string", "description": "Server timestamp of last index rebuild" }
+      },
+      "required": ["subjects", "updatedAt"]
     }
   },
   "firestore": {
@@ -559,6 +588,14 @@
     "/users/{userId}/subject_progress/{subjectId}": {
       "schema": "user_subject_progress",
       "description": "Private per-subject study notes and topic progress scoped to each authenticated student"
+    },
+    "/mcq_questions/{questionId}": {
+      "schema": "mcq_questions",
+      "description": "Publicly readable medical MCQ question bank documents; writes restricted strictly to verified admins"
+    },
+    "/mcq_meta/{metaId}": {
+      "schema": "mcq_meta",
+      "description": "Publicly readable single summary index document (index) for subjects/topics/counts; writes restricted strictly to verified admins"
     }
   }
 }

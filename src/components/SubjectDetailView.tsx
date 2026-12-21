@@ -215,17 +215,23 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({ subject, o
                 <Sparkles className="w-5 h-5 text-[#16958E]" />
                 المحاور الرئيسية (Key Topics)
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {subject.keyTopics.map((topic, i) => (
-                  <div
-                    key={i}
-                    className="p-4 rounded-2xl bg-[#BCEBFF]/20 dark:bg-[#071A3D]/60 border border-[#BCEBFF]/50 dark:border-[#16958E]/30 flex items-center gap-3"
-                  >
-                    <CheckCircle2 className="w-5 h-5 text-[#16958E] flex-shrink-0" />
-                    <span className="text-[#071A3D] dark:text-slate-200 font-semibold text-sm">{topic}</span>
-                  </div>
-                ))}
-              </div>
+              {(subject.keyTopics || []).length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {(subject.keyTopics || []).map((topic, i) => (
+                    <div
+                      key={i}
+                      className="p-4 rounded-2xl bg-[#BCEBFF]/20 dark:bg-[#071A3D]/60 border border-[#BCEBFF]/50 dark:border-[#16958E]/30 flex items-center gap-3"
+                    >
+                      <CheckCircle2 className="w-5 h-5 text-[#16958E] flex-shrink-0" />
+                      <span className="text-[#071A3D] dark:text-slate-200 font-semibold text-sm">{topic}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  لم تتم إضافة محاور أساسية لهذه المادة بعد.
+                </p>
+              )}
             </div>
 
             {/* Personal Cloud Notes for this Subject */}

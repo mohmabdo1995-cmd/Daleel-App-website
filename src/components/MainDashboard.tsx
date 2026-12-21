@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import { ActivePage, Lecture, Subject } from '../types';
-import { GraduationCap, BookOpen, CalendarCheck, ArrowLeft, Send, Sparkles, Clock, Calendar, Smartphone, Download, FileText, Video, ShieldCheck, LogIn, UserPlus, Sliders, LogOut, Star, Stethoscope, Users, ChevronDown, Check, X } from 'lucide-react';
+import { GraduationCap, BookOpen, CalendarCheck, ArrowLeft, Send, Sparkles, Clock, Calendar, Smartphone, Download, FileText, Video, ShieldCheck, LogIn, UserPlus, Sliders, LogOut, Star, Stethoscope, Users, ChevronDown, Check, X, ClipboardCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { SUBJECTS_DATA } from '../data/academicContent';
 import { FirebaseService } from '../services/firebase';
@@ -196,8 +196,8 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({
         </div>
       )}
 
-      {/* Quick Access Bar for Articles, Videos & Medical Terminology Index */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Quick Access Bar for Articles, Videos, Medical Dictionary & MCQ Question Bank */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <motion.div
           whileHover={{ scale: 1.01 }}
           onClick={() => onNavigate('articles')}
@@ -244,6 +244,23 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({
             <div>
               <h4 className="font-extrabold font-tajawal text-base">فهرس المصطلحات الطبية</h4>
               <p className="text-xs text-[#BCEBFF]">بحث ذكي ثنائي اللغة، نطق صوتي، ومراجع موثقة</p>
+            </div>
+          </div>
+          <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform flex-shrink-0" />
+        </motion.div>
+
+        <motion.div
+          whileHover={{ scale: 1.01 }}
+          onClick={() => onNavigate('mcq')}
+          className="p-5 rounded-2xl bg-gradient-to-r from-[#16958E] via-[#0f746e] to-[#071A3D] text-white shadow-md cursor-pointer flex items-center justify-between group border border-[#BCEBFF]/35"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-[#BCEBFF] flex-shrink-0">
+              <ClipboardCheck className="w-6 h-6" />
+            </div>
+            <div>
+              <h4 className="font-extrabold font-tajawal text-base">بنك الأسئلة | MCQ</h4>
+              <p className="text-xs text-[#BCEBFF]">اختبارات تفاعلية بنظام الامتحان مع شرح الإجابات</p>
             </div>
           </div>
           <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform flex-shrink-0" />
@@ -527,7 +544,7 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({
             </h3>
 
             <p className="text-slate-500 dark:text-slate-400 text-xs leading-relaxed mb-6">
-              مكتبة المقررات (Anatomy, Physiology, Biochemistry, Microbiology, Pathology, Pharmacology) والمراجع الطبية.
+              مكتبة المقررات الأكاديمية للعلوم الأساسية والسريرية ({availableSubjects.length} مادة) مع المحاضرات والمراجع الطبية المعتمدة.
             </p>
           </div>
 
@@ -589,42 +606,60 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <div onClick={() => onNavigate('subjects')} className="relative flex flex-col items-center p-3 rounded-2xl bg-[#BCEBFF]/20 dark:bg-[#071A3D]/50 border border-[#BCEBFF]/50 dark:border-[#16958E]/30 hover:scale-105 cursor-pointer transition-transform">
-              {favoriteSubjects.includes('anatomy') && <Star className="w-3 h-3 text-amber-500 fill-amber-400 absolute top-1.5 left-1.5" />}
-              <div className="w-10 h-10 bg-[#071A3D] text-[#BCEBFF] rounded-xl flex items-center justify-center mb-1.5 font-bold font-mono text-xs">An</div>
-              <span className="text-[10px] font-bold text-[#071A3D] dark:text-white">Anatomy</span>
-            </div>
-
-            <div onClick={() => onNavigate('subjects')} className="relative flex flex-col items-center p-3 rounded-2xl bg-[#BCEBFF]/20 dark:bg-[#071A3D]/50 border border-[#BCEBFF]/50 dark:border-[#16958E]/30 hover:scale-105 cursor-pointer transition-transform">
-              {favoriteSubjects.includes('physiology') && <Star className="w-3 h-3 text-amber-500 fill-amber-400 absolute top-1.5 left-1.5" />}
-              <div className="w-10 h-10 bg-[#16958E] text-white rounded-xl flex items-center justify-center mb-1.5 font-bold font-mono text-xs">Ph</div>
-              <span className="text-[10px] font-bold text-[#071A3D] dark:text-white">Physiology</span>
-            </div>
-
-            <div onClick={() => onNavigate('subjects')} className="relative flex flex-col items-center p-3 rounded-2xl bg-[#BCEBFF]/20 dark:bg-[#071A3D]/50 border border-[#BCEBFF]/50 dark:border-[#16958E]/30 hover:scale-105 cursor-pointer transition-transform">
-              {favoriteSubjects.includes('biochemistry') && <Star className="w-3 h-3 text-amber-500 fill-amber-400 absolute top-1.5 left-1.5" />}
-              <div className="w-10 h-10 bg-[#071A3D] text-[#BCEBFF] rounded-xl flex items-center justify-center mb-1.5 font-bold font-mono text-xs">Bc</div>
-              <span className="text-[10px] font-bold text-[#071A3D] dark:text-white">Biochem</span>
-            </div>
-
-            <div onClick={() => onNavigate('subjects')} className="relative flex flex-col items-center p-3 rounded-2xl bg-[#BCEBFF]/20 dark:bg-[#071A3D]/50 border border-[#BCEBFF]/50 dark:border-[#16958E]/30 hover:scale-105 cursor-pointer transition-transform">
-              {favoriteSubjects.includes('microbiology') && <Star className="w-3 h-3 text-amber-500 fill-amber-400 absolute top-1.5 left-1.5" />}
-              <div className="w-10 h-10 bg-[#16958E] text-white rounded-xl flex items-center justify-center mb-1.5 font-bold font-mono text-xs">Mi</div>
-              <span className="text-[10px] font-bold text-[#071A3D] dark:text-white">Microbio</span>
-            </div>
-
-            <div onClick={() => onNavigate('subjects')} className="relative flex flex-col items-center p-3 rounded-2xl bg-[#BCEBFF]/20 dark:bg-[#071A3D]/50 border border-[#BCEBFF]/50 dark:border-[#16958E]/30 hover:scale-105 cursor-pointer transition-transform">
-              {favoriteSubjects.includes('pathology') && <Star className="w-3 h-3 text-amber-500 fill-amber-400 absolute top-1.5 left-1.5" />}
-              <div className="w-10 h-10 bg-[#071A3D] text-[#BCEBFF] rounded-xl flex items-center justify-center mb-1.5 font-bold font-mono text-xs">Pa</div>
-              <span className="text-[10px] font-bold text-[#071A3D] dark:text-white">Pathology</span>
-            </div>
-
-            <div onClick={() => onNavigate('subjects')} className="relative flex flex-col items-center p-3 rounded-2xl bg-[#BCEBFF]/20 dark:bg-[#071A3D]/50 border border-[#BCEBFF]/50 dark:border-[#16958E]/30 hover:scale-105 cursor-pointer transition-transform">
-              {favoriteSubjects.includes('pharmacology') && <Star className="w-3 h-3 text-amber-500 fill-amber-400 absolute top-1.5 left-1.5" />}
-              <div className="w-10 h-10 bg-[#16958E] text-white rounded-xl flex items-center justify-center mb-1.5 font-bold font-mono text-xs">Pm</div>
-              <span className="text-[10px] font-bold text-[#071A3D] dark:text-white">Pharmaco</span>
-            </div>
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+            {availableSubjects.map((subj, idx) => {
+              const abbrMap: Record<string, string> = {
+                anatomy: 'An',
+                physiology: 'Ph',
+                biochemistry: 'Bc',
+                microbiology: 'Mi',
+                pathology: 'Pa',
+                pharmacology: 'Pm',
+                'community-medicine': 'Cm',
+                'internal-medicine': 'Im',
+                pediatrics: 'Pd',
+                surgery: 'Sg',
+                'obstetrics-gynecology': 'Ob',
+              };
+              const shortEnMap: Record<string, string> = {
+                anatomy: 'Anatomy',
+                physiology: 'Physiology',
+                biochemistry: 'Biochem',
+                microbiology: 'Microbio',
+                pathology: 'Pathology',
+                pharmacology: 'Pharmaco',
+                'community-medicine': 'Community',
+                'internal-medicine': 'Internal',
+                pediatrics: 'Pediatrics',
+                surgery: 'Surgery',
+                'obstetrics-gynecology': 'OB/GYN',
+              };
+              const abbr = abbrMap[subj.id] || (subj.nameEn ? subj.nameEn.slice(0, 2) : subj.code.slice(0, 2));
+              const shortLabel = shortEnMap[subj.id] || subj.nameEn || subj.nameAr;
+              const isDarkBadge = idx % 2 === 0;
+              return (
+                <div
+                  key={subj.id}
+                  onClick={() => onNavigate('subjects')}
+                  title={`${subj.nameAr} (${subj.nameEn})`}
+                  className="relative flex flex-col items-center p-2.5 rounded-2xl bg-[#BCEBFF]/20 dark:bg-[#071A3D]/50 border border-[#BCEBFF]/50 dark:border-[#16958E]/30 hover:scale-105 cursor-pointer transition-transform"
+                >
+                  {favoriteSubjects.includes(subj.id) && (
+                    <Star className="w-3 h-3 text-amber-500 fill-amber-400 absolute top-1.5 left-1.5" />
+                  )}
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 font-bold font-mono text-xs ${
+                      isDarkBadge ? 'bg-[#071A3D] text-[#BCEBFF]' : 'bg-[#16958E] text-white'
+                    }`}
+                  >
+                    {abbr}
+                  </div>
+                  <span className="text-[10px] font-bold text-[#071A3D] dark:text-white text-center truncate w-full">
+                    {shortLabel}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
 

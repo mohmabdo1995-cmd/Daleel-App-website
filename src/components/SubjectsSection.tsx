@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { SUBJECTS_DATA } from '../data/academicContent';
 import { Subject, SubjectId } from '../types';
-import { BookOpen, ArrowLeft, ArrowRight, Search, Sparkles, Activity, HeartPulse, Dna, Bug, Stethoscope, Pill, CheckCircle, FileText, ChevronLeft } from 'lucide-react';
+import { BookOpen, ArrowLeft, ArrowRight, Search, Sparkles, Activity, HeartPulse, Dna, Bug, Stethoscope, Pill, Users, Baby, Scissors, HeartHandshake, CheckCircle, FileText, ChevronLeft } from 'lucide-react';
 import { SubjectDetailView } from './SubjectDetailView';
 import { FirebaseService } from '../services/firebase';
 import { getDraftState, setDraftState } from '../services/navigationState';
@@ -61,11 +61,28 @@ export const SubjectsSection: React.FC<SubjectsSectionProps> = ({
     }
   }, [initialSelectedId, subjectsList]);
 
-  const filteredSubjects = subjectsList.filter(s => 
-    s.nameAr.includes(searchQuery) || 
-    s.nameEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.description.includes(searchQuery)
-  );
+  const normalizeSearch = (text: string): string =>
+    text
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/\s+و\s+/g, ' و')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const normalizedQuery = normalizeSearch(searchQuery);
+
+  const filteredSubjects = subjectsList.filter((s) => {
+    if (!normalizedQuery) return true;
+    return (
+      normalizeSearch(s.nameAr).includes(normalizedQuery) ||
+      normalizeSearch(s.nameEn).includes(normalizedQuery) ||
+      normalizeSearch(s.code || '').includes(normalizedQuery) ||
+      normalizeSearch(s.description).includes(normalizedQuery)
+    );
+  });
 
   const getIcon = (iconName: string) => {
     switch (iconName) {
@@ -75,6 +92,10 @@ export const SubjectsSection: React.FC<SubjectsSectionProps> = ({
       case 'Bug': return <Bug className="w-6 h-6" />;
       case 'Stethoscope': return <Stethoscope className="w-6 h-6" />;
       case 'Pill': return <Pill className="w-6 h-6" />;
+      case 'Users': return <Users className="w-6 h-6" />;
+      case 'Baby': return <Baby className="w-6 h-6" />;
+      case 'Scissors': return <Scissors className="w-6 h-6" />;
+      case 'HeartHandshake': return <HeartHandshake className="w-6 h-6" />;
       default: return <BookOpen className="w-6 h-6" />;
     }
   };

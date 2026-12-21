@@ -35,7 +35,20 @@ interface ScheduleSectionProps {
 }
 
 const DAYS_OF_WEEK = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-const SUBJECT_OPTIONS = ['Anatomy', 'Physiology', 'Biochemistry', 'Microbiology', 'Pathology', 'Pharmacology', 'عام / مقرر آخر'];
+const SUBJECT_OPTIONS = [
+  'Anatomy',
+  'Physiology',
+  'Biochemistry',
+  'Microbiology',
+  'Pathology',
+  'Pharmacology',
+  'Community Medicine',
+  'Internal Medicine',
+  'Pediatrics',
+  'Surgery',
+  'Obstetrics & Gynecology',
+  'عام / مقرر آخر',
+];
 
 export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
   onBack,

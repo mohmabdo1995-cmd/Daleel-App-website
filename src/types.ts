@@ -1,6 +1,18 @@
-export type ActivePage = 'landing' | 'main' | 'college' | 'subjects' | 'subject-detail' | 'schedule' | 'resources' | 'articles' | 'videos' | 'dictionary' | 'innova' | 'gpa' | 'pomodoro';
+export type ActivePage = 'landing' | 'main' | 'college' | 'subjects' | 'subject-detail' | 'schedule' | 'resources' | 'articles' | 'videos' | 'dictionary' | 'innova' | 'mcq' | 'gpa' | 'pomodoro';
 
-export type SubjectId = 'anatomy' | 'physiology' | 'biochemistry' | 'microbiology' | 'pathology' | 'pharmacology' | string;
+export type SubjectId =
+  | 'anatomy'
+  | 'physiology'
+  | 'biochemistry'
+  | 'microbiology'
+  | 'pathology'
+  | 'pharmacology'
+  | 'community-medicine'
+  | 'internal-medicine'
+  | 'pediatrics'
+  | 'surgery'
+  | 'obstetrics-gynecology'
+  | string;
 
 export interface ArticleItem {
   id: string;
@@ -299,4 +311,86 @@ export interface AdStatsItem {
   updatedAt: string;
 }
 
+// --- Interactive MCQ Examination System Types ---
+export type McqDifficulty = 'easy' | 'medium' | 'hard';
+export type McqDifficultyFilter = 'all' | McqDifficulty;
+export type McqReviewFilter = 'all' | 'wrong' | 'correct' | 'unanswered';
 
+export interface McqQuestion {
+  id: string;
+  subject: string;
+  topic: string;
+  difficulty: McqDifficulty;
+  question: string;
+  options: [string, string, string, string];
+  answer: number; // 0-based index into options (0..3)
+  explanation: string;
+  evidence?: string; // Admin review only — never displayed to students
+  slide?: number | string; // Admin review only — never displayed to students
+  updatedAt?: string;
+}
+
+export type McqStudentQuestion = Omit<McqQuestion, 'evidence' | 'slide'>;
+
+export interface McqTopicMeta {
+  total: number;
+  easy: number;
+  medium: number;
+  hard: number;
+  active?: boolean;
+}
+
+export interface McqSubjectMeta {
+  total: number;
+  topics: Record<string, McqTopicMeta>;
+  active?: boolean;
+  order?: number;
+}
+
+export interface McqMetaIndex {
+  subjects: Record<string, McqSubjectMeta>;
+  updatedAt: string | null;
+}
+
+export interface McqAttemptQuestion {
+  question: McqStudentQuestion;
+  shuffledOptions: [string, string, string, string];
+  correctIndex: number;
+}
+
+export interface McqReviewItem {
+  questionId: string;
+  question: string;
+  subject: string;
+  topic: string;
+  difficulty: McqDifficulty;
+  options: [string, string, string, string];
+  selectedIndex: number | null;
+  correctIndex: number;
+  status: 'correct' | 'wrong' | 'unanswered';
+  explanation: string;
+}
+
+export interface McqScoreResult {
+  total: number;
+  correct: number;
+  wrong: number;
+  unanswered: number;
+  percentage: number;
+  messageAr: string;
+  items: McqReviewItem[];
+}
+
+export const INITIAL_MCQ_SUBJECTS: string[] = [
+  'Anatomy',
+  'Physiology',
+  'Biochemistry',
+  'Pharmacology',
+  'Microbiology',
+  'Pathology',
+  'Community Medicine',
+  'Internal Medicine',
+  'Pediatrics',
+  'Surgery',
+  'Obstetrics & Gynecology',
+];
