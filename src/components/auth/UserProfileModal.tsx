@@ -23,6 +23,7 @@ import { Modal } from '../common/Modal';
 import { useAuth } from '../../contexts/AuthContext';
 import { UserPreferences } from '../../types';
 import { SUBJECTS_DATA } from '../../data/academicContent';
+import { ADMIN_AUTHORIZED_EMAILS } from '../../services/adminAuth';
 
 const ACADEMIC_YEARS = [
   'السنة الأولى',
@@ -200,8 +201,8 @@ export const UserProfileModal: React.FC = () => {
           </button>
         </div>
 
-        {/* Admin Dashboard Quick Access (strictly visible to authorized owner email only) */}
-        {userProfile.email?.toLowerCase() === 'mohmabdo1995@gmail.com' && (
+        {/* Admin Dashboard Quick Access (strictly visible to authorized admin emails only) */}
+        {ADMIN_AUTHORIZED_EMAILS.includes((userProfile.email || '').trim().toLowerCase()) && (
           <button
             type="button"
             onClick={() => {

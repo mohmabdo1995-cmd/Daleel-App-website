@@ -37,7 +37,12 @@ service cloud.firestore {
     }
 
     function isPrimaryAdminEmail() {
-      return isVerifiedUser() && request.auth.token.email == 'mohmabdo1995@gmail.com';
+      return isVerifiedUser() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() in [
+          'mohmabdo1995@gmail.com',
+          'innova.nvum@gmail.com'
+        ];
     }
 
     function isAdmin() {
@@ -905,6 +910,235 @@ service cloud.firestore {
         isValidMcqMetaIndex(incoming()) &&
         incoming().diff(existing()).affectedKeys().hasOnly(['subjects', 'updatedAt']);
       allow delete: if isAdmin() && isValidId(metaId) && metaId == 'index';
+    }
+
+    // --- Daleelak Journey («رحلتك في الطب ✦») ---
+    function isValidJourneyYear(data, yearId) {
+      return data.keys().hasAll(['id', 'yearNumber', 'nameAr', 'nameEn', 'order', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'yearNumber', 'nameAr', 'nameEn', 'description', 'order', 'status', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == yearId &&
+        data.yearNumber is int && data.yearNumber >= 1 && data.yearNumber <= 6 &&
+        isValidString(data.nameAr, 1, 120) &&
+        isValidString(data.nameEn, 1, 120) &&
+        (!('description' in data) || isValidString(data.description, 0, 1000)) &&
+        data.order is number && data.order >= 0 && data.order <= 100 &&
+        data.status in ['draft', 'published'] &&
+        isValidString(data.createdAt, 1, 50) &&
+        isValidString(data.updatedAt, 1, 50);
+    }
+
+    function isValidJourneySubject(data, subjectId) {
+      return data.keys().hasAll(['id', 'yearId', 'nameAr', 'nameEn', 'order', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'yearId', 'nameAr', 'nameEn', 'description', 'coverImage', 'icon', 'order', 'status', 'partsCount', 'lessonsCount', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == subjectId &&
+        isValidId(data.yearId) &&
+        isValidString(data.nameAr, 1, 200) &&
+        isValidString(data.nameEn, 1, 200) &&
+        (!('description' in data) || isValidString(data.description, 0, 2000)) &&
+        (!('coverImage' in data) || isValidRasterImageOrHttpsUrl(data.coverImage, 350000)) &&
+        (!('icon' in data) || isValidString(data.icon, 0, 80)) &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        data.status in ['draft', 'published'] &&
+        (!('partsCount' in data) || (data.partsCount is int && data.partsCount >= 0 && data.partsCount <= 500)) &&
+        (!('lessonsCount' in data) || (data.lessonsCount is int && data.lessonsCount >= 0 && data.lessonsCount <= 2000)) &&
+        isValidString(data.createdAt, 1, 50) &&
+        isValidString(data.updatedAt, 1, 50);
+    }
+
+    function isValidJourneyPart(data, partId) {
+      return data.keys().hasAll(['id', 'yearId', 'subjectId', 'titleAr', 'order', 'status', 'xpBonus', 'requirePreviousPart', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'yearId', 'subjectId', 'titleAr', 'titleEn', 'description', 'coverImage', 'order', 'status', 'xpBonus', 'requirePreviousPart', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == partId &&
+        isValidId(data.yearId) &&
+        isValidId(data.subjectId) &&
+        isValidString(data.titleAr, 1, 240) &&
+        (!('titleEn' in data) || isValidString(data.titleEn, 0, 240)) &&
+        (!('description' in data) || isValidString(data.description, 0, 2000)) &&
+        (!('coverImage' in data) || isValidRasterImageOrHttpsUrl(data.coverImage, 350000)) &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        data.status in ['draft', 'published'] &&
+        data.xpBonus is int && data.xpBonus >= 0 && data.xpBonus <= 500 &&
+        data.requirePreviousPart is bool &&
+        isValidString(data.createdAt, 1, 50) &&
+        isValidString(data.updatedAt, 1, 50);
+    }
+
+    function isValidJourneyLesson(data, lessonId) {
+      return data.keys().hasAll(['id', 'yearId', 'subjectId', 'partId', 'titleAr', 'order', 'isFinalChallenge', 'status', 'xpReward', 'estimatedMinutes', 'requirePreviousLesson', 'activities', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'yearId', 'subjectId', 'partId', 'titleAr', 'titleEn', 'summary', 'order', 'isFinalChallenge', 'status', 'xpReward', 'estimatedMinutes', 'requirePreviousLesson', 'previousLessonId', 'previousPartFinalLessonId', 'activities', 'references', 'isDemo', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == lessonId &&
+        isValidId(data.yearId) &&
+        isValidId(data.subjectId) &&
+        isValidId(data.partId) &&
+        isValidString(data.titleAr, 1, 250) &&
+        (!('titleEn' in data) || isValidString(data.titleEn, 0, 250)) &&
+        (!('summary' in data) || isValidString(data.summary, 0, 2000)) &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        data.isFinalChallenge is bool &&
+        data.status in ['draft', 'published'] &&
+        data.xpReward is int && data.xpReward >= 0 && data.xpReward <= 500 &&
+        data.estimatedMinutes is int && data.estimatedMinutes >= 1 && data.estimatedMinutes <= 180 &&
+        data.requirePreviousLesson is bool &&
+        (!('previousLessonId' in data) || (data.previousLessonId is string && data.previousLessonId.size() <= 128)) &&
+        (!('previousPartFinalLessonId' in data) || (data.previousPartFinalLessonId is string && data.previousPartFinalLessonId.size() <= 128)) &&
+        data.activities is list && data.activities.size() <= 40 &&
+        (!('references' in data) || (data.references is list && data.references.size() <= 30)) &&
+        (!('isDemo' in data) || data.isDemo is bool) &&
+        isValidString(data.createdAt, 1, 50) &&
+        isValidString(data.updatedAt, 1, 50);
+    }
+
+    function hasCompletedJourneyLesson(userId, prereqLessonId) {
+      return prereqLessonId == '' || (
+        isValidId(prereqLessonId) &&
+        exists(/databases/$(database)/documents/users/$(userId)/journey_progress/$(prereqLessonId)) &&
+        get(/databases/$(database)/documents/users/$(userId)/journey_progress/$(prereqLessonId)).data.status == 'completed'
+      );
+    }
+
+    function isJourneyLessonUnlockedForStudent(userId, lessonId) {
+      let lessonData = get(/databases/$(database)/documents/journey_lessons/$(lessonId)).data;
+      return lessonData.status == 'published' &&
+        hasCompletedJourneyLesson(userId, 'previousLessonId' in lessonData ? lessonData.previousLessonId : '') &&
+        hasCompletedJourneyLesson(userId, 'previousPartFinalLessonId' in lessonData ? lessonData.previousPartFinalLessonId : '');
+    }
+
+    function isValidJourneyProgressDoc(data, userId, lessonId) {
+      return data.keys().hasAll(['lessonId', 'subjectId', 'partId', 'yearId', 'userId', 'status', 'currentActivityIndex', 'completedActivityIds', 'earnedXp', 'startedAt', 'updatedAt']) &&
+        data.keys().hasOnly(['lessonId', 'subjectId', 'partId', 'yearId', 'userId', 'status', 'currentActivityIndex', 'completedActivityIds', 'earnedXp', 'scorePercent', 'startedAt', 'updatedAt', 'completedAt', 'lessonTitleAr', 'isFinalChallenge']) &&
+        data.lessonId == lessonId &&
+        data.userId == userId &&
+        data.userId == request.auth.uid &&
+        isValidId(data.subjectId) &&
+        isValidId(data.partId) &&
+        isValidId(data.yearId) &&
+        data.status in ['in_progress', 'completed'] &&
+        data.currentActivityIndex is int && data.currentActivityIndex >= 0 && data.currentActivityIndex <= 100 &&
+        data.completedActivityIds is list && data.completedActivityIds.size() <= 100 &&
+        data.earnedXp is int && data.earnedXp >= 0 && data.earnedXp <= 500 &&
+        (!('scorePercent' in data) || (data.scorePercent is int && data.scorePercent >= 0 && data.scorePercent <= 100)) &&
+        (!('completedAt' in data) || isValidString(data.completedAt, 0, 50)) &&
+        (!('lessonTitleAr' in data) || isValidString(data.lessonTitleAr, 0, 250)) &&
+        (!('isFinalChallenge' in data) || data.isFinalChallenge is bool) &&
+        isValidString(data.startedAt, 1, 50) &&
+        isValidString(data.updatedAt, 1, 50);
+    }
+
+    function isValidJourneyStatsDoc(data, userId) {
+      return data.keys().hasAll(['userId', 'totalXp', 'currentStreak', 'longestStreak', 'lastActivityDate', 'lessonsCompletedCount', 'partsCompletedCount', 'completedLessonIds', 'completedPartIds', 'earnedAchievementIds', 'subjectXp', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'totalXp', 'currentStreak', 'longestStreak', 'lastActivityDate', 'lessonsCompletedCount', 'partsCompletedCount', 'completedLessonIds', 'completedPartIds', 'earnedAchievementIds', 'subjectXp', 'lastLessonId', 'lastSubjectId', 'lastPartId', 'lastYearId', 'updatedAt']) &&
+        data.userId == userId &&
+        data.userId == request.auth.uid &&
+        data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 1000000 &&
+        data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 10000 &&
+        data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 10000 &&
+        isValidString(data.lastActivityDate, 0, 20) &&
+        data.lessonsCompletedCount is int && data.lessonsCompletedCount >= 0 && data.lessonsCompletedCount <= 10000 &&
+        data.partsCompletedCount is int && data.partsCompletedCount >= 0 && data.partsCompletedCount <= 2000 &&
+        data.completedLessonIds is list && data.completedLessonIds.size() <= 1000 &&
+        data.completedPartIds is list && data.completedPartIds.size() <= 300 &&
+        data.earnedAchievementIds is list && data.earnedAchievementIds.size() <= 50 &&
+        data.subjectXp is map &&
+        (!('lastLessonId' in data) || isValidString(data.lastLessonId, 0, 128)) &&
+        (!('lastSubjectId' in data) || isValidString(data.lastSubjectId, 0, 128)) &&
+        (!('lastPartId' in data) || isValidString(data.lastPartId, 0, 128)) &&
+        (!('lastYearId' in data) || isValidString(data.lastYearId, 0, 128)) &&
+        isValidString(data.updatedAt, 1, 50);
+    }
+
+    match /journey_years/{yearId} {
+      allow get: if isValidId(yearId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(yearId) && isValidJourneyYear(incoming(), yearId);
+      allow delete: if isAdmin() && isValidId(yearId);
+    }
+
+    match /journey_subjects/{subjectId} {
+      allow get: if isValidId(subjectId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(subjectId) && isValidJourneySubject(incoming(), subjectId);
+      allow delete: if isAdmin() && isValidId(subjectId);
+    }
+
+    match /journey_parts/{partId} {
+      allow get: if isValidId(partId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(partId) && isValidJourneyPart(incoming(), partId);
+      allow delete: if isAdmin() && isValidId(partId);
+    }
+
+    match /journey_lessons/{lessonId} {
+      allow get: if isValidId(lessonId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidId(lessonId) && isValidJourneyLesson(incoming(), lessonId);
+      allow delete: if isAdmin() && isValidId(lessonId);
+    }
+
+    match /users/{userId}/journey_progress/{lessonId} {
+      allow get: if isValidId(userId) && isValidId(lessonId) && (isOwner(userId) || isAdmin());
+      allow list: if (isOwner(userId) && existing().userId == request.auth.uid) || isAdmin();
+      allow create: if isValidId(userId) && isValidId(lessonId) && isOwner(userId) && isVerifiedUser() &&
+        exists(/databases/$(database)/documents/journey_lessons/$(lessonId)) &&
+        isJourneyLessonUnlockedForStudent(userId, lessonId) &&
+        isValidJourneyProgressDoc(incoming(), userId, lessonId) &&
+        (
+          (incoming().status == 'in_progress' && incoming().earnedXp == 0) ||
+          (incoming().status == 'completed' && incoming().earnedXp == get(/databases/$(database)/documents/journey_lessons/$(lessonId)).data.xpReward)
+        );
+      allow update: if isValidId(userId) && isValidId(lessonId) && isOwner(userId) && isVerifiedUser() &&
+        isValidJourneyProgressDoc(incoming(), userId, lessonId) &&
+        incoming().lessonId == existing().lessonId &&
+        incoming().userId == existing().userId &&
+        (
+          (existing().status == 'completed' && incoming().status == 'completed' && incoming().earnedXp == existing().earnedXp) ||
+          (
+            existing().status == 'in_progress' &&
+            exists(/databases/$(database)/documents/journey_lessons/$(lessonId)) &&
+            isJourneyLessonUnlockedForStudent(userId, lessonId) &&
+            (
+              (incoming().status == 'in_progress' && incoming().earnedXp == 0) ||
+              (incoming().status == 'completed' && incoming().earnedXp == get(/databases/$(database)/documents/journey_lessons/$(lessonId)).data.xpReward)
+            )
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId) && isValidId(lessonId);
+    }
+
+    match /users/{userId}/journey_stats/{statId} {
+      allow get: if isValidId(userId) && statId == 'summary' && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && statId == 'summary' && isOwner(userId) && isVerifiedUser() &&
+        isValidJourneyStatsDoc(incoming(), userId) &&
+        incoming().totalXp <= 1000 &&
+        (
+          incoming().totalXp == 0 ||
+          (
+            'lastLessonId' in incoming() &&
+            isValidId(incoming().lastLessonId) &&
+            existsAfter(/databases/$(database)/documents/users/$(userId)/journey_progress/$(incoming().lastLessonId)) &&
+            getAfter(/databases/$(database)/documents/users/$(userId)/journey_progress/$(incoming().lastLessonId)).data.status == 'completed'
+          )
+        );
+      allow update: if isValidId(userId) && statId == 'summary' && isOwner(userId) && isVerifiedUser() &&
+        isValidJourneyStatsDoc(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().totalXp >= existing().totalXp &&
+        (incoming().totalXp - existing().totalXp) <= 1000 &&
+        incoming().longestStreak >= existing().longestStreak &&
+        (
+          incoming().totalXp == existing().totalXp ||
+          (
+            'lastLessonId' in incoming() &&
+            isValidId(incoming().lastLessonId) &&
+            existsAfter(/databases/$(database)/documents/users/$(userId)/journey_progress/$(incoming().lastLessonId)) &&
+            getAfter(/databases/$(database)/documents/users/$(userId)/journey_progress/$(incoming().lastLessonId)).data.status == 'completed'
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
     }
   }
 }

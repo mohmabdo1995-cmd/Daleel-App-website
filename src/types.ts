@@ -1,4 +1,4 @@
-export type ActivePage = 'landing' | 'main' | 'college' | 'subjects' | 'subject-detail' | 'schedule' | 'resources' | 'articles' | 'videos' | 'dictionary' | 'innova' | 'mcq' | 'gpa' | 'pomodoro';
+export type ActivePage = 'landing' | 'main' | 'college' | 'subjects' | 'subject-detail' | 'schedule' | 'resources' | 'articles' | 'videos' | 'dictionary' | 'innova' | 'mcq' | 'journey' | 'gpa' | 'pomodoro';
 
 export type SubjectId =
   | 'anatomy'

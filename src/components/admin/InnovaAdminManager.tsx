@@ -560,7 +560,7 @@ export const InnovaAdminManager: React.FC<InnovaAdminManagerProps> = ({ onNotify
                 مطلوب توثيق حساب المشرف عبر Google لتفعيل الحفظ ورفع الصور
               </p>
               <p className="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
-                قواعد أمان قاعدة البيانات تقبل التعديلات وحفظ الصور فقط من حساب المشرف الموثّق (mohmabdo1995@gmail.com).
+                قواعد أمان قاعدة البيانات تقبل التعديلات وحفظ الصور فقط من حسابات المشرفين الموثّقة (mohmabdo1995@gmail.com أو innova.nvum@gmail.com).
               </p>
             </div>
           </div>

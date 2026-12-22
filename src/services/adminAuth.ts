@@ -17,7 +17,7 @@ import {
 } from './firebase';
 import { FirestoreAuditMetrics } from './smartCache';
 
-export const ADMIN_AUTHORIZED_EMAILS = ['mohmabdo1995@gmail.com'];
+export const ADMIN_AUTHORIZED_EMAILS = ['mohmabdo1995@gmail.com', 'innova.nvum@gmail.com'];
 
 export interface AdminAuthSnapshot {
   checking: boolean;

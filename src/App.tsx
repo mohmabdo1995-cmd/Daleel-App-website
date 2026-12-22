@@ -44,6 +44,7 @@ import { UserProfileModal } from './components/auth/UserProfileModal';
 import { MedicalDictionarySection } from './components/MedicalDictionarySection';
 import { InnovaAssociationSection } from './components/InnovaAssociationSection';
 import { McqBankSection } from './features/mcq/McqBankSection';
+import { DaleelakJourneySection } from './features/journey/DaleelakJourneySection';
 import { AdsProvider } from './contexts/AdsContext';
 import { AdSlot } from './components/common/AdSlot';
 
@@ -825,6 +826,13 @@ export default function App() {
 
         {activePage === 'mcq' && (
           <McqBankSection onBack={() => goBackInHistory('main')} />
+        )}
+
+        {activePage === 'journey' && (
+          <DaleelakJourneySection
+            onBackToPlatform={() => goBackInHistory('main')}
+            onRequestSignIn={() => openAuthModal('login')}
+          />
         )}
       </main>
 

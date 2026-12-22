@@ -285,7 +285,7 @@ export const MedicalTermsManager: React.FC<MedicalTermsManagerProps> = ({ onNoti
     } catch (err: any) {
       const msg = err instanceof Error ? err.message : 'تعذر حفظ المصطلح';
       if (msg.includes('permission-denied') || msg.includes('Missing or insufficient permissions')) {
-        setSubmitError('تم رفض الكتابة: يجب توثيق جلسة المشرف عبر Google (mohmabdo1995@gmail.com) أولاً.');
+        setSubmitError('تم رفض الكتابة: يجب توثيق جلسة المشرف عبر Google (mohmabdo1995@gmail.com أو innova.nvum@gmail.com) أولاً.');
       } else {
         setSubmitError(msg);
       }

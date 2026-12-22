@@ -40,7 +40,7 @@ export const McqTopicsView: React.FC<McqTopicsViewProps> = ({
   }, [selectedTopics, subjectMeta]);
 
   return (
-    <div className="space-y-6 pb-24 sm:pb-6">
+    <div className="space-y-6 pb-6">
       {/* Header */}
       <div className="space-y-2">
         <button
@@ -71,6 +71,26 @@ export const McqTopicsView: React.FC<McqTopicsViewProps> = ({
           {MCQ_STRINGS.choosePartsHint}
         </p>
       </div>
+
+      {/* Continue CTA (normal document flow) */}
+      {topicEntries.length > 0 && (
+        <div className="flex sm:justify-end">
+          <button
+            type="button"
+            disabled={selectedTopics.length === 0}
+            onClick={onContinue}
+            className="w-full sm:w-auto min-h-[52px] px-7 rounded-2xl bg-[#071A3D] hover:bg-[#16958E] disabled:opacity-45 disabled:hover:bg-[#071A3D] text-white font-extrabold text-sm shadow-lg shadow-[#071A3D]/20 inline-flex items-center justify-center gap-2 transition-colors motion-reduce:transition-none cursor-pointer disabled:cursor-not-allowed"
+          >
+            <span>{MCQ_STRINGS.continueToSetup}</span>
+            {selectedTopics.length > 0 && (
+              <span className="px-2 py-0.5 rounded-full bg-white/20 text-xs tabular-nums">
+                {selectedTopics.length}
+              </span>
+            )}
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Bulk select bar */}
       {topicEntries.length > 0 && (
@@ -168,25 +188,6 @@ export const McqTopicsView: React.FC<McqTopicsViewProps> = ({
         </div>
       )}
 
-      {/* Continue CTA (sticky on mobile) */}
-      {topicEntries.length > 0 && (
-        <div className="fixed bottom-0 inset-x-0 z-30 p-3 bg-white/95 dark:bg-[#071A3D]/95 backdrop-blur-md border-t border-[#BCEBFF]/70 dark:border-[#16958E]/30 sm:static sm:p-0 sm:bg-transparent sm:dark:bg-transparent sm:border-0 sm:backdrop-blur-none sm:flex sm:justify-end">
-          <button
-            type="button"
-            disabled={selectedTopics.length === 0}
-            onClick={onContinue}
-            className="w-full sm:w-auto min-h-[52px] px-7 rounded-2xl bg-[#071A3D] hover:bg-[#16958E] disabled:opacity-45 disabled:hover:bg-[#071A3D] text-white font-extrabold text-sm shadow-lg shadow-[#071A3D]/20 inline-flex items-center justify-center gap-2 transition-colors motion-reduce:transition-none cursor-pointer disabled:cursor-not-allowed"
-          >
-            <span>{MCQ_STRINGS.continueToSetup}</span>
-            {selectedTopics.length > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-white/20 text-xs tabular-nums">
-                {selectedTopics.length}
-              </span>
-            )}
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-        </div>
-      )}
     </div>
   );
 };

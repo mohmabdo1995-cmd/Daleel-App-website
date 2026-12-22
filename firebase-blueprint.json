@@ -596,6 +596,30 @@
     "/mcq_meta/{metaId}": {
       "schema": "mcq_meta",
       "description": "Publicly readable single summary index document (index) for subjects/topics/counts; writes restricted strictly to verified admins"
+    },
+    "/journey_years/{yearId}": {
+      "schema": "journey_years",
+      "description": "Publicly readable (published only) academic years 1..6 for Daleelak Journey; writes restricted strictly to verified admins"
+    },
+    "/journey_subjects/{subjectId}": {
+      "schema": "journey_subjects",
+      "description": "Publicly readable (published only) Daleelak Journey subjects per academic year; writes restricted strictly to verified admins"
+    },
+    "/journey_parts/{partId}": {
+      "schema": "journey_parts",
+      "description": "Publicly readable (published only) Daleelak Journey parts/units per subject; writes restricted strictly to verified admins"
+    },
+    "/journey_lessons/{lessonId}": {
+      "schema": "journey_lessons",
+      "description": "Publicly readable (published only) Daleelak Journey lessons with structured activities and prerequisite links; writes restricted strictly to verified admins"
+    },
+    "/users/{userId}/journey_progress/{lessonId}": {
+      "schema": "user_journey_progress",
+      "description": "Private per-student lesson progress enforcing sequential unlocking and server-verified XP via Firestore rules"
+    },
+    "/users/{userId}/journey_stats/{statId}": {
+      "schema": "user_journey_stats",
+      "description": "Private per-student summary stats (summary) with monotonic bounded XP growth and streak tracking"
     }
   }
 }

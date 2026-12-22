@@ -102,6 +102,14 @@ export const Header: React.FC<HeaderProps> = ({
             >
               بنك الأسئلة
             </button>
+            <button
+              onClick={() => setActivePage('journey')}
+              className={`h-9 px-3.5 rounded-xl text-xs font-bold transition-all flex items-center whitespace-nowrap ${
+                activePage === 'journey' ? 'bg-[#16958E] text-white' : 'text-[#16958E] dark:text-[#BCEBFF] bg-[#BCEBFF]/25 hover:bg-[#BCEBFF]/50'
+              }`}
+            >
+              رحلتك في الطب
+            </button>
           </nav>
 
           {/* Action Buttons: Unified in height (h-9 mobile, h-10 desktop) and proportional styling */}

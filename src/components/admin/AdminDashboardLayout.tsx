@@ -6,7 +6,7 @@ import {
   Plus, Trash2, Eye, EyeOff, Download, Upload, Clock, Layers, Sparkles,
   BookOpen, Calendar, HelpCircle, ExternalLink, Globe, Phone, Mail, MapPin,
   Video, Play, MoveUp, MoveDown, Heading, Bold, Italic, List, ListOrdered,
-  Quote, ImageIcon, FileCode, Check, X, ArrowRight, Edit3, Film, AlertTriangle, Radio, Cloud, Stethoscope, Database, HardDrive, Wifi, WifiOff, Activity, RotateCcw, Building2, Loader2, ClipboardCheck
+  Quote, ImageIcon, FileCode, Check, X, ArrowRight, Edit3, Film, AlertTriangle, Radio, Cloud, Stethoscope, Database, HardDrive, Wifi, WifiOff, Activity, RotateCcw, Building2, Loader2, ClipboardCheck, Compass
 } from 'lucide-react';
 import {
   FirebaseService, SiteConfig, DEFAULT_SITE_CONFIG, SectionVisibility,
@@ -23,6 +23,7 @@ import { MedicalTermsManager } from './MedicalTermsManager';
 import { InnovaAdminManager } from './InnovaAdminManager';
 import { AdSlotsManager } from './AdSlotsManager';
 import { McqAdminManager } from './McqAdminManager';
+import { JourneyBuilderManager } from './journey/JourneyBuilderManager';
 import { MedicalTermsService } from '../../services/medicalTermsService';
 import { MEDICAL_TERMS_SEED } from '../../data/medicalTermsSeed';
 import { CacheDiagnosticsSnapshot, DataSyncService } from '../../services/dataSyncService';
@@ -44,6 +45,7 @@ type AdminTab =
   | 'innova'
   | 'ad_slots'
   | 'mcq_bank'
+  | 'journey_builder'
   | 'medical_dictionary'
   | 'study_resources'
   | 'articles'
@@ -1002,6 +1004,27 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
             </button>
 
             <button
+              onClick={() => setActiveTab('journey_builder')}
+              className={`w-full text-right px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-between transition-all ${
+                activeTab === 'journey_builder'
+                  ? 'bg-[#16958E] text-white shadow-md'
+                  : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <Compass className={`w-4 h-4 ${activeTab === 'journey_builder' ? 'text-white' : 'text-[#16958E]'}`} />
+                <span>رحلتك في الطب (Journey)</span>
+              </div>
+              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                activeTab === 'journey_builder'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-[#BCEBFF]/60 text-[#071A3D]'
+              }`}>
+                جديد
+              </span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('study_resources')}
               className={`w-full text-right px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-between transition-all ${
                 activeTab === 'study_resources'
@@ -1366,6 +1389,37 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
                   className="px-4 py-2.5 rounded-xl bg-[#071A3D] hover:bg-[#16958E] text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all flex-shrink-0 cursor-pointer self-start sm:self-center"
                 >
                   <span>إدارة بنك الأسئلة</span>
+                  <ArrowRight className="w-4 h-4 rotate-180" />
+                </button>
+              </div>
+
+              {/* Coordinated Bento Grid Card for Daleelak Journey Builder */}
+              <div className="p-5 rounded-3xl bg-white border-2 border-[#16958E]/25 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-[#BCEBFF]/45 border border-[#16958E]/25 flex items-center justify-center flex-shrink-0 text-[#16958E]">
+                    <Compass className="w-6 h-6" />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-extrabold font-tajawal text-[#071A3D]">
+                        منشئ رحلتك في الطب (Daleelak Journey)
+                      </h3>
+                      <span className="px-2 py-0.5 rounded-full bg-[#16958E]/15 text-[#16958E] text-[10px] font-bold">
+                        7 أنواع أنشطة
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 leading-relaxed max-w-xl">
+                      تهيئة السنوات الدراسية الـ 6، إدارة المواد والوحدات والدروس التفاعلية، المعاينة كطالب، والتحكم في النشر ونقاط XP والتسلسل.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('journey_builder')}
+                  className="px-4 py-2.5 rounded-xl bg-[#16958E] hover:bg-[#127b75] text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all flex-shrink-0 cursor-pointer self-start sm:self-center"
+                >
+                  <span>فتح منشئ الرحلة</span>
                   <ArrowRight className="w-4 h-4 rotate-180" />
                 </button>
               </div>
@@ -1878,6 +1932,11 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
                 showToast(msg);
               }}
             />
+          )}
+
+          {/* TAB: DALEELAK JOURNEY BUILDER */}
+          {activeTab === 'journey_builder' && (
+            <JourneyBuilderManager />
           )}
 
           {/* TAB: STUDY RESOURCES & DIGITAL LIBRARY (مصادر الدراسة والمكتبة الرقمية) */}

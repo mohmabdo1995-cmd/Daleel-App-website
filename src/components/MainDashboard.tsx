@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import { ActivePage, Lecture, Subject } from '../types';
-import { GraduationCap, BookOpen, CalendarCheck, ArrowLeft, Send, Sparkles, Clock, Calendar, Smartphone, Download, FileText, Video, ShieldCheck, LogIn, UserPlus, Sliders, LogOut, Star, Stethoscope, Users, ChevronDown, Check, X, ClipboardCheck } from 'lucide-react';
+import { GraduationCap, BookOpen, CalendarCheck, ArrowLeft, Send, Sparkles, Clock, Calendar, Smartphone, Download, FileText, Video, ShieldCheck, LogIn, UserPlus, Sliders, LogOut, Star, Stethoscope, Users, ChevronDown, Check, X, ClipboardCheck, Compass } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { SUBJECTS_DATA } from '../data/academicContent';
 import { FirebaseService } from '../services/firebase';
@@ -195,6 +195,39 @@ export const MainDashboard: React.FC<MainDashboardProps> = ({
           </button>
         </div>
       )}
+
+      {/* Daleelak Journey Spotlight Card (Light Theme) */}
+      <motion.div
+        whileHover={{ scale: 1.005 }}
+        onClick={() => onNavigate('journey')}
+        className="p-5 sm:p-6 rounded-3xl bg-white border-2 border-[#16958E]/30 hover:border-[#16958E] shadow-[0_8px_24px_rgba(22,149,142,0.08)] cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 group transition-all"
+      >
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-[#BCEBFF]/45 border border-[#16958E]/25 flex items-center justify-center text-[#16958E] flex-shrink-0">
+            <Compass className="w-7 h-7" />
+          </div>
+          <div className="text-right">
+            <div className="flex flex-wrap items-center gap-2 mb-0.5">
+              <span className="px-2 py-0.5 rounded-full bg-[#16958E]/10 text-[#16958E] text-[10px] font-extrabold">
+                جديد
+              </span>
+              <span className="text-[11px] font-bold text-slate-500" dir="ltr">
+                Learn. Practice. Progress.
+              </span>
+            </div>
+            <h4 className="font-extrabold font-tajawal text-lg sm:text-xl text-[#071A3D] group-hover:text-[#16958E] transition-colors">
+              رحلتك في الطب ✦ — Daleelak Journey
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+              مسار تعلّم تفاعلي متدرج عبر السنوات والمواد والوحدات مع بطاقات، مطابقة، تحديد رسومات، ونقاط XP وإنجازات يومية.
+            </p>
+          </div>
+        </div>
+        <div className="px-5 py-2.5 rounded-2xl bg-[#16958E] group-hover:bg-[#127b75] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-[0_4px_0_#0f6d68] flex-shrink-0">
+          <span>ابدأ رحلتك</span>
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+        </div>
+      </motion.div>
 
       {/* Quick Access Bar for Articles, Videos, Medical Dictionary & MCQ Question Bank */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

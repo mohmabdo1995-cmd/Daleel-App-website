@@ -40,6 +40,7 @@ const VALID_PAGES: ActivePage[] = [
   'dictionary',
   'innova',
   'mcq',
+  'journey',
   'gpa',
   'pomodoro',
 ];

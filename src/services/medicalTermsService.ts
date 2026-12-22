@@ -46,7 +46,7 @@ const MEDICAL_TERMS_COLLECTION = 'medical_terms';
 const LOCAL_CACHE_KEY = 'daleelak_medical_terms_cache_v1';
 const MEMORY_QUERY_CACHE_TTL_MS = 60 * 1000;
 
-export const ADMIN_AUTHORIZED_EMAILS = ['mohmabdo1995@gmail.com'];
+export const ADMIN_AUTHORIZED_EMAILS = ['mohmabdo1995@gmail.com', 'innova.nvum@gmail.com'];
 
 export interface MedicalTermDraftInput {
   id?: string;
