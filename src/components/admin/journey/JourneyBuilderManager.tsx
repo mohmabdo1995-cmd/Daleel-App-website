@@ -3,7 +3,9 @@ import {
   ArrowDown,
   ArrowUp,
   BookOpen,
+  CheckCircle2,
   Compass,
+  Download,
   Edit3,
   Eye,
   GraduationCap,
@@ -27,6 +29,12 @@ import {
 import { JourneyService, mapJourneyErrorAr } from '../../../services/journeyService';
 import { processCoverImageFile } from '../../../services/imageProcessor';
 import { JourneyLessonEditorModal } from './JourneyLessonEditorModal';
+import {
+  getJourneySeedSummary,
+  importAllJourneySeedsAsDraft,
+  JourneyImportProgress,
+  JourneyImportResult,
+} from '../../../features/journey/seeds/journeySeedImporter';
 
 interface ConfirmDeleteState {
   kind: 'subject' | 'part' | 'lesson';
@@ -64,6 +72,13 @@ export const JourneyBuilderManager: React.FC = () => {
 
   // Delete Confirm Modal
   const [confirmDelete, setConfirmDelete] = useState<ConfirmDeleteState | null>(null);
+
+  // Academic Curriculum Draft Batch Importer Modal
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importProgress, setImportProgress] = useState<JourneyImportProgress | null>(null);
+  const [importResult, setImportResult] = useState<JourneyImportResult | null>(null);
+  const seedSummary = getJourneySeedSummary();
 
   const notify = (type: 'ok' | 'err', text: string) => {
     setToast({ type, text });
@@ -145,6 +160,44 @@ export const JourneyBuilderManager: React.FC = () => {
     } catch (err) {
       notify('err', mapJourneyErrorAr(err, 'تعذر تهيئة السنوات الدراسية.'));
     } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRunCurriculumImport = async () => {
+    setImporting(true);
+    setBusy(true);
+    setImportResult(null);
+    setImportProgress({
+      current: 0,
+      total: 1,
+      percent: 0,
+      phaseLabel: 'جاري تجهيز دفعات المنهج الأكاديمي...',
+    });
+    try {
+      const res = await importAllJourneySeedsAsDraft((progress) => {
+        setImportProgress(progress);
+      });
+      setImportResult(res);
+      await loadYearsAndStats();
+      if (selectedYearId) {
+        await loadSubjects(selectedYearId);
+      }
+      if (selectedSubject) {
+        await loadSubjectDetails(selectedSubject.id);
+      }
+      if (res.errors.length === 0) {
+        notify(
+          'ok',
+          `تم استيراد ${res.createdSubjects} مادة و${res.createdParts} وحدة و${res.createdLessons} درساً كمسودات (وتخطي ${res.skippedSubjects + res.skippedParts + res.skippedLessons} عنصراً موجوداً مسبقاً).`
+        );
+      } else {
+        notify('err', `اكتمل الاستيراد مع ${res.errors.length} ملاحظات/أخطاء. راجع الملخص.`);
+      }
+    } catch (err) {
+      notify('err', mapJourneyErrorAr(err, 'تعذر استيراد المنهج الأكاديمي.'));
+    } finally {
+      setImporting(false);
       setBusy(false);
     }
   };
@@ -337,6 +390,19 @@ export const JourneyBuilderManager: React.FC = () => {
           >
             <RefreshCw className="w-3.5 h-3.5" />
             تحديث
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setImportResult(null);
+              setImportProgress(null);
+              setImportModalOpen(true);
+            }}
+            className="px-4 py-2 rounded-xl bg-[#16958E] hover:bg-[#127c76] disabled:opacity-50 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            استيراد المنهج الأكاديمي (مسودات)
           </button>
           <button
             type="button"
@@ -1027,6 +1093,166 @@ export const JourneyBuilderManager: React.FC = () => {
             ' سيتم أيضاً حذف جميع الوحدات والدروس التابعة لهذه المادة.'}
           {confirmDelete?.kind === 'part' && ' سيتم أيضاً حذف جميع الدروس التابعة لهذه الوحدة.'}
         </p>
+      </Modal>
+
+      {/* One-Click Academic Curriculum Draft Batch Importer Modal */}
+      <Modal
+        isOpen={importModalOpen}
+        onClose={() => {
+          if (!importing) setImportModalOpen(false);
+        }}
+        title="استيراد المنهج الأكاديمي (مسودات Draft)"
+        maxWidth="max-w-xl"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              disabled={importing}
+              onClick={() => setImportModalOpen(false)}
+              className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-xs font-bold cursor-pointer"
+            >
+              {importResult ? 'إغلاق' : 'إلغاء'}
+            </button>
+            {!importResult && (
+              <button
+                type="button"
+                disabled={importing}
+                onClick={() => void handleRunCurriculumImport()}
+                className="px-5 py-2 rounded-xl bg-[#16958E] hover:bg-[#127c76] disabled:opacity-50 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                {importing ? 'جاري الاستيراد...' : 'بدء الاستيراد التلقائي (3 دفعات)'}
+              </button>
+            )}
+          </div>
+        }
+      >
+        <div className="space-y-4 text-right" dir="rtl">
+          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            سيقوم هذا الإجراء باستيراد منهج <span className="font-extrabold text-[#071A3D]">التشريح والفسيولوجي والبايوكيمستري</span> للسنوات الأولى والثانية والثالثة تلقائياً عبر 3 دفعات، مع الحفاظ التام على جميع البيانات المنشورة حالياً.
+          </p>
+
+          {/* Batches breakdown */}
+          <div className="space-y-2">
+            {seedSummary.batches.map((b) => (
+              <div
+                key={b.id}
+                className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs"
+              >
+                <div>
+                  <span className="font-extrabold text-[#071A3D]">{b.labelAr}</span>
+                  <span className="text-slate-500 mr-2" dir="ltr">
+                    ({b.curriculumRef})
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-slate-700">
+                  {b.newSubjectsCount > 0 ? (
+                    <span className="px-2 py-0.5 rounded-full bg-[#BCEBFF]/60 text-[#071A3D]">
+                      +{b.newSubjectsCount} مواد جديدة
+                    </span>
+                  ) : (
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                      إضافة إلى {b.reusedSubjectsCount} مواد قائمة
+                    </span>
+                  )}
+                  <span className="px-2 py-0.5 rounded-full bg-white border border-slate-200">
+                    {b.partsCount} وحدات
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-white border border-slate-200">
+                    {b.lessonsCount} دروس
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-white border border-slate-200">
+                    {b.activitiesCount} نشاطاً
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1 leading-relaxed">
+            <p className="font-extrabold">ضمانات الأمان قبل الاستيراد:</p>
+            <ul className="list-disc pr-4 space-y-0.5">
+              <li>تُحفظ جميع المواد والوحدات والدروس الجديدة بحالة <strong>مسودة (Draft)</strong> مخفية عن الطلاب حتى تراجعها وتنشرها.</li>
+              <li>يتخطى المستورد تلقائياً أي عنصر موجود مسبقاً بنفس المعرّف دون تعديل أو حذف أو تكرار.</li>
+              <li>لا يمسّ وحدة «مقدمة الى التشريح» المنشورة ولا درسها ولا مادة «طب المجتمع».</li>
+            </ul>
+          </div>
+
+          {/* Live progress bar */}
+          {importing && importProgress && (
+            <div className="space-y-2 p-3.5 rounded-xl bg-[#BCEBFF]/20 border border-[#16958E]/30">
+              <div className="flex items-center justify-between text-xs font-bold text-[#071A3D]">
+                <span className="truncate">{importProgress.phaseLabel}</span>
+                <span>{importProgress.percent}%</span>
+              </div>
+              <div className="w-full h-2.5 rounded-full bg-white overflow-hidden border border-slate-200">
+                <div
+                  className="h-full bg-[#16958E] transition-all duration-200"
+                  style={{ width: `${importProgress.percent}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-slate-600">
+                تمت معالجة {importProgress.current} من {importProgress.total} خطوة
+              </p>
+            </div>
+          )}
+
+          {/* Completion summary */}
+          {importResult && (
+            <div className="space-y-2.5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+              <div className="flex items-center gap-1.5 font-extrabold text-emerald-900">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>اكتملت عملية الاستيراد التلقائي بنجاح</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="p-2 rounded-lg bg-white border border-emerald-100">
+                  <p className="text-[10px] text-slate-500 font-bold">المواد الجديدة</p>
+                  <p className="text-base font-extrabold text-[#071A3D]">
+                    {importResult.createdSubjects}
+                  </p>
+                  <p className="text-[10px] text-slate-400">
+                    تم تخطي {importResult.skippedSubjects}
+                  </p>
+                </div>
+                <div className="p-2 rounded-lg bg-white border border-emerald-100">
+                  <p className="text-[10px] text-slate-500 font-bold">الوحدات الجديدة</p>
+                  <p className="text-base font-extrabold text-[#071A3D]">
+                    {importResult.createdParts}
+                  </p>
+                  <p className="text-[10px] text-slate-400">
+                    تم تخطي {importResult.skippedParts}
+                  </p>
+                </div>
+                <div className="p-2 rounded-lg bg-white border border-emerald-100">
+                  <p className="text-[10px] text-slate-500 font-bold">الدروس الجديدة</p>
+                  <p className="text-base font-extrabold text-[#071A3D]">
+                    {importResult.createdLessons}
+                  </p>
+                  <p className="text-[10px] text-slate-400">
+                    تم تخطي {importResult.skippedLessons}
+                  </p>
+                </div>
+              </div>
+              {importResult.errors.length > 0 && (
+                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 space-y-1 max-h-36 overflow-y-auto">
+                  <p className="font-extrabold">
+                    ملاحظات / أخطاء ({importResult.errors.length}):
+                  </p>
+                  {importResult.errors.slice(0, 10).map((e, i) => (
+                    <p key={`${e.id}-${i}`} className="text-[11px]">
+                      • {e.label}: {e.message}
+                    </p>
+                  ))}
+                  {importResult.errors.length > 10 && (
+                    <p className="text-[11px] font-bold">
+                      ...و {importResult.errors.length - 10} أخطاء إضافية.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </Modal>
     </div>
   );
