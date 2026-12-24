@@ -626,15 +626,69 @@ export const JourneyActivityEditor: React.FC<JourneyActivityEditorProps> = ({
         };
         return (
           <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  نمط عرض التحدي (اختياري)
+                </label>
+                <select
+                  value={data.challengeStyle || 'statement'}
+                  onChange={(e) =>
+                    updateData<JourneyTrueFalseActivityData>({
+                      ...data,
+                      challengeStyle: e.target.value as JourneyTrueFalseActivityData['challengeStyle'],
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-[#071A3D]"
+                >
+                  <option value="statement">عبارة علمية</option>
+                  <option value="spot_error">اكتشف الخطأ العلمي</option>
+                  <option value="clinical">حالة سريرية</option>
+                  <option value="diagram">تحدٍ بصري (مع رسم/صورة)</option>
+                  <option value="concept">تحقق من مفهوم</option>
+                  <option value="final">تحدٍ نهائي شامل</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  مصطلح إنجليزي مرافق (اختياري)
+                </label>
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={data.medicalTermEn || ''}
+                  onChange={(e) =>
+                    updateData<JourneyTrueFalseActivityData>({
+                      ...data,
+                      medicalTermEn: e.target.value,
+                    })
+                  }
+                  placeholder="e.g., Brachial Plexus"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-[#071A3D]"
+                />
+              </div>
+            </div>
+
+            <input
+              type="text"
+              value={data.context || ''}
+              onChange={(e) =>
+                updateData<JourneyTrueFalseActivityData>({ ...data, context: e.target.value })
+              }
+              placeholder="سياق مختصر أو حالة سريرية تمهيدية (اختياري)..."
+              className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-[#071A3D]"
+            />
+
             <textarea
               rows={2}
               value={data.statement}
               onChange={(e) =>
                 updateData<JourneyTrueFalseActivityData>({ ...data, statement: e.target.value })
               }
-              placeholder="اكتب العبارة العلمية..."
+              placeholder="اكتب العبارة العلمية التي سيقيّمها الطالب (صحيحة / خطأ)..."
               className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm text-[#071A3D]"
             />
+
             <div className="flex items-center gap-3">
               <label className="text-xs font-bold text-slate-600">الإجابة الصحيحة:</label>
               <button
@@ -642,33 +696,87 @@ export const JourneyActivityEditor: React.FC<JourneyActivityEditorProps> = ({
                 onClick={() => updateData<JourneyTrueFalseActivityData>({ ...data, correctAnswer: true })}
                 className={`px-4 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer ${
                   data.correctAnswer
-                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    ? 'bg-[#58CC02] text-white border-[#46A302]'
                     : 'bg-white text-slate-600 border-slate-300'
                 }`}
               >
-                صح
+                صحيحة
               </button>
               <button
                 type="button"
                 onClick={() => updateData<JourneyTrueFalseActivityData>({ ...data, correctAnswer: false })}
                 className={`px-4 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer ${
                   !data.correctAnswer
-                    ? 'bg-rose-600 text-white border-rose-600'
+                    ? 'bg-[#FF4B4B] text-white border-[#EA2B2B]'
                     : 'bg-white text-slate-600 border-slate-300'
                 }`}
               >
                 خطأ
               </button>
             </div>
+
             <textarea
               rows={2}
               value={data.explanation}
               onChange={(e) =>
                 updateData<JourneyTrueFalseActivityData>({ ...data, explanation: e.target.value })
               }
-              placeholder="التفسير العلمي الذي يظهر للطالب بعد الإجابة..."
+              placeholder="التفسير العلمي الذي يظهر للطالب بعد التحقق..."
               className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-[#071A3D]"
             />
+
+            {/* Optional Medical Image / Diagram for diagram-style challenges */}
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <p className="text-[11px] font-bold text-slate-600">
+                رسم أو صورة طبية مرافقة (اختياري)
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="url"
+                  dir="ltr"
+                  value={data.imageUrl || ''}
+                  onChange={(e) =>
+                    updateData<JourneyTrueFalseActivityData>({
+                      ...data,
+                      imageUrl: e.target.value,
+                    })
+                  }
+                  placeholder="https://... رابط صورة أو رسم توضيحي"
+                  className="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-[#071A3D]"
+                />
+                <label className="px-3 py-2 rounded-xl bg-[#071A3D] text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" />
+                  {uploading ? 'جاري الضغط...' : 'رفع صورة'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) {
+                        void handleUploadImage(f, (url) =>
+                          updateData<JourneyTrueFalseActivityData>({ ...data, imageUrl: url })
+                        );
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+              {data.imageUrl && (
+                <input
+                  type="text"
+                  value={data.imageCaption || ''}
+                  onChange={(e) =>
+                    updateData<JourneyTrueFalseActivityData>({
+                      ...data,
+                      imageCaption: e.target.value,
+                    })
+                  }
+                  placeholder="وصف مختصر للصورة (اختياري)"
+                  className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-[#071A3D]"
+                />
+              )}
+            </div>
           </div>
         );
       })()}

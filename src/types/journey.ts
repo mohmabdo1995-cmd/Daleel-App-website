@@ -118,10 +118,23 @@ export interface JourneyOrderingActivityData {
   explanation?: string;
 }
 
+export type JourneyTrueFalseStyle =
+  | 'statement'
+  | 'spot_error'
+  | 'clinical'
+  | 'diagram'
+  | 'concept'
+  | 'final';
+
 export interface JourneyTrueFalseActivityData {
   statement: string;
   correctAnswer: boolean;
   explanation: string;
+  challengeStyle?: JourneyTrueFalseStyle;
+  imageUrl?: string;
+  imageCaption?: string;
+  medicalTermEn?: string;
+  context?: string;
 }
 
 export interface JourneyQuickChallengeItem {

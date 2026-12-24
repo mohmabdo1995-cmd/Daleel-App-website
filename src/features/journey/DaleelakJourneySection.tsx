@@ -264,6 +264,7 @@ export const DaleelakJourneySection: React.FC<DaleelakJourneySectionProps> = ({
     return (
       <JourneySubjectPathView
         pathView={subjectPathView}
+        currentStreak={stats.currentStreak}
         loading={loadingPath}
         lockedToast={lockedToast}
         onBack={() => {

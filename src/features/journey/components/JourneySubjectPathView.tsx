@@ -1,22 +1,27 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import {
-  Award,
+  ArrowDown,
   BookOpen,
   Check,
-  ChevronLeft,
-  Clock,
-  Layers,
+  ChevronRight,
+  Flame,
   Lock,
-  Play,
-  Sparkles,
+  Star,
   Trophy,
   Zap,
+  X,
 } from 'lucide-react';
-import { JourneyLesson, JourneySubjectPathView as JourneySubjectPathViewData } from '../../../types/journey';
+import {
+  JourneyLesson,
+  JourneyPart,
+  JourneySubjectPathView as JourneySubjectPathViewData,
+} from '../../../types/journey';
 import { JOURNEY_STRINGS } from '../journeyStrings';
+import { EnoCharacter, EnoMood } from './EnoCharacter';
 
 interface JourneySubjectPathViewProps {
   pathView: JourneySubjectPathViewData;
+  currentStreak?: number;
   loading: boolean;
   onBack: () => void;
   onOpenLesson: (lesson: JourneyLesson) => void;
@@ -24,356 +29,527 @@ interface JourneySubjectPathViewProps {
 }
 
 /**
- * Horizontal zigzag offsets in pixels (desktop/mobile friendly) creating
- * a playful Duolingo-inspired winding vertical learning trail.
+ * Clean S-curve zigzag horizontal offset (in pixels) faithful to the Duolingo path.
  */
-function getZigzagOffset(index: number): number {
-  const pattern = [0, 52, 74, 34, -22, -68, -46, 8];
+function getDuolingoOffset(index: number): number {
+  const pattern = [0, 56, 72, 24, -44, -68, -28, 36];
   return pattern[index % pattern.length];
 }
 
+/**
+ * Crisp inline Treasure Chest SVG matching Reference A's warm wooden & gold milestone chest.
+ */
+const TreasureChestSvg: React.FC<{ unlocked: boolean; earned: boolean }> = ({
+  unlocked,
+  earned,
+}) => (
+  <svg
+    viewBox="0 0 88 76"
+    className={`w-16 h-14 sm:w-[74px] sm:h-[64px] transition-transform duration-200 ${
+      earned
+        ? 'scale-105'
+        : unlocked
+        ? 'journey-bob'
+        : 'opacity-75 grayscale-[35%]'
+    }`}
+    aria-hidden="true"
+  >
+    {/* Ground shadow */}
+    <ellipse cx="44" cy="68" rx="31" ry="6" fill="#E5E5E5" />
+    {/* Lid */}
+    <path
+      d="M14 26 C14 14, 24 10, 44 10 C64 10, 74 14, 74 26 L74 34 L14 34 Z"
+      fill={earned ? '#FFC800' : unlocked ? '#D9822B' : '#CECECE'}
+    />
+    {/* Body */}
+    <rect
+      x="14"
+      y="34"
+      width="60"
+      height="30"
+      rx="6"
+      fill={earned ? '#E5A800' : unlocked ? '#B9641B' : '#AFAFAF'}
+    />
+    {/* Dark inner seam when closed */}
+    <rect
+      x="14"
+      y="33"
+      width="60"
+      height="6"
+      fill={earned ? '#FFF0A8' : unlocked ? '#F6B97A' : '#E5E5E5'}
+    />
+    {/* Side vertical straps */}
+    <rect
+      x="22"
+      y="12"
+      width="8"
+      height="52"
+      rx="3"
+      fill={earned ? '#FFF0A8' : unlocked ? '#F4C592' : '#DCDCDC'}
+    />
+    <rect
+      x="58"
+      y="12"
+      width="8"
+      height="52"
+      rx="3"
+      fill={earned ? '#FFF0A8' : unlocked ? '#F4C592' : '#DCDCDC'}
+    />
+    {/* Bottom trim */}
+    <rect
+      x="14"
+      y="56"
+      width="60"
+      height="8"
+      rx="4"
+      fill={earned ? '#C78A00' : unlocked ? '#964E11' : '#969696'}
+    />
+    {/* Center clasp */}
+    <circle
+      cx="44"
+      cy="36"
+      r="8.5"
+      fill={earned ? '#FFFFFF' : unlocked ? '#F4C592' : '#DCDCDC'}
+      stroke={earned ? '#E5A800' : unlocked ? '#8A440B' : '#969696'}
+      strokeWidth="2.5"
+    />
+    {earned && (
+      <g fill="#FFE169">
+        <circle cx="14" cy="10" r="3" />
+        <circle cx="76" cy="8" r="2.5" />
+        <path d="M44 0 L45.5 4 L49.5 5.5 L45.5 7 L44 11 L42.5 7 L38.5 5.5 L42.5 4 Z" />
+      </g>
+    )}
+  </svg>
+);
+
 export const JourneySubjectPathView: React.FC<JourneySubjectPathViewProps> = ({
   pathView,
+  currentStreak = 0,
   loading,
   onBack,
   onOpenLesson,
   lockedToast,
 }) => {
-  const { subject, parts, totalLessons, completedLessons, completionPercent, earnedXp, nextLesson } =
-    pathView;
+  const { subject, parts, totalLessons, completedLessons, earnedXp, nextLesson } = pathView;
+  const [guidePart, setGuidePart] = useState<JourneyPart | null>(null);
+  const [chestInfo, setChestInfo] = useState<{ part: JourneyPart; earned: boolean } | null>(null);
+  const currentNodeRef = useRef<HTMLDivElement | null>(null);
+
+  const handleScrollToCurrent = () => {
+    currentNodeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#F6FAFB] text-[#071A3D] pb-28">
-      {/* Light Subject Header */}
-      <div className="bg-white border-b border-slate-200/80 sticky top-0 z-20 backdrop-blur bg-white/95">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4">
-          <div className="flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={onBack}
-              className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#071A3D]/80 hover:text-[#16958E] transition-colors cursor-pointer"
+    <div dir="rtl" className="min-h-screen bg-white text-[#3C3C3C] pb-28">
+      {/* Minimal Duolingo-style Top Info Bar */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b-2 border-[#E5E5E5]">
+        <div className="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label={JOURNEY_STRINGS.backToJourney}
+            className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-extrabold text-[#777777] hover:text-[#3C3C3C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+            <span className="max-w-[130px] sm:max-w-[200px] truncate text-[#3C3C3C]">
+              {subject.nameAr}
+            </span>
+          </button>
+
+          {/* Compact numeric stat strip — clean unboxed typography */}
+          <div className="flex items-center gap-4 text-sm font-extrabold tabular-nums shrink-0">
+            <span
+              className={`inline-flex items-center gap-1 ${
+                currentStreak > 0 ? 'text-[#FF9600]' : 'text-[#AFAFAF]'
+              }`}
+              title="السلسلة اليومية"
             >
-              <span className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
-                <ChevronLeft className="w-4 h-4 rotate-180" />
-              </span>
-              <span className="hidden sm:inline">{JOURNEY_STRINGS.backToJourney}</span>
-            </button>
+              <Flame
+                className={`w-5 h-5 ${currentStreak > 0 ? 'fill-[#FF9600]' : 'fill-[#E5E5E5] text-[#CECECE]'}`}
+              />
+              {currentStreak}
+            </span>
 
-            <div className="flex items-center gap-2 text-xs font-extrabold">
-              <span className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 inline-flex items-center gap-1">
-                <Zap className="w-3.5 h-3.5 fill-current" />
-                {earnedXp} XP
-              </span>
-              <span className="px-2.5 py-1 rounded-full bg-[#BCEBFF]/45 border border-[#16958E]/20 text-[#071A3D]">
-                {completionPercent}%
-              </span>
-            </div>
-          </div>
+            <span
+              className="inline-flex items-center gap-1 text-[#1CB0F6]"
+              title="نقاط الخبرة المكتسبة"
+            >
+              <Zap className="w-5 h-5 fill-[#1CB0F6]" />
+              {earnedXp}
+            </span>
 
-          <div className="mt-3 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div>
-              <p className="text-[11px] font-extrabold text-[#16958E]" dir="ltr">
-                {subject.nameEn}
-              </p>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[#071A3D]">
-                {subject.nameAr}
-              </h1>
-              {subject.description && (
-                <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
-                  {subject.description}
-                </p>
-              )}
-            </div>
-
-            <div className="flex items-center gap-3 text-[11px] font-bold text-slate-600 shrink-0">
-              <span className="inline-flex items-center gap-1">
-                <Layers className="w-3.5 h-3.5 text-[#16958E]" />
-                {parts.length} وحدات
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <BookOpen className="w-3.5 h-3.5 text-[#16958E]" />
-                {completedLessons}/{totalLessons} دروس
-              </span>
-            </div>
-          </div>
-
-          {/* Progress Bar */}
-          <div className="mt-3 w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-gradient-to-l from-[#16958E] to-[#0ea5a0] transition-all duration-500"
-              style={{ width: `${completionPercent}%` }}
-            />
+            <span
+              className="inline-flex items-center gap-1 text-[#58CC02]"
+              title="الدروس المكتملة"
+            >
+              <Star className="w-4 h-4 fill-[#58CC02]" />
+              {completedLessons}/{totalLessons}
+            </span>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Locked feedback banner */}
+      {/* Locked feedback strip */}
       {lockedToast && (
-        <div className="max-w-2xl mx-auto px-4 pt-4">
-          <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-bold flex items-center gap-2">
-            <Lock className="w-4 h-4 shrink-0 text-amber-600" />
+        <div className="max-w-md mx-auto px-4 pt-4">
+          <div className="px-4 py-3 rounded-2xl bg-[#FFF4E0] border-2 border-[#FFD27D] text-[#8F5400] text-xs sm:text-sm font-bold flex items-center gap-2">
+            <Lock className="w-4 h-4 shrink-0 text-[#FF9600]" />
             <span>{lockedToast}</span>
           </div>
         </div>
       )}
 
-      {/* Learning Path Body */}
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-7 space-y-12">
+      {/* Main Learning Path Canvas */}
+      <main className="max-w-md mx-auto px-4 pt-5 space-y-10">
         {loading ? (
           <div className="flex flex-col items-center gap-6 py-12">
+            <div className="w-full h-24 rounded-2xl bg-[#E5E5E5] animate-pulse" />
             {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="w-20 h-20 rounded-full bg-slate-200 animate-pulse" />
+              <div
+                key={n}
+                className="w-[74px] h-[74px] rounded-full bg-[#E5E5E5] animate-pulse"
+                style={{ transform: `translateX(${getDuolingoOffset(n)}px)` }}
+              />
             ))}
           </div>
         ) : parts.length === 0 ? (
-          <div className="rounded-3xl bg-white border border-dashed border-slate-300 p-10 text-center">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-[#BCEBFF]/45 text-[#16958E] flex items-center justify-center mb-3">
-              <Sparkles className="w-8 h-8" />
+          <div className="py-12 text-center space-y-4">
+            <div className="flex justify-center">
+              <EnoCharacter mood="idle" size="lg" />
             </div>
-            <h2 className="text-lg font-extrabold text-[#071A3D]">
+            <h2 className="text-xl font-extrabold text-[#3C3C3C]">
               {JOURNEY_STRINGS.emptyPathTitle}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">
+            <p className="text-sm text-[#777777] max-w-xs mx-auto leading-relaxed">
               {JOURNEY_STRINGS.emptyPathDesc}
             </p>
+            <button
+              type="button"
+              onClick={onBack}
+              className="px-6 py-3 rounded-2xl bg-[#58CC02] hover:bg-[#61D800] text-white font-extrabold text-sm border-b-4 border-[#46A302] active:translate-y-[2px] active:border-b-2 transition-all cursor-pointer"
+            >
+              {JOURNEY_STRINGS.backToJourney}
+            </button>
           </div>
         ) : (
           parts.map((partView, partIndex) => {
             const { part, unlocked, completed, completedLessonsCount, totalLessonsCount, nodes } =
               partView;
 
+            // Choose expressive ENO mood for this unit
+            const enoMood: EnoMood = completed
+              ? 'completion'
+              : !unlocked
+              ? 'locked'
+              : completedLessonsCount > 0
+              ? 'encouragement'
+              : 'idle';
+
+            // Place ENO naturally beside the middle of the unit trail (alternating sides)
+            const enoSide: 'left' | 'right' = partIndex % 2 === 0 ? 'left' : 'right';
+            const enoAnchorIdx = Math.min(Math.max(0, nodes.length - 1), Math.floor(nodes.length / 2));
+
             return (
-              <section key={part.id} className="relative">
-                {/* Part Banner Header */}
+              <section key={part.id} className="space-y-7">
+                {/* Iconic Duolingo Bright Green Unit Header Banner (Reference A) */}
                 <div
-                  className={`rounded-3xl p-4 sm:p-5 border-2 transition-all mb-8 ${
-                    completed
-                      ? 'bg-gradient-to-l from-[#16958E] to-[#0f7670] border-[#0f6d68] text-white shadow-[0_5px_0_#0b5854]'
-                      : unlocked
-                      ? 'bg-[#071A3D] border-[#041024] text-white shadow-[0_5px_0_#041024]'
-                      : 'bg-slate-100 border-slate-200 text-slate-500'
+                  className={`w-full rounded-2xl flex items-stretch overflow-hidden transition-colors ${
+                    unlocked || completed
+                      ? 'bg-[#58CC02] text-white border-b-4 border-[#46A302]'
+                      : 'bg-[#E5E5E5] text-[#777777] border-b-4 border-[#CECECE]'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center flex-wrap gap-2 mb-1">
-                        <span
-                          className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
-                            completed
-                              ? 'bg-white/20 text-white'
-                              : unlocked
-                              ? 'bg-[#BCEBFF]/20 text-[#BCEBFF]'
-                              : 'bg-slate-200 text-slate-600'
-                          }`}
-                        >
-                          الوحدة {partIndex + 1}
-                        </span>
-                        {completed && (
-                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white text-[#16958E] inline-flex items-center gap-1">
-                            <Award className="w-3 h-3" />
-                            {JOURNEY_STRINGS.unitCompletedLabel}
-                          </span>
-                        )}
-                        {!unlocked && (
-                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 inline-flex items-center gap-1">
-                            <Lock className="w-3 h-3" />
-                            {JOURNEY_STRINGS.lockedLabel}
-                          </span>
-                        )}
-                      </div>
-                      <h2 className="text-lg sm:text-xl font-extrabold leading-snug">
-                        {part.titleAr}
-                      </h2>
-                      {part.description && (
-                        <p
-                          className={`text-xs mt-1 leading-relaxed ${
-                            completed || unlocked ? 'text-white/80' : 'text-slate-500'
-                          }`}
-                        >
-                          {part.description}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="shrink-0 text-center">
-                      <span
-                        className={`inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-full ${
-                          completed
-                            ? 'bg-white/20 text-white'
-                            : unlocked
-                            ? 'bg-amber-400/20 text-amber-200'
-                            : 'bg-slate-200 text-slate-500'
-                        }`}
-                      >
-                        <Zap className="w-3 h-3 fill-current" />+{part.xpBonus} XP
-                      </span>
-                      <p
-                        className={`text-[11px] font-bold mt-1.5 ${
-                          completed || unlocked ? 'text-white/80' : 'text-slate-500'
-                        }`}
-                      >
-                        {completedLessonsCount}/{totalLessonsCount}
-                      </p>
-                    </div>
+                  <div className="flex-1 px-4 py-3.5 sm:px-5 sm:py-4 text-right min-w-0">
+                    <p
+                      className={`text-xs font-extrabold ${
+                        unlocked || completed ? 'text-white/85' : 'text-[#8F8F8F]'
+                      }`}
+                    >
+                      الوحدة {partIndex + 1}
+                      {completed ? ` · ${JOURNEY_STRINGS.unitCompletedLabel}` : ''}
+                      {!unlocked ? ` · ${JOURNEY_STRINGS.lockedLabel}` : ''}
+                    </p>
+                    <h2 className="text-lg sm:text-xl font-extrabold leading-snug mt-0.5 truncate">
+                      {part.titleAr}
+                    </h2>
                   </div>
+
+                  {/* Guide / Notebook Icon Button on the Left (RTL mirror of Reference A) */}
+                  <button
+                    type="button"
+                    onClick={() => setGuidePart(part)}
+                    aria-label={`دليل الوحدة ${partIndex + 1}`}
+                    className={`w-14 sm:w-16 shrink-0 flex items-center justify-center border-r-2 transition-colors cursor-pointer ${
+                      unlocked || completed
+                        ? 'border-[#46A302]/45 hover:bg-[#46A302]/20 text-white'
+                        : 'border-[#CECECE] hover:bg-[#D8D8D8] text-[#777777]'
+                    }`}
+                  >
+                    <BookOpen className="w-6 h-6" />
+                  </button>
                 </div>
 
-                {/* Vertical Zigzagging Node Trail */}
+                {/* Vertical Zigzagging Node Trail with Generous Whitespace */}
                 {nodes.length === 0 ? (
-                  <div className="text-center py-6 rounded-2xl bg-white border border-dashed border-slate-200 text-xs text-slate-500">
-                    لا توجد دروس منشورة داخل هذه الوحدة بعد.
-                  </div>
+                  <p className="text-center text-sm text-[#AFAFAF] py-4">
+                    لا توجد دروس منشورة في هذه الوحدة بعد.
+                  </p>
                 ) : (
-                  <div className="relative flex flex-col items-center">
+                  <div className="relative flex flex-col items-center gap-6 py-2">
                     {nodes.map((node, nodeIdx) => {
-                      const offset = getZigzagOffset(nodeIdx);
-                      const prevOffset = nodeIdx > 0 ? getZigzagOffset(nodeIdx - 1) : offset;
+                      const offset = getDuolingoOffset(nodeIdx);
                       const isCompleted = node.state === 'completed';
                       const isCurrent = node.state === 'current';
                       const isLocked = node.state === 'locked';
                       const isFinal = node.lesson.isFinalChallenge;
                       const isNextSpotlight = nextLesson?.id === node.lesson.id;
+                      const showEnoBeside = nodeIdx === enoAnchorIdx;
 
                       return (
-                        <div key={node.lesson.id} className="relative w-full flex flex-col items-center">
-                          {/* Curved SVG connector from previous node */}
-                          {nodeIdx > 0 && (
-                            <svg
-                              width="220"
-                              height="52"
-                              viewBox="-110 0 220 52"
-                              className="overflow-visible -my-1 pointer-events-none"
-                              aria-hidden="true"
+                        <div
+                          key={node.lesson.id}
+                          ref={isNextSpotlight ? currentNodeRef : undefined}
+                          className="relative w-full flex flex-col items-center"
+                        >
+                          {/* ENO Character floating naturally beside the learning path */}
+                          {showEnoBeside && (
+                            <div
+                              className={`hidden min-[340px]:flex flex-col items-center absolute top-1/2 -translate-y-1/2 pointer-events-none select-none ${
+                                enoSide === 'left' ? 'left-0 sm:-left-6' : 'right-0 sm:-right-6'
+                              }`}
                             >
-                              <path
-                                d={`M ${prevOffset} 0 C ${prevOffset} 26, ${offset} 26, ${offset} 52`}
-                                fill="none"
-                                stroke={isCompleted || isCurrent ? '#16958E' : '#CBD5E1'}
-                                strokeWidth="6"
-                                strokeLinecap="round"
-                                strokeDasharray={isLocked ? '8 8' : undefined}
-                                opacity={isLocked ? 0.65 : 0.85}
+                              <EnoCharacter
+                                mood={enoMood}
+                                size={nodes.length <= 2 ? 'sm' : 'md'}
                               />
-                            </svg>
+                              {/* 3 quiet star indicators matching Reference A */}
+                              <div className="flex items-center gap-1 mt-0.5" aria-hidden="true">
+                                {[0, 1, 2].map((sIdx) => {
+                                  const lit =
+                                    completed ||
+                                    (totalLessonsCount > 0 &&
+                                      completedLessonsCount / totalLessonsCount >= (sIdx + 1) / 3);
+                                  return (
+                                    <Star
+                                      key={sIdx}
+                                      className={`w-3.5 h-3.5 ${
+                                        lit
+                                          ? 'text-[#FFC800] fill-[#FFC800]'
+                                          : 'text-[#E5E5E5] fill-[#E5E5E5]'
+                                      }`}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            </div>
                           )}
 
-                          {/* Node Wrapper shifted horizontally */}
+                          {/* Zigzagging 3D Glossy Floating Node */}
                           <div
-                            className="relative flex flex-col items-center group"
+                            className="relative flex flex-col items-center"
                             style={{ transform: `translateX(${offset}px)` }}
                           >
-                            {/* Spotlight floating label for the next active lesson */}
+                            {/* Floating "ابدأ" callout above active spotlight node */}
                             {isNextSpotlight && (
-                              <div className="mb-2 px-3 py-1 rounded-full bg-white border-2 border-[#16958E] text-[#16958E] text-[11px] font-extrabold shadow-sm animate-bounce">
-                                {JOURNEY_STRINGS.startLearning}
+                              <div className="relative mb-2.5 journey-bob">
+                                <span className="inline-block px-4 py-1.5 rounded-xl bg-white border-2 border-[#E5E5E5] text-[#58CC02] text-xs font-extrabold shadow-[0_3px_0_#E5E5E5] whitespace-nowrap">
+                                  {JOURNEY_STRINGS.startLearning}
+                                </span>
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -bottom-[6px] left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 bg-white border-b-2 border-r-2 border-[#E5E5E5]"
+                                />
                               </div>
                             )}
 
-                            <button
-                              type="button"
-                              onClick={() => onOpenLesson(node.lesson)}
-                              aria-disabled={isLocked}
-                              className={`relative flex items-center justify-center transition-all cursor-pointer focus:outline-none focus:ring-4 focus:ring-[#BCEBFF] ${
-                                isFinal ? 'w-22 h-22 rounded-[26px]' : 'w-20 h-20 rounded-full'
-                              } ${
-                                isCompleted
-                                  ? 'bg-[#16958E] text-white border-4 border-[#BCEBFF] shadow-[0_6px_0_#0f6d68] hover:translate-y-[1px] hover:shadow-[0_5px_0_#0f6d68]'
-                                  : isCurrent
-                                  ? 'bg-white text-[#071A3D] border-4 border-[#16958E] shadow-[0_6px_0_#16958E] ring-8 ring-[#BCEBFF]/40 hover:scale-105'
-                                  : 'bg-slate-200 text-slate-400 border-4 border-slate-300 shadow-[0_5px_0_#cbd5e1] cursor-not-allowed'
-                              }`}
-                            >
-                              {isFinal ? (
-                                isLocked ? (
-                                  <Lock className="w-7 h-7" />
-                                ) : (
-                                  <Trophy
-                                    className={`w-8 h-8 ${
-                                      isCompleted ? 'text-amber-200 fill-amber-200' : 'text-amber-500'
-                                    }`}
-                                  />
-                                )
-                              ) : isCompleted ? (
-                                <Check className="w-8 h-8 stroke-[3]" />
-                              ) : isCurrent ? (
-                                <Play className="w-7 h-7 text-[#16958E] fill-[#16958E] mr-0.5" />
-                              ) : (
-                                <Lock className="w-6 h-6" />
+                            {/* Outer soft halo ring for spotlight current lesson */}
+                            <div className="relative flex items-center justify-center">
+                              {isNextSpotlight && (
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -inset-2.5 rounded-full border-[6px] border-[#E5E5E5] journey-node-pulse pointer-events-none"
+                                />
                               )}
 
-                              {/* Small XP badge corner */}
-                              <span
-                                className={`absolute -bottom-2.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap ${
+                              <button
+                                type="button"
+                                onClick={() => onOpenLesson(node.lesson)}
+                                aria-label={node.lesson.titleAr}
+                                aria-disabled={isLocked}
+                                className={`relative flex items-center justify-center transition-all duration-150 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1CB0F6]/40 overflow-hidden ${
+                                  isFinal
+                                    ? 'w-[80px] h-[74px] rounded-[26px]'
+                                    : 'w-[74px] h-[70px] rounded-full'
+                                } ${
                                   isCompleted
-                                    ? 'bg-white text-[#16958E] border-[#16958E]/30'
+                                    ? 'bg-[#58CC02] text-white shadow-[0_7px_0_#46A302] hover:bg-[#61D800] active:translate-y-[4px] active:shadow-[0_3px_0_#46A302] cursor-pointer'
                                     : isCurrent
-                                    ? 'bg-[#071A3D] text-white border-[#071A3D]'
-                                    : 'bg-white text-slate-400 border-slate-200'
+                                    ? 'bg-[#58CC02] text-white shadow-[0_7px_0_#46A302] hover:bg-[#61D800] active:translate-y-[4px] active:shadow-[0_3px_0_#46A302] cursor-pointer'
+                                    : 'bg-[#E5E5E5] text-[#AFAFAF] shadow-[0_7px_0_#CECECE] cursor-not-allowed'
                                 }`}
                               >
-                                +{node.lesson.xpReward} XP
-                              </span>
-                            </button>
+                                {/* Subtle glossy upper crescent highlight (Reference A 3D sheen) */}
+                                {(isCompleted || isCurrent) && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="absolute top-1.5 inset-x-3 h-3 rounded-full bg-white/25 pointer-events-none"
+                                  />
+                                )}
 
-                            {/* Lesson label card */}
-                            <div className="mt-4 text-center max-w-[190px] sm:max-w-[230px]">
-                              <p
-                                className={`text-xs sm:text-sm font-extrabold leading-snug ${
-                                  isLocked ? 'text-slate-400' : 'text-[#071A3D]'
-                                }`}
-                              >
-                                {node.lesson.titleAr}
-                              </p>
-                              <div className="mt-0.5 flex items-center justify-center gap-2 text-[10px] font-bold text-slate-500">
-                                {isFinal && (
-                                  <span className="text-amber-600 font-extrabold">
-                                    {JOURNEY_STRINGS.finalChallengeBadge}
-                                  </span>
+                                {isFinal ? (
+                                  isLocked ? (
+                                    <Lock className="w-7 h-7 stroke-[2.5]" />
+                                  ) : (
+                                    <Trophy className="w-8 h-8 fill-white/20 stroke-[2.4]" />
+                                  )
+                                ) : isCompleted ? (
+                                  <Check className="w-8 h-8 stroke-[3.5]" />
+                                ) : isCurrent ? (
+                                  <Star className="w-8 h-8 fill-white stroke-white" />
+                                ) : (
+                                  <Lock className="w-6 h-6 stroke-[2.5]" />
                                 )}
-                                <span className="inline-flex items-center gap-0.5">
-                                  <Clock className="w-3 h-3" />
-                                  {node.lesson.estimatedMinutes} د
-                                </span>
-                                {isCompleted && (
-                                  <span className="text-[#16958E] font-extrabold">
-                                    {JOURNEY_STRINGS.completedLabel}
-                                  </span>
-                                )}
-                              </div>
+                              </button>
                             </div>
+
+                            {/* Minimal concise lesson title underneath */}
+                            <p
+                              className={`mt-3 text-xs font-extrabold text-center max-w-[155px] leading-snug ${
+                                isLocked ? 'text-[#AFAFAF]' : 'text-[#3C3C3C]'
+                              }`}
+                            >
+                              {node.lesson.titleAr}
+                            </p>
                           </div>
                         </div>
                       );
                     })}
+
+                    {/* Treasure Chest Milestone Reward at Unit End (Reference A) */}
+                    <div
+                      className="pt-2 flex flex-col items-center"
+                      style={{
+                        transform: `translateX(${getDuolingoOffset(nodes.length) * 0.55}px)`,
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setChestInfo({ part, earned: completed })}
+                        aria-label={`مكافأة الوحدة ${partIndex + 1}`}
+                        className="p-2 rounded-2xl hover:bg-[#F7F7F7] active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#FFC800]/40"
+                      >
+                        <TreasureChestSvg unlocked={unlocked} earned={completed} />
+                      </button>
+                      <span
+                        className={`text-[11px] font-extrabold tabular-nums ${
+                          completed ? 'text-[#E5A800]' : 'text-[#AFAFAF]'
+                        }`}
+                      >
+                        +{part.xpBonus} XP
+                      </span>
+                    </div>
                   </div>
                 )}
               </section>
             );
           })
         )}
-      </div>
+      </main>
 
-      {/* Mobile/Desktop Sticky Continue CTA */}
+      {/* Scroll-to-current floating button (bottom-left matching Reference A) */}
       {nextLesson && !loading && (
-        <div className="fixed bottom-4 inset-x-0 px-4 z-30 pointer-events-none">
-          <div className="max-w-md mx-auto pointer-events-auto">
+        <button
+          type="button"
+          onClick={handleScrollToCurrent}
+          aria-label="الانتقال إلى الدرس الحالي"
+          className="fixed bottom-5 left-5 z-30 w-12 h-12 rounded-2xl bg-white border-2 border-[#E5E5E5] border-b-4 text-[#1CB0F6] hover:bg-[#F7F7F7] active:translate-y-[2px] active:border-b-2 flex items-center justify-center shadow-sm transition-all cursor-pointer"
+        >
+          <ArrowDown className="w-5 h-5 stroke-[2.8]" />
+        </button>
+      )}
+
+      {/* Lightweight Unit Guide Modal (opened by green banner notebook button) */}
+      {guidePart && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-4"
+          onClick={() => setGuidePart(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-white p-6 text-right space-y-4 journey-slide-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-extrabold text-[#58CC02]">دليل الوحدة</p>
+                <h3 className="text-xl font-extrabold text-[#3C3C3C] mt-0.5">
+                  {guidePart.titleAr}
+                </h3>
+                {guidePart.titleEn && (
+                  <p className="text-xs font-bold text-[#AFAFAF] mt-0.5" dir="ltr">
+                    {guidePart.titleEn}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setGuidePart(null)}
+                aria-label="إغلاق"
+                className="w-9 h-9 rounded-full bg-[#F2F2F2] hover:bg-[#E5E5E5] flex items-center justify-center text-[#777777] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {guidePart.description && (
+              <p className="text-sm text-[#555555] leading-relaxed">{guidePart.description}</p>
+            )}
+
+            <div className="flex items-center gap-4 text-xs font-extrabold text-[#777777] pt-2 border-t border-[#E5E5E5] tabular-nums">
+              <span className="inline-flex items-center gap-1 text-[#E5A800]">
+                <Zap className="w-4 h-4 fill-[#FFC800]" />
+                مكافأة الإتمام: +{guidePart.xpBonus} XP
+              </span>
+            </div>
+
             <button
               type="button"
-              onClick={() => onOpenLesson(nextLesson)}
-              className="w-full py-3.5 px-5 rounded-2xl bg-[#071A3D] hover:bg-[#0d285a] text-white font-extrabold text-sm shadow-[0_10px_28px_rgba(7,26,61,0.28)] flex items-center justify-between gap-3 cursor-pointer"
+              onClick={() => setGuidePart(null)}
+              className="w-full py-3 rounded-2xl bg-[#58CC02] hover:bg-[#61D800] text-white font-extrabold text-sm border-b-4 border-[#46A302] active:translate-y-[2px] active:border-b-2 transition-all cursor-pointer"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-8 h-8 rounded-xl bg-[#16958E] flex items-center justify-center shrink-0">
-                  <Play className="w-4 h-4 fill-current" />
-                </span>
-                <div className="text-right min-w-0">
-                  <p className="text-[10px] text-[#BCEBFF] font-bold">
-                    {JOURNEY_STRINGS.continueLearning}
-                  </p>
-                  <p className="text-xs sm:text-sm font-extrabold truncate">{nextLesson.titleAr}</p>
-                </div>
-              </div>
-              <ChevronLeft className="w-4 h-4 shrink-0" />
+              حسناً
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Lightweight Treasure Chest Info Modal */}
+      {chestInfo && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-4"
+          onClick={() => setChestInfo(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl bg-white p-6 text-center space-y-4 journey-slide-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-center">
+              <TreasureChestSvg unlocked earned={chestInfo.earned} />
+            </div>
+            <h3 className="text-xl font-extrabold text-[#3C3C3C]">
+              {chestInfo.earned ? 'حصلت على مكافأة الوحدة!' : 'صندوق مكافأة الوحدة'}
+            </h3>
+            <p className="text-sm text-[#777777] leading-relaxed">
+              {chestInfo.earned
+                ? `أكملت جميع دروس «${chestInfo.part.titleAr}» وحصدت +${chestInfo.part.xpBonus} XP إضافية.`
+                : `أكمل جميع دروس «${chestInfo.part.titleAr}» والتحدي النهائي لفتح +${chestInfo.part.xpBonus} XP إضافية.`}
+            </p>
+            <button
+              type="button"
+              onClick={() => setChestInfo(null)}
+              className="w-full py-3 rounded-2xl bg-[#58CC02] hover:bg-[#61D800] text-white font-extrabold text-sm border-b-4 border-[#46A302] cursor-pointer"
+            >
+              متابعة
             </button>
           </div>
         </div>

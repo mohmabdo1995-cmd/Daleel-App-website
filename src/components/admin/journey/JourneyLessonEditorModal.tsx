@@ -109,7 +109,7 @@ export const JourneyLessonEditorModal: React.FC<JourneyLessonEditorModalProps> =
   const [expandedActId, setExpandedActId] = useState<string | null>(
     initialLesson.activities?.[0]?.id || null
   );
-  const [newActType, setNewActType] = useState<JourneyActivityType>('reading');
+  const [newActType, setNewActType] = useState<JourneyActivityType>('true_false');
   const [saving, setSaving] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -201,7 +201,7 @@ export const JourneyLessonEditorModal: React.FC<JourneyLessonEditorModalProps> =
       isOpen={isOpen}
       onClose={onClose}
       title={initialLesson.id ? 'تعديل الدرس التفاعلي' : 'إضافة درس تفاعلي جديد'}
-      subtitle="محرر الأنشطة السبعة بدون أكواد — يمكنك المعاينة قبل النشر"
+      subtitle="تُعرض جميع الأنشطة للطلاب بنظام صح / خطأ التفاعلي مع إينو ومراجعة الأخطاء"
       maxWidth="max-w-4xl"
       footer={
         <div className="flex flex-wrap items-center justify-between gap-2 w-full">

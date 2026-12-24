@@ -229,3 +229,86 @@
     animation-play-state: paused;
   }
 }
+
+/* ==========================================================================
+   Daleelak Journey — ENO Character & Duolingo-Inspired Motion System
+   Compositor-only (transform / opacity) with reduced-motion compliance
+   ========================================================================== */
+@keyframes enoFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+@keyframes enoCelebrate {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  25% { transform: translate3d(0, -14px, 0) scale(1.04) rotate(-3deg); }
+  55% { transform: translate3d(0, -4px, 0) scale(1.02) rotate(3deg); }
+  80% { transform: translate3d(0, -10px, 0) scale(1.03) rotate(-1deg); }
+}
+
+@keyframes enoTiltThink {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  25% { transform: translate3d(-4px, 0, 0) rotate(-4deg); }
+  65% { transform: translate3d(3px, 2px, 0) rotate(3deg); }
+}
+
+@keyframes enoSwayHappy {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-2deg); }
+  50% { transform: translate3d(0, -5px, 0) rotate(2deg); }
+}
+
+@keyframes enoWaveArm {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-22deg); }
+}
+
+@keyframes enoHaloPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.45; }
+  50% { transform: scale(1.08); opacity: 0.85; }
+}
+
+@keyframes journeySlideUp {
+  0% { transform: translate3d(0, 100%, 0); opacity: 0.85; }
+  100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+
+@keyframes journeyNodePulse {
+  0%, 100% { transform: scale(1); opacity: 0.65; }
+  50% { transform: scale(1.13); opacity: 0.25; }
+}
+
+@keyframes journeyBob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -4px, 0); }
+}
+
+.eno-anim-idle { animation: enoFloat 3.4s ease-in-out infinite; }
+.eno-anim-happy { animation: enoSwayHappy 1.8s ease-in-out infinite; }
+.eno-anim-correct { animation: enoCelebrate 0.9s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.eno-anim-incorrect { animation: enoTiltThink 1.8s ease-in-out infinite; }
+.eno-anim-encouragement { animation: enoFloat 2.4s ease-in-out infinite; }
+.eno-anim-completion { animation: enoCelebrate 1.15s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.eno-anim-locked { animation: enoFloat 4.2s ease-in-out infinite; }
+.eno-arm-wave { transform-origin: 76px 96px; animation: enoWaveArm 0.9s ease-in-out infinite; }
+.eno-halo-pulse { animation: enoHaloPulse 2s ease-in-out infinite; }
+.journey-slide-up { animation: journeySlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.journey-node-pulse { animation: journeyNodePulse 2s ease-in-out infinite; }
+.journey-bob { animation: journeyBob 1.9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .eno-anim-idle,
+  .eno-anim-happy,
+  .eno-anim-correct,
+  .eno-anim-incorrect,
+  .eno-anim-encouragement,
+  .eno-anim-completion,
+  .eno-anim-locked,
+  .eno-arm-wave,
+  .eno-halo-pulse,
+  .journey-slide-up,
+  .journey-node-pulse,
+  .journey-bob {
+    animation: none !important;
+  }
+}
+
