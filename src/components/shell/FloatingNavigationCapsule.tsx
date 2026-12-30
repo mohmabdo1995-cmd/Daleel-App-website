@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { getNavIconComponent } from '../../config/navigationCatalog';
 
 export interface ResolvedCapsuleNavItem {
@@ -17,13 +18,21 @@ interface FloatingNavigationCapsuleProps {
 
 /**
  * Floating mobile portrait bottom navigation capsule (position: fixed).
- * Renders exactly 5 admin-configurable destinations with safe-area clearance.
+ * Mounted directly into document.body via React Portal so no ancestor
+ * transform, filter, backdrop-filter, or overflow container can break
+ * fixed viewport positioning across any page or scroll position.
  */
 export const FloatingNavigationCapsule: React.FC<FloatingNavigationCapsuleProps> = ({ items }) => {
-  return (
+  const capsuleContent = (
     <div
-      className="app-bottomnav-portrait fixed inset-x-0 z-40 pointer-events-none justify-center px-3"
-      style={{ bottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}
+      dir="rtl"
+      className="app-bottomnav-portrait fixed inset-x-0 z-[45] pointer-events-none justify-center px-3"
+      style={{
+        position: 'fixed',
+        left: 0,
+        right: 0,
+        bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
+      }}
     >
       <nav
         aria-label="شريط التنقل السفلي العائم"
@@ -64,4 +73,7 @@ export const FloatingNavigationCapsule: React.FC<FloatingNavigationCapsuleProps>
       </nav>
     </div>
   );
+
+  if (typeof document === 'undefined') return null;
+  return createPortal(capsuleContent, document.body);
 };

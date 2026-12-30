@@ -136,7 +136,7 @@
     color: #071A3D;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Universal typography inheritance */
@@ -200,7 +200,7 @@
   display: flex;
 }
 .app-main-offset {
-  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
 }
 .app-topbar-inner {
   height: 3.5rem;

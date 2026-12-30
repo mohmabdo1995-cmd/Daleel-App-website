@@ -147,16 +147,16 @@
         50% { left: 25%; width: 55%; }
         100% { left: 100%; width: 35%; }
       }
-      /* Smooth entry animation for React root */
+      /* Smooth entry animation for React root (opacity-only so position: fixed stays anchored to viewport) */
       #root {
-        transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+        transition: opacity 0.4s ease-out;
       }
       body.app-mounted #root {
-        animation: appContentFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        animation: appContentFadeIn 0.35s ease-out;
       }
       @keyframes appContentFadeIn {
-        0% { opacity: 0.5; transform: scale(0.995); }
-        100% { opacity: 1; transform: scale(1); }
+        0% { opacity: 0.6; }
+        100% { opacity: 1; }
       }
     </style>
   </head>
