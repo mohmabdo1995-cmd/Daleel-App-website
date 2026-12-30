@@ -200,6 +200,30 @@ service cloud.firestore {
         data.disconnectedExplicitly is bool;
     }
 
+    function isValidMobileNavItem(item) {
+      return item is map &&
+        item.keys().hasAll(['position', 'destinationId', 'label', 'iconId']) &&
+        item.keys().hasOnly(['position', 'destinationId', 'label', 'iconId']) &&
+        item.position is int && item.position >= 1 && item.position <= 5 &&
+        item.destinationId in [
+          'main', 'journey', 'mcq', 'notifications', 'more', 'schedule', 'subjects',
+          'resources', 'videos', 'dictionary', 'articles', 'college', 'innova',
+          'gpa', 'pomodoro', 'account'
+        ] &&
+        isValidString(item.label, 1, 24) &&
+        isValidString(item.iconId, 1, 40);
+    }
+
+    function isValidMobileNavConfig(cfg) {
+      return cfg is list &&
+        cfg.size() == 5 &&
+        isValidMobileNavItem(cfg[0]) &&
+        isValidMobileNavItem(cfg[1]) &&
+        isValidMobileNavItem(cfg[2]) &&
+        isValidMobileNavItem(cfg[3]) &&
+        isValidMobileNavItem(cfg[4]);
+    }
+
     function isValidSiteConfigGeneral(data) {
       return data is map &&
         data.keys().size() >= 1 &&
@@ -208,7 +232,7 @@ service cloud.firestore {
           'heroPrimaryBtnText', 'heroPrimaryBtnLink', 'telegramBotName', 'telegramBotLink',
           'contactEmail', 'contactPhone', 'contactAddress', 'footerCopyright', 'footerAboutText',
           'siteLogoUrl', 'heroBgUrl', 'primaryColor', 'seoTitle', 'seoDescription', 'seoKeywords',
-          'sectionVisibility', 'buttons', 'tickerSpeed', 'tickerTitle', 'tickerInitialized', 'updatedAt'
+          'sectionVisibility', 'buttons', 'mobileNavConfig', 'tickerSpeed', 'tickerTitle', 'tickerInitialized', 'updatedAt'
         ]) &&
         (!('siteTitle' in data) || isValidString(data.siteTitle, 0, 200)) &&
         (!('siteSubtitle' in data) || isValidString(data.siteSubtitle, 0, 300)) &&
@@ -232,6 +256,7 @@ service cloud.firestore {
         (!('seoKeywords' in data) || isValidString(data.seoKeywords, 0, 500)) &&
         (!('sectionVisibility' in data) || data.sectionVisibility is map) &&
         (!('buttons' in data) || (data.buttons is list && data.buttons.size() <= 20)) &&
+        (!('mobileNavConfig' in data) || isValidMobileNavConfig(data.mobileNavConfig)) &&
         (!('tickerSpeed' in data) || data.tickerSpeed in ['slow', 'normal', 'fast']) &&
         (!('tickerTitle' in data) || isValidString(data.tickerTitle, 0, 150)) &&
         (!('tickerInitialized' in data) || data.tickerInitialized is bool) &&
@@ -1139,6 +1164,44 @@ service cloud.firestore {
           )
         );
       allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    function isValidJourneyMistakeDoc(data, userId, mistakeId) {
+      return data.keys().hasAll(['id', 'userId', 'lessonId', 'partId', 'subjectId', 'activityId', 'activityType', 'questionSnapshot', 'wrongCount', 'resolved', 'lastWrongAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'lessonId', 'partId', 'subjectId', 'activityId', 'activityType', 'topicTag', 'questionSnapshot', 'wrongCount', 'resolved', 'lastWrongAt', 'resolvedAt']) &&
+        data.id == mistakeId &&
+        data.userId == userId &&
+        data.userId == request.auth.uid &&
+        isValidId(data.lessonId) &&
+        isValidId(data.partId) &&
+        isValidId(data.subjectId) &&
+        isValidId(data.activityId) &&
+        data.activityType in ['reading', 'flashcards', 'matching', 'diagram_label', 'ordering', 'true_false', 'quick_challenge', 'medical_mcq', 'fill_blank', 'image_identification', 'timed_challenge', 'clinical_case', 'mistakes_review', 'unit_review', 'legendary_challenge'] &&
+        (!('topicTag' in data) || isValidString(data.topicTag, 0, 200)) &&
+        data.questionSnapshot is map &&
+        data.questionSnapshot.keys().hasAll(['id', 'kind', 'prompt', 'explanation']) &&
+        data.questionSnapshot.kind in ['mcq', 'true_false', 'fill_blank', 'image_id'] &&
+        isValidString(data.questionSnapshot.prompt, 1, 2000) &&
+        isValidString(data.questionSnapshot.explanation, 0, 3000) &&
+        data.wrongCount is int && data.wrongCount >= 1 && data.wrongCount <= 1000 &&
+        data.resolved is bool &&
+        isValidString(data.lastWrongAt, 1, 50) &&
+        (!('resolvedAt' in data) || isValidString(data.resolvedAt, 0, 50));
+    }
+
+    match /users/{userId}/journey_mistakes/{mistakeId} {
+      allow get: if isValidId(userId) && isValidId(mistakeId) && (isOwner(userId) || isAdmin());
+      allow list: if (isOwner(userId) && existing().userId == request.auth.uid) || isAdmin();
+      allow create: if isValidId(userId) && isValidId(mistakeId) && isOwner(userId) && isVerifiedUser() &&
+        isValidJourneyMistakeDoc(incoming(), userId, mistakeId);
+      allow update: if isValidId(userId) && isValidId(mistakeId) && isOwner(userId) && isVerifiedUser() &&
+        isValidJourneyMistakeDoc(incoming(), userId, mistakeId) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().lessonId == existing().lessonId &&
+        incoming().activityId == existing().activityId &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['questionSnapshot', 'topicTag', 'wrongCount', 'resolved', 'lastWrongAt', 'resolvedAt']);
+      allow delete: if isValidId(userId) && isValidId(mistakeId) && (isOwner(userId) || isAdmin());
     }
   }
 }

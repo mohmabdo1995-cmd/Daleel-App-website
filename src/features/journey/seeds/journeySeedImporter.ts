@@ -125,6 +125,14 @@ export function getJourneySeedSummary(): JourneySeedSummary {
     ordering: 0,
     true_false: 0,
     quick_challenge: 0,
+    medical_mcq: 0,
+    fill_blank: 0,
+    image_identification: 0,
+    timed_challenge: 0,
+    clinical_case: 0,
+    mistakes_review: 0,
+    unit_review: 0,
+    legendary_challenge: 0,
   };
 
   let totalNewSubjects = 0;

@@ -123,16 +123,20 @@
   --primary-teal: #16958E;
   --secondary-sky: #BCEBFF;
   --secondary-white: #FFFFFF;
+  --app-bg: #F6FAFB;
+  --app-border: #E3EDF0;
+  --app-muted: #5C6F7E;
   font-family: 'Montserrat Arabic', 'Montserrat-Arabic', 'Montserrat', 'Alexandria', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 @layer base {
   html, body {
     font-family: 'Montserrat Arabic', 'Montserrat-Arabic', 'Montserrat', 'Alexandria', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #FFFFFF;
+    background-color: #F6FAFB;
     color: #071A3D;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
 
   /* Universal typography inheritance */
@@ -154,12 +158,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom Glassmorphism */
+/* App-like Clean Surfaces */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(188, 235, 255, 0.6);
+  border: 1px solid #E3EDF0;
 }
 
 .dark .glass-panel {
@@ -167,6 +171,77 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(22, 149, 142, 0.25);
+}
+
+.app-card {
+  background: #FFFFFF;
+  border: 1px solid #E3EDF0;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(7, 26, 61, 0.04);
+}
+
+/* Hide scrollbars cleanly */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Responsive Navigation Architecture (Desktop Sidebar / Mobile Landscape Rail / Mobile Portrait Bottom Bar) */
+.app-sidebar-desktop {
+  display: none;
+}
+.app-rail-landscape {
+  display: none;
+}
+.app-bottomnav-portrait {
+  display: grid;
+}
+.app-main-offset {
+  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+}
+.app-topbar-inner {
+  height: 3.5rem;
+}
+
+@media (min-width: 1024px) {
+  .app-sidebar-desktop {
+    display: flex;
+  }
+  .app-rail-landscape {
+    display: none;
+  }
+  .app-bottomnav-portrait {
+    display: none;
+  }
+  .app-main-offset {
+    margin-right: 15.75rem;
+    padding-bottom: 0;
+  }
+  .app-topbar-inner {
+    height: 4rem;
+  }
+}
+
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 540px) {
+  .app-sidebar-desktop {
+    display: none;
+  }
+  .app-rail-landscape {
+    display: flex;
+  }
+  .app-bottomnav-portrait {
+    display: none;
+  }
+  .app-main-offset {
+    margin-right: 3.75rem;
+    padding-bottom: 0;
+  }
+  .app-topbar-inner {
+    height: 3rem;
+  }
 }
 
 /* Custom Scrollbar */

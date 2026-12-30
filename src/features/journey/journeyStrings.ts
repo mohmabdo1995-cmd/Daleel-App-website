@@ -60,44 +60,117 @@ export const JOURNEY_DEFAULT_YEARS: Array<{
 
 export const JOURNEY_ACTIVITY_LABELS: Record<
   JourneyActivityType,
-  { ar: string; shortAr: string; descriptionAr: string }
+  { ar: string; shortAr: string; en: string; descriptionAr: string }
 > = {
-  reading: {
-    ar: 'درس قراءة تعليمي',
-    shortAr: 'قراءة',
-    descriptionAr: 'نصوص وعناوين ومربعات إبراز وقوائم وجداول وصور ومراجع.',
+  medical_mcq: {
+    ar: 'اختيار من متعدد طبي (Medical MCQ)',
+    shortAr: 'اختيار متعدد',
+    en: 'Medical MCQ',
+    descriptionAr: 'أسئلة طبية متعددة الخيارات مع صور اختيارية وتفسير علمي فوري.',
   },
-  flashcards: {
-    ar: 'بطاقات استذكار (Flashcards)',
-    shortAr: 'بطاقات',
-    descriptionAr: 'بطاقات بوجهين مع قلب تفاعلي وتنقل وتتبع إتمام.',
+  fill_blank: {
+    ar: 'إكمال الفراغ (Fill in the Blank)',
+    shortAr: 'إكمال فراغ',
+    en: 'Fill in the Blank',
+    descriptionAr: 'جملة طبية بفراغ أو أكثر بنمط الكتابة أو اختيار من بنك كلمات.',
   },
   matching: {
-    ar: 'توصيل ومطابقة (Matching)',
+    ar: 'مطابقة الأزواج (Matching Pairs)',
     shortAr: 'مطابقة',
-    descriptionAr: 'ربط المصطلحات الطبية بتعريفاتها مع تصحيح فوري.',
+    en: 'Matching Pairs',
+    descriptionAr: 'ربط المصطلحات الطبية بتعريفاتها بترتيب عشوائي ونسبة دقة.',
   },
   diagram_label: {
-    ar: 'تحديد أجزاء الرسم (Diagram Label)',
-    shortAr: 'تحديد رسم',
-    descriptionAr: 'صورة تعليمية بنقاط تفاعلية يكشف الطالب مسمياتها وشرحها.',
+    ar: 'تسمية أجزاء الرسم (Diagram Labeling)',
+    shortAr: 'تسمية رسم',
+    en: 'Diagram Labeling',
+    descriptionAr: 'صورة تعليمية بنقاط نسبية متجاوبة تدعم وضع الاستكشاف والاختبار.',
   },
   ordering: {
-    ar: 'ترتيب الخطوات (Ordering)',
+    ar: 'ترتيب العناصر والخطوات (Ordering)',
     shortAr: 'ترتيب',
-    descriptionAr: 'ترتيب خطوات أو عمليات حيوية في تسلسلها الصحيح.',
+    en: 'Ordering Challenge',
+    descriptionAr: 'ترتيب خطوات فسيولوجية أو تشريحية في تسلسلها الصحيح.',
   },
   true_false: {
     ar: 'صح أم خطأ (True / False)',
     shortAr: 'صح/خطأ',
-    descriptionAr: 'عبارة علمية بخيارين وتفسير فوري بعد الإجابة.',
+    en: 'True or False',
+    descriptionAr: 'عبارة أو مجموعة عبارات طبية مع تصحيح وتفسير فوري.',
+  },
+  flashcards: {
+    ar: 'بطاقات استذكار (Flashcards)',
+    shortAr: 'بطاقات',
+    en: 'Flashcards',
+    descriptionAr: 'بطاقات بوجهين تدعم النصوص والصور والقلب التفاعلي والمراجعة.',
+  },
+  image_identification: {
+    ar: 'تحديد الصور الطبية (Image Identification)',
+    shortAr: 'تحديد صور',
+    en: 'Image Identification',
+    descriptionAr: 'تعرّف على شرائح الأنسجة والأمراض والتشريح من الصور مع خيارات وتفسير.',
+  },
+  timed_challenge: {
+    ar: 'تحدي السرعة (Timed Challenge)',
+    shortAr: 'تحدي سرعة',
+    en: 'Timed Challenge',
+    descriptionAr: 'اختبار بمؤقت زمني محفوظ ضد تحديث الصفحة يعيد استخدام الأسئلة الحالية.',
+  },
+  clinical_case: {
+    ar: 'حالة سريرية متدرجة (Clinical Case)',
+    shortAr: 'حالة سريرية',
+    en: 'Clinical Case',
+    descriptionAr: 'حالة مريض متعددة المراحل مع الشكوى والفحص والمختبر وأسئلة متتابعة.',
+  },
+  mistakes_review: {
+    ar: 'مراجعة الأخطاء (Mistakes Review)',
+    shortAr: 'مراجعة أخطاء',
+    en: 'Mistakes Review',
+    descriptionAr: 'إعادة طرح الأسئلة التي أخطأ فيها الطالب مسبقاً مع وسمها كمتقنة عند الحل.',
+  },
+  unit_review: {
+    ar: 'مراجعة الوحدة (Unit Review)',
+    shortAr: 'مراجعة وحدة',
+    en: 'Unit Review',
+    descriptionAr: 'تجميع أسئلة مختارة من دروس الوحدة مع تحليل نقاط القوة والمواضيع الضعيفة.',
+  },
+  legendary_challenge: {
+    ar: 'التحدي النهائي للوحدة (Legendary Challenge)',
+    shortAr: 'تحدٍ نهائي',
+    en: 'Legendary Challenge',
+    descriptionAr: 'امتحان إتقان الوحدة بدرجة اجتياز وعدد محاولات محدد لفتح المرحلة التالية.',
+  },
+  reading: {
+    ar: 'درس قراءة تعليمي (Reading)',
+    shortAr: 'قراءة',
+    en: 'Reading',
+    descriptionAr: 'نصوص وعناوين ومربعات إبراز وقوائم وجداول وصور ومراجع.',
   },
   quick_challenge: {
     ar: 'تحدٍ سريع (Quick Challenge)',
     shortAr: 'تحدٍ سريع',
-    descriptionAr: 'مهمة تفاعلية قصيرة بشرط اجتياز وتغذية راجعة فورية.',
+    en: 'Quick Challenge',
+    descriptionAr: 'أسئلة سريعة متوافقة مع الدروس السابقة بشرط اجتياز وتغذية راجعة.',
   },
 };
+
+export const JOURNEY_CHALLENGE_TYPES_ORDER: JourneyActivityType[] = [
+  'medical_mcq',
+  'fill_blank',
+  'matching',
+  'diagram_label',
+  'ordering',
+  'true_false',
+  'flashcards',
+  'image_identification',
+  'timed_challenge',
+  'clinical_case',
+  'mistakes_review',
+  'unit_review',
+  'legendary_challenge',
+  'reading',
+  'quick_challenge',
+];
 
 export const JOURNEY_ACHIEVEMENTS: JourneyAchievementDefinition[] = [
   {

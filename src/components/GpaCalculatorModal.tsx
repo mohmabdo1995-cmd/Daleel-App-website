@@ -125,7 +125,7 @@ export const GpaCalculatorModal: React.FC<GpaCalculatorModalProps> = ({ isOpen, 
         )}
 
         {/* Sync status pill */}
-        <div className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#BCEBFF]/20 dark:bg-white/5 border border-[#BCEBFF]/40 dark:border-[#16958E]/25 text-xs">
+        <div className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#BCEBFF]/20 dark:bg-white/5 border border-[#E3EDF0] dark:border-[#16958E]/25 text-xs">
           {isAuthenticated ? (
             <span className="flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-300">
               <ShieldCheck className="w-4 h-4" />
@@ -171,7 +171,7 @@ export const GpaCalculatorModal: React.FC<GpaCalculatorModalProps> = ({ isOpen, 
               placeholder="اسم المادة (Anatomy...)"
               value={newCourseName}
               onChange={(e) => setNewCourseName(e.target.value)}
-              className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-xs focus:ring-2 focus:ring-[#16958E] outline-none"
+              className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-xs focus:ring-2 focus:ring-[#16958E] outline-none"
             />
 
             <input
@@ -181,13 +181,13 @@ export const GpaCalculatorModal: React.FC<GpaCalculatorModalProps> = ({ isOpen, 
               placeholder="الساعات (3)"
               value={newCourseCredits}
               onChange={(e) => setNewCourseCredits(Number(e.target.value))}
-              className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-xs font-mono focus:ring-2 focus:ring-[#16958E] outline-none"
+              className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-xs font-mono focus:ring-2 focus:ring-[#16958E] outline-none"
             />
 
             <select
               value={newCourseGrade}
               onChange={(e) => setNewCourseGrade(Number(e.target.value))}
-              className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-xs focus:ring-2 focus:ring-[#16958E] outline-none"
+              className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-xs focus:ring-2 focus:ring-[#16958E] outline-none"
             >
               {GRADE_SCALE.map((g) => (
                 <option key={g.letter} value={g.point}>
@@ -223,7 +223,7 @@ export const GpaCalculatorModal: React.FC<GpaCalculatorModalProps> = ({ isOpen, 
             </div>
           ) : (
             courses.map((course) => (
-              <div key={course.id} className="p-3 rounded-xl bg-[#BCEBFF]/15 dark:bg-[#071A3D]/40 border border-[#BCEBFF]/40 dark:border-[#16958E]/20 flex items-center justify-between text-xs">
+              <div key={course.id} className="p-3 rounded-xl bg-[#BCEBFF]/15 dark:bg-[#071A3D]/40 border border-[#E3EDF0] dark:border-[#16958E]/20 flex items-center justify-between text-xs">
                 <div>
                   <span className="font-bold text-[#071A3D] dark:text-white block">{course.name}</span>
                   <span className="text-slate-500">{course.credits} ساعات معتمدة</span>

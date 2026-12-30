@@ -19,6 +19,8 @@ import {
   MEDICAL_SPECIALTY_AR_LABELS,
   MEDICAL_TERMS_SEED,
 } from '../data/medicalTermsSeed';
+import { PageHero } from './common/PageHero';
+import { APP_ILLUSTRATIONS } from '../assets/illustrations';
 import {
   getHighlightSegments,
   SearchHighlightSegment,
@@ -239,46 +241,25 @@ export const MedicalDictionarySection: React.FC<MedicalDictionarySectionProps> =
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
-      {/* Top Breadcrumb / Back Action */}
-      <div className="flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-[#071A3D] dark:text-white text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
-        >
-          <ArrowRight className="w-4 h-4" />
-          <span>العودة للوحة الرئيسية</span>
-        </button>
-
-        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-          {mergedVerifiedTerms.length} مصطلح طبي موثق · {dataSourceKind === 'firestore' ? 'متصل بالسحابة' : 'فهرس موثق'}
-        </span>
-      </div>
-
-      {/* Hero Header & Bilingual Search Panel */}
-      <section className="rounded-[2rem] bg-gradient-to-br from-[#071A3D] via-[#0c2757] to-[#114266] text-white p-6 sm:p-8 shadow-lg border border-[#16958E]/30 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#16958E]/25 border border-[#BCEBFF]/30 flex items-center justify-center flex-shrink-0 text-[#BCEBFF] shadow-inner">
-              <Stethoscope className="w-7 h-7" />
-            </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold font-tajawal text-white leading-tight">
-                فهرس المصطلحات الطبية
-              </h1>
-              <p dir="ltr" className="text-xs sm:text-sm font-bold text-[#BCEBFF] font-montserrat mt-0.5 text-left md:text-right">
-                Medical Terminology Index
-              </p>
-              <p className="text-xs sm:text-sm text-slate-300 mt-2 max-w-2xl leading-relaxed">
-                أداة تعليمية وبحثية متكاملة باللغتين الإنجليزية والعربية؛ ابحث عن أي مصطلح طبي لمعرفة شرحه العلمي الموثق، المقابل العربي الدقيق، النطق الصوتي، والمراجع العلمية المعتمدة.
-              </p>
-            </div>
-          </div>
-        </div>
-
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
+      {/* Illustrated Hero Header & Bilingual Search Panel */}
+      <PageHero
+        tone="aqua"
+        eyebrow="Medical Terminology Index"
+        title="فهرس المصطلحات الطبية"
+        subtitle="أداة تعليمية وبحثية متكاملة باللغتين الإنجليزية والعربية؛ ابحث عن أي مصطلح طبي لمعرفة شرحه العلمي، المقابل العربي الدقيق، والنطق الصوتي."
+        illustration={APP_ILLUSTRATIONS.studyBooks}
+        illustrationAlt="فهرس المصطلحات الطبية"
+        onBack={onBack}
+        backLabel="العودة للوحة الرئيسية"
+        actions={
+          <span className="inline-flex items-center px-3 py-1.5 rounded-xl bg-white/85 border border-[#BCE4E4] text-[11px] font-bold text-[#0E6D68]">
+            {mergedVerifiedTerms.length} مصطلح طبي موثق · {dataSourceKind === 'firestore' ? 'متصل بالسحابة' : 'فهرس موثق'}
+          </span>
+        }
+      >
         {/* Search Bar */}
-        <div className="relative">
+        <div className="relative w-full">
           <label htmlFor="medical-dictionary-search" className="sr-only">
             ابحث عن مصطلح طبي بالإنجليزية أو العربية
           </label>
@@ -292,7 +273,7 @@ export const MedicalDictionarySection: React.FC<MedicalDictionarySectionProps> =
               value={rawInput}
               onChange={(e) => setRawInput(e.target.value)}
               placeholder="ابحث بالإنجليزية أو العربية... مثال: Myocardium، التهاب الرئة، Pneumona"
-              className="w-full pr-12 pl-12 py-4 rounded-2xl bg-white dark:bg-[#071A3D] text-[#071A3D] dark:text-white placeholder:text-slate-400 text-sm sm:text-base font-bold border-2 border-transparent focus:border-[#BCEBFF] shadow-xl outline-none transition-all"
+              className="w-full pr-12 pl-12 py-3.5 rounded-2xl bg-white text-[#071A3D] placeholder:text-slate-400 text-sm sm:text-base font-bold border border-[#BCE4E4] focus:border-[#16958E] focus:ring-2 focus:ring-[#16958E]/25 shadow-xs outline-none transition-all"
             />
             {isSearchingRemote ? (
               <Loader2 className="w-5 h-5 text-[#16958E] animate-spin absolute left-4" />
@@ -304,7 +285,7 @@ export const MedicalDictionarySection: React.FC<MedicalDictionarySectionProps> =
                   searchInputRef.current?.focus();
                 }}
                 aria-label="مسح البحث"
-                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-200 flex items-center justify-center absolute left-3 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center absolute left-3 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -314,13 +295,13 @@ export const MedicalDictionarySection: React.FC<MedicalDictionarySectionProps> =
           {/* Quick Sample Queries */}
           {!rawInput && (
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-slate-300 font-bold">جرّب البحث عن:</span>
+              <span className="text-[#314455] font-bold">جرّب البحث عن:</span>
               {['Myocardium', 'Pneumonia', 'Nephritis', 'Hepatitis', 'التهاب الكبد'].map((sample) => (
                 <button
                   key={sample}
                   type="button"
                   onClick={() => setRawInput(sample)}
-                  className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#BCEBFF] font-bold transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-white/85 hover:bg-white border border-[#BCE4E4] text-[#0E6D68] font-bold transition-colors cursor-pointer"
                 >
                   {sample}
                 </button>
@@ -328,7 +309,7 @@ export const MedicalDictionarySection: React.FC<MedicalDictionarySectionProps> =
             </div>
           )}
         </div>
-      </section>
+      </PageHero>
 
       {/* Specialty Filter Bar */}
       <section aria-label="تصفية حسب التخصص الطبي" className="space-y-2.5">
@@ -441,7 +422,7 @@ export const MedicalDictionarySection: React.FC<MedicalDictionarySectionProps> =
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-44 rounded-3xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 animate-pulse"
+              className="h-44 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 animate-pulse"
             />
           ))}
         </div>
@@ -497,7 +478,7 @@ export const MedicalDictionarySection: React.FC<MedicalDictionarySectionProps> =
                     onSelectTerm(term.id);
                   }
                 }}
-                className="group cursor-pointer rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 hover:border-[#16958E] dark:hover:border-[#BCEBFF] p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4 text-right"
+                className="group cursor-pointer rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 hover:border-[#16958E] dark:hover:border-[#BCEBFF] p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4 text-right"
               >
                 <div className="space-y-3">
                   {/* Card Top: Static unboxed metadata + Quick Audio button */}

@@ -130,7 +130,7 @@ export const PomodoroTimerModal: React.FC<PomodoroTimerModalProps> = ({ isOpen, 
         )}
 
         {/* Mode Selector */}
-        <div className="flex items-center justify-center gap-2 bg-[#BCEBFF]/20 dark:bg-[#071A3D]/60 border border-[#BCEBFF]/40 dark:border-[#16958E]/30 p-1.5 rounded-2xl">
+        <div className="flex items-center justify-center gap-2 bg-[#BCEBFF]/20 dark:bg-[#071A3D]/60 border border-[#E3EDF0] dark:border-[#16958E]/30 p-1.5 rounded-2xl">
           <button
             type="button"
             onClick={() => {

@@ -5,6 +5,7 @@ import { GraduationCap, BookOpen, CheckCircle2, Award, Clock, ArrowRight, Lightb
 import { FirebaseService } from '../services/firebase';
 import { CollegeInfoData } from '../types';
 import { AdSlot } from './common/AdSlot';
+import { APP_ILLUSTRATIONS } from '../assets/illustrations';
 
 interface CollegeInfoSectionProps {
   onBack: () => void;
@@ -67,32 +68,45 @@ export const CollegeInfoSection: React.FC<CollegeInfoSectionProps> = ({
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-3xl mb-10 shadow-2xl border border-[#BCEBFF]/80 dark:border-[#16958E]/30 min-h-[16rem] sm:min-h-[24rem] bg-gradient-to-br from-[#071A3D] via-[#0e3268] to-[#16958E]"
+        className="relative overflow-hidden rounded-3xl mb-10 shadow-sm border border-[#BFE5DF] min-h-[16rem] sm:min-h-[24rem] bg-[#DBF2EE]"
       >
         {hasUsableCoverImage ? (
-          <img
-            key={normalizedCoverImage}
-            src={normalizedCoverImage}
-            alt={info.title}
-            onError={() => setCoverLoadError(true)}
-            className="w-full h-64 sm:h-96 object-cover block"
-          />
+          <>
+            <img
+              key={normalizedCoverImage}
+              src={normalizedCoverImage}
+              alt={info.title}
+              onError={() => setCoverLoadError(true)}
+              className="w-full h-64 sm:h-96 object-cover block"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#071A3D] via-[#071A3D]/60 to-transparent flex flex-col justify-end p-6 sm:p-10 text-white">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-white/15 text-white text-xs font-bold w-fit mb-3 backdrop-blur-md border border-white/20">
+                <GraduationCap className="w-4 h-4 text-[#BCEBFF]" />
+                <span>جامعتك في جيبك</span>
+              </div>
+              <h1 className="text-3xl sm:text-5xl font-extrabold font-tajawal mb-2">{info.title}</h1>
+              <p className="text-slate-200 text-sm sm:text-base max-w-2xl font-medium">{info.tagline}</p>
+            </div>
+          </>
         ) : (
-          <div
-            aria-hidden="true"
-            className="w-full h-64 sm:h-96 flex items-center justify-center opacity-20"
-          >
-            <GraduationCap className="w-24 h-24 text-[#BCEBFF]" />
+          <div className="flex flex-col-reverse md:flex-row md:items-center justify-between gap-6 p-6 sm:p-10 min-h-[16rem] sm:min-h-[22rem]">
+            <div className="flex-1 space-y-3 text-right">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-white/85 text-[#0E6D68] text-xs font-extrabold w-fit border border-[#BFE5DF]">
+                <GraduationCap className="w-4 h-4" />
+                <span>جامعتك في جيبك</span>
+              </div>
+              <h1 className="text-3xl sm:text-5xl font-black font-tajawal text-[#071A3D]">{info.title}</h1>
+              <p className="text-[#314455] text-sm sm:text-base max-w-2xl font-medium">{info.tagline}</p>
+            </div>
+            <div className="w-full md:w-64 h-44 sm:h-52 rounded-2xl overflow-hidden flex items-center justify-center flex-shrink-0">
+              <img
+                src={APP_ILLUSTRATIONS.journeyInnova}
+                alt="كلية الطب — جامعة وادي النيل"
+                className="w-full h-full object-contain scale-[1.04] select-none"
+              />
+            </div>
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#071A3D] via-[#071A3D]/65 to-transparent flex flex-col justify-end p-6 sm:p-10 text-white">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#071A3D]/80 text-white text-xs font-bold w-fit mb-3 backdrop-blur-md border border-[#16958E]/30">
-            <GraduationCap className="w-4 h-4 text-[#BCEBFF]" />
-            <span>جامعتك في جيبك</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold font-tajawal mb-2">{info.title}</h1>
-          <p className="text-slate-200 text-sm sm:text-base max-w-2xl font-medium">{info.tagline}</p>
-        </div>
       </motion.div>
 
       {/* Main Content Sections */}
@@ -103,7 +117,7 @@ export const CollegeInfoSection: React.FC<CollegeInfoSectionProps> = ({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 shadow-sm"
+          className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 shadow-sm"
         >
           <h2 className="text-xl sm:text-2xl font-bold font-tajawal text-[#071A3D] dark:text-white mb-4 flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-[#BCEBFF]/40 text-[#16958E]">
@@ -123,7 +137,7 @@ export const CollegeInfoSection: React.FC<CollegeInfoSectionProps> = ({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 shadow-sm"
+          className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 shadow-sm"
         >
           <h2 className="text-xl sm:text-2xl font-bold font-tajawal text-[#071A3D] dark:text-white mb-4 flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-[#BCEBFF]/40 text-[#071A3D] dark:text-[#BCEBFF]">
@@ -146,7 +160,7 @@ export const CollegeInfoSection: React.FC<CollegeInfoSectionProps> = ({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25 }}
-            className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 shadow-sm"
+            className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 shadow-sm"
           >
             {showSecImg && (
               <img
@@ -155,7 +169,7 @@ export const CollegeInfoSection: React.FC<CollegeInfoSectionProps> = ({
                 onError={() =>
                   setFailedCustomSectionIds((prev) => ({ ...prev, [secKey]: true }))
                 }
-                className="w-full h-56 object-cover rounded-2xl mb-4 border border-[#BCEBFF]/80"
+                className="w-full h-56 object-cover rounded-2xl mb-4 border border-[#E3EDF0]"
               />
             )}
             <h2 className="text-xl sm:text-2xl font-bold font-tajawal text-[#071A3D] dark:text-white mb-3">
@@ -177,7 +191,7 @@ export const CollegeInfoSection: React.FC<CollegeInfoSectionProps> = ({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 shadow-sm"
+            className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 shadow-sm"
           >
             <h2 className="text-xl sm:text-2xl font-bold font-tajawal text-[#071A3D] dark:text-white mb-6 flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-[#BCEBFF]/40 text-[#16958E]">
@@ -207,7 +221,7 @@ export const CollegeInfoSection: React.FC<CollegeInfoSectionProps> = ({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="p-6 rounded-3xl bg-gradient-to-r from-[#071A3D] via-[#16958E] to-[#071A3D] text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg shadow-[#071A3D]/25"
+          className="p-6 rounded-2xl bg-gradient-to-r from-[#071A3D] via-[#16958E] to-[#071A3D] text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg shadow-[#071A3D]/25"
         >
           <div className="flex items-center gap-4">
             <Award className="w-10 h-10 text-[#BCEBFF]" />

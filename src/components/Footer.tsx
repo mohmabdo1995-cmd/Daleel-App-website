@@ -1,116 +1,99 @@
 import React from 'react';
-import { Send, Sparkles } from 'lucide-react';
+import { Send } from 'lucide-react';
+import { ActivePage } from '../types';
 
 interface FooterProps {
-  onNavigate: (page: any) => void;
+  onNavigate: (page: ActivePage) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
-    <footer className="mt-20 border-t border-[#BCEBFF]/60 dark:border-[#16958E]/30 bg-white/70 dark:bg-[#071A3D]/80 backdrop-blur-md text-slate-600 dark:text-slate-400 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12 text-right">
-          
-          {/* Col 1: Brand */}
+    <footer className="mt-10 border-t border-[#E3EDF0] bg-white text-[#5C6F7E] py-8 px-4 sm:px-6">
+      <div className="max-w-[1400px] mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 text-right">
+          {/* Brand */}
           <div className="md:col-span-2 space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-white border border-[#16958E]/30 flex items-center justify-center p-0.5 shadow-md overflow-hidden">
-                <img src="/assets/aistudio/______________42663aaf.svg" alt="دليلك الجامعي" className="w-full h-full object-contain" />
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#F6FAFB] border border-[#E3EDF0] flex items-center justify-center p-1 overflow-hidden">
+                <img
+                  src="/assets/aistudio/______________42663aaf.svg"
+                  alt="دليلك الجامعي"
+                  className="w-full h-full object-contain"
+                />
               </div>
-              <h3 className="text-xl font-bold font-tajawal text-[#071A3D] dark:text-white">دليلك الجامعي</h3>
+              <div>
+                <h3 className="text-base font-extrabold text-[#071A3D] leading-tight">دليلك الجامعي</h3>
+                <p className="text-[11px] text-slate-500">كلية الطب — جامعة وادي النيل</p>
+              </div>
             </div>
-
-            <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-md">
-              منصة أكاديمية شاملة ومصممة خصيصاً لمساعدة الطلاب الجامعيين في تنقيح المواد والأكاديميا وإدارة المحاضرات بمرونة عالية.
+            <p className="text-xs text-[#5C6F7E] leading-relaxed max-w-md">
+              منصة أكاديمية شاملة تساعد طلاب الطب على تنظيم المحاضرات، متابعة المقررات، ومراجعة بنك الأسئلة في بيئة رقمية هادئة ومنظمة.
             </p>
-
-            <div className="pt-2 flex flex-wrap items-center gap-2">
-              <a
-                href="http://t.me/Daleelak_AlJamaei_bot"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#BCEBFF]/40 dark:bg-[#071A3D] text-[#071A3D] dark:text-[#BCEBFF] font-bold text-xs border border-[#16958E]/30 hover:bg-[#BCEBFF]/70 transition-all"
-              >
-                <Send className="w-4 h-4 rotate-180 text-[#16958E]" />
-                <span>بوت التلجرام: @Daleelak_AlJamaei_bot</span>
-              </a>
-            </div>
+            <a
+              href="http://t.me/Daleelak_AlJamaei_bot"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F1F6F8] hover:bg-[#EAF7F7] text-[#071A3D] font-bold text-xs border border-[#E3EDF0] transition-colors"
+            >
+              <Send className="w-3.5 h-3.5 rotate-180 text-[#16958E]" />
+              <span>بوت التلجرام: @Daleelak_AlJamaei_bot</span>
+            </a>
           </div>
 
-          {/* Col 2: Navigation Links */}
+          {/* Academic Links */}
           <div>
-            <h4 className="font-bold text-[#071A3D] dark:text-white text-sm mb-4">أقسام الدليل الأكاديمي</h4>
-            <ul className="space-y-2.5 text-xs font-semibold">
-              <li>
-                <button onClick={() => onNavigate('main')} className="hover:text-[#16958E] transition-colors">
-                  الصفحة الرئيسية
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('college')} className="hover:text-[#16958E] transition-colors">
-                  معلومات الكلية والأكاديميا
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('articles')} className="hover:text-[#16958E] transition-colors">
-                  المقالات والأبحاث الأكاديمية
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('videos')} className="hover:text-[#16958E] transition-colors">
-                  المكتبة المرئية والفيديوهات
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('subjects')} className="hover:text-[#16958E] transition-colors">
-                  المواد الدراسية ومصادر التعلم
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('schedule')} className="hover:text-[#16958E] transition-colors">
-                  جدول المحاضرات والتذكيرات
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('dictionary')} className="hover:text-[#16958E] transition-colors">
-                  فهرس المصطلحات الطبية
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('innova')} className="hover:text-[#16958E] transition-colors">
-                  جمعية إنوفا INNOVA
-                </button>
-              </li>
+            <h4 className="font-extrabold text-[#071A3D] text-xs mb-3">أقسام المنصة</h4>
+            <ul className="space-y-2 text-xs font-semibold">
+              {[
+                { label: 'الصفحة الرئيسية', page: 'main' as const },
+                { label: 'رحلتك في الطب', page: 'journey' as const },
+                { label: 'بنك الأسئلة MCQ', page: 'mcq' as const },
+                { label: 'المواد الدراسية', page: 'subjects' as const },
+                { label: 'جدول المحاضرات', page: 'schedule' as const },
+              ].map((item) => (
+                <li key={item.page}>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(item.page)}
+                    className="hover:text-[#16958E] transition-colors cursor-pointer"
+                  >
+                    {item.label}
+                  </button>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Col 3: Subjects Links */}
+          {/* Resources & Info */}
           <div>
-            <h4 className="font-bold text-[#071A3D] dark:text-white text-sm mb-4">المقررات الأساسية</h4>
-            <ul className="space-y-2 text-xs font-mono">
-              <li className="text-slate-500 dark:text-slate-400">Anatomy (علم التشريح)</li>
-              <li className="text-slate-500 dark:text-slate-400">Physiology (وظائف الأعضاء)</li>
-              <li className="text-slate-500 dark:text-slate-400">Biochemistry (الكيمياء الحيوية)</li>
-              <li className="text-slate-500 dark:text-slate-400">Microbiology (الأحياء الدقيقة)</li>
-              <li className="text-slate-500 dark:text-slate-400">Pathology (علم الأمراض)</li>
-              <li className="text-slate-500 dark:text-slate-400">Pharmacology (علم الأدوية)</li>
+            <h4 className="font-extrabold text-[#071A3D] text-xs mb-3">مراجع ومعلومات</h4>
+            <ul className="space-y-2 text-xs font-semibold">
+              {[
+                { label: 'المصادر والمكتبة', page: 'resources' as const },
+                { label: 'فهرس المصطلحات الطبية', page: 'dictionary' as const },
+                { label: 'المكتبة المرئية', page: 'videos' as const },
+                { label: 'المقالات والأخبار', page: 'articles' as const },
+                { label: 'جمعية INNOVA', page: 'innova' as const },
+                { label: 'معلومات الكلية', page: 'college' as const },
+              ].map((item) => (
+                <li key={item.page}>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(item.page)}
+                    className="hover:text-[#16958E] transition-colors cursor-pointer"
+                  >
+                    {item.label}
+                  </button>
+                </li>
+              ))}
             </ul>
           </div>
-
         </div>
 
-        {/* Bottom Rights */}
-        <div className="pt-8 border-t border-[#BCEBFF]/40 dark:border-[#16958E]/20 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-          <div className="flex items-center gap-1 font-medium">
-            <span>جميع الحقوق محفوظة © {new Date().getFullYear()} - دليلك الجامعي</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-[#16958E]" />
-            <span>جامعتك في جيبك • تطبيق ويب تقدمي PWA</span>
-          </div>
+        <div className="pt-5 border-t border-[#EEF4F6] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
+          <p>© {new Date().getFullYear()} دليلك الجامعي — جميع الحقوق محفوظة لطلاب جامعة وادي النيل.</p>
+          <p className="font-mono">Daleelak AlJamaei</p>
         </div>
-
       </div>
     </footer>
   );

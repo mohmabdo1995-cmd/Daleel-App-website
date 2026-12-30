@@ -32,6 +32,11 @@ import {
   PublicCollectionKey,
   SyncManifest,
 } from './smartCache';
+import {
+  DEFAULT_MOBILE_NAV_CONFIG,
+  MobileNavItemConfig,
+  sanitizeMobileNavConfig,
+} from '../config/navigationCatalog';
 
 import {
   getAuth,
@@ -309,6 +314,7 @@ export interface SiteConfig {
   tickerSpeed?: 'slow' | 'normal' | 'fast';
   tickerTitle?: string;
   tickerInitialized?: boolean;
+  mobileNavConfig?: MobileNavItemConfig[];
 }
 
 export const DEFAULT_TICKER_ITEMS: TickerItem[] = [
@@ -397,7 +403,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     { id: 'btn-telegram', label: 'بوت التلجرام', link: 'http://t.me/Daleelak_AlJamaei_bot', type: 'telegram', visible: true },
     { id: 'btn-gpa', label: 'حاسبة المعدل GPA', link: 'gpa', type: 'secondary', visible: true },
     { id: 'btn-pomodoro', label: 'مؤقت التركيز', link: 'pomodoro', type: 'secondary', visible: true },
-  ]
+  ],
+  mobileNavConfig: DEFAULT_MOBILE_NAV_CONFIG,
 };
 
 const SITE_CONFIG_DOC_ID = 'general';
@@ -548,6 +555,7 @@ DataSyncService.registerCollection<SiteConfig>({
       ...DEFAULT_SITE_CONFIG.sectionVisibility,
       ...((raw as Partial<SiteConfig>).sectionVisibility || {}),
     },
+    mobileNavConfig: sanitizeMobileNavConfig((raw as Partial<SiteConfig>).mobileNavConfig),
   }),
 });
 

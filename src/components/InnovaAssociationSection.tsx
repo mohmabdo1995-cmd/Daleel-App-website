@@ -20,6 +20,7 @@ import { DEFAULT_INNOVA_INFO, InnovaService } from '../services/innovaService';
 import { Modal } from './common/Modal';
 import { getDraftState, setDraftState } from '../services/navigationState';
 import { AdSlot } from './common/AdSlot';
+import { APP_ILLUSTRATIONS } from '../assets/illustrations';
 
 interface InnovaAssociationSectionProps {
   onBack: () => void;
@@ -120,13 +121,13 @@ export const InnovaAssociationSection: React.FC<InnovaAssociationSectionProps> =
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10" dir="rtl">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10" dir="rtl">
       {/* Top Bar & Return */}
       <div className="flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/35 text-[#071A3D] dark:text-[#BCEBFF] text-xs font-bold hover:border-[#16958E] transition-colors cursor-pointer shadow-sm"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/35 text-[#071A3D] dark:text-[#BCEBFF] text-xs font-bold hover:border-[#16958E] transition-colors cursor-pointer shadow-sm"
         >
           <ArrowRight className="w-4 h-4 text-[#16958E]" />
           <span>العودة</span>
@@ -143,11 +144,11 @@ export const InnovaAssociationSection: React.FC<InnovaAssociationSectionProps> =
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45 }}
-        className="rounded-3xl bg-white dark:bg-[#09204a] border border-[#BCEBFF]/80 dark:border-[#16958E]/35 p-6 sm:p-10 shadow-sm"
+        className="rounded-3xl bg-[#DBF2EE] border border-[#BFE5DF] p-6 sm:p-9"
       >
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-right">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-7 text-center lg:text-right">
           {/* Unaltered INNOVA Brand Logo on pure white plate for original #071A3D & #16958E contrast */}
-          <div className="flex-shrink-0 bg-white rounded-2xl border border-slate-200/90 px-6 py-5 shadow-sm">
+          <div className="flex-shrink-0 bg-white rounded-2xl border border-[#BFE5DF] px-6 py-5 shadow-xs">
             <img
               src="/assets/innova-logo.svg"
               alt="شعار جمعية إنوفا INNOVA"
@@ -156,18 +157,26 @@ export const InnovaAssociationSection: React.FC<InnovaAssociationSectionProps> =
           </div>
 
           <div className="flex-1 space-y-2.5">
-            <p className="text-xs font-bold text-[#16958E] dark:text-[#BCEBFF] tracking-wide">
+            <p className="text-xs font-extrabold text-[#0E6D68] tracking-wide">
               الهوية الرسمية للجمعية · INNOVA Association
             </p>
             <h1
               id="innova-identity-heading"
-              className="text-2xl sm:text-4xl font-extrabold font-tajawal text-[#071A3D] dark:text-white leading-snug"
+              className="text-2xl sm:text-4xl font-black font-tajawal text-[#071A3D] leading-snug"
             >
               جمعية إنوفا الطلابية | INNOVA
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto md:mx-0">
+            <p className="text-sm text-[#314455] leading-relaxed max-w-2xl mx-auto lg:mx-0">
               بوابة مخصصة للتعريف بجمعية إنوفا، استعراض قيادات المجلس التنفيذي، ومتابعة المقالات العلمية والفعاليات الجامعية أولاً بأول.
             </p>
+          </div>
+
+          <div className="hidden lg:flex w-44 h-40 rounded-2xl overflow-hidden items-center justify-center flex-shrink-0">
+            <img
+              src={APP_ILLUSTRATIONS.journeyInnova}
+              alt="شخصية روبوت إنوفا"
+              className="w-full h-full object-contain scale-[1.05] select-none"
+            />
           </div>
         </div>
       </motion.section>
@@ -178,7 +187,7 @@ export const InnovaAssociationSection: React.FC<InnovaAssociationSectionProps> =
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, delay: 0.05 }}
-        className="rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/35 p-6 sm:p-8 shadow-sm"
+        className="rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/35 p-6 sm:p-8 shadow-sm"
       >
         <div className="flex items-center gap-3 mb-4 pb-4 border-b border-slate-100 dark:border-[#16958E]/20">
           <div className="w-10 h-10 rounded-xl bg-[#BCEBFF]/40 dark:bg-[#16958E]/20 text-[#16958E] dark:text-[#BCEBFF] flex items-center justify-center flex-shrink-0">
@@ -220,7 +229,7 @@ export const InnovaAssociationSection: React.FC<InnovaAssociationSectionProps> =
         </div>
 
         {members.length === 0 ? (
-          <div className="rounded-3xl bg-white dark:bg-[#071A3D] border border-dashed border-[#BCEBFF] dark:border-[#16958E]/40 p-10 text-center space-y-2">
+          <div className="rounded-2xl bg-white dark:bg-[#071A3D] border border-dashed border-[#BCEBFF] dark:border-[#16958E]/40 p-10 text-center space-y-2">
             <Users className="w-9 h-9 text-[#16958E]/60 mx-auto" />
             <h3 className="text-sm font-bold text-[#071A3D] dark:text-white font-tajawal">
               لم يتم إضافة أعضاء المجلس التنفيذي بعد
@@ -236,7 +245,7 @@ export const InnovaAssociationSection: React.FC<InnovaAssociationSectionProps> =
               return (
                 <article
                   key={member.id}
-                  className="rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/35 overflow-hidden shadow-sm hover:border-[#16958E] transition-colors flex flex-col"
+                  className="rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/35 overflow-hidden shadow-sm hover:border-[#16958E] transition-colors flex flex-col"
                 >
                   <div className="aspect-[4/3] w-full bg-slate-100 dark:bg-[#0a234f] overflow-hidden relative flex items-center justify-center">
                     {showImage ? (
@@ -341,7 +350,7 @@ export const InnovaAssociationSection: React.FC<InnovaAssociationSectionProps> =
         </div>
 
         {filteredContents.length === 0 ? (
-          <div className="rounded-3xl bg-white dark:bg-[#071A3D] border border-dashed border-[#BCEBFF] dark:border-[#16958E]/40 p-10 text-center space-y-2">
+          <div className="rounded-2xl bg-white dark:bg-[#071A3D] border border-dashed border-[#BCEBFF] dark:border-[#16958E]/40 p-10 text-center space-y-2">
             <Layers className="w-9 h-9 text-[#16958E]/60 mx-auto" />
             <h3 className="text-sm font-bold text-[#071A3D] dark:text-white font-tajawal">
               {activeFilter === 'articles'
@@ -365,7 +374,7 @@ export const InnovaAssociationSection: React.FC<InnovaAssociationSectionProps> =
                 <article
                   key={item.id}
                   onClick={() => openContentDetail(item)}
-                  className="group rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/35 overflow-hidden shadow-sm hover:border-[#16958E] transition-colors flex flex-col cursor-pointer"
+                  className="group rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/35 overflow-hidden shadow-sm hover:border-[#16958E] transition-colors flex flex-col cursor-pointer"
                 >
                   <div className="aspect-[16/10] w-full bg-slate-100 dark:bg-[#0a234f] overflow-hidden flex items-center justify-center">
                     {showImage ? (

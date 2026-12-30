@@ -145,12 +145,12 @@ export const NewsTickerBar: React.FC<NewsTickerBarProps> = ({ siteConfig, onNavi
   return (
     <div
       dir="rtl"
-      className="sticky top-16 sm:top-20 z-30 w-full bg-[#071A3D] border-b border-[#16958E]/40 text-white shadow-sm overflow-hidden select-none"
+      className="relative z-10 w-full bg-[#071A3D] border-b border-[#16958E]/30 text-white overflow-hidden select-none"
       style={{
-        background: 'linear-gradient(90deg, #051430 0%, #071A3D 50%, #0E2F5A 100%)'
+        background: 'linear-gradient(90deg, #071A3D 0%, #0C2552 50%, #0F3460 100%)'
       }}
     >
-      <div className="max-w-7xl mx-auto flex items-stretch h-9 sm:h-10">
+      <div className="max-w-[1400px] mx-auto flex items-stretch h-9">
         {/* Live Label Badge (Right side in RTL) */}
         <div className="flex-shrink-0 z-10 flex items-center gap-1.5 px-2.5 sm:px-3.5 bg-gradient-to-l from-[#16958E] to-[#0E2F5A] border-l border-[#BCEBFF]/20 shadow-md">
           <span className="relative flex h-2 w-2">

@@ -12,6 +12,8 @@ import {
 import { McqMetaIndex } from '../../../types';
 import { sortSubjectNames } from '../mcqEngine';
 import { MCQ_STRINGS } from '../mcqStrings';
+import { PageHero } from '../../../components/common/PageHero';
+import { APP_ILLUSTRATIONS } from '../../../assets/illustrations';
 
 interface McqSubjectsViewProps {
   meta: McqMetaIndex | null;
@@ -50,64 +52,48 @@ export const McqSubjectsView: React.FC<McqSubjectsViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl bg-[#BCEBFF]/30 hover:bg-[#BCEBFF]/60 text-[#071A3D] dark:text-[#BCEBFF] font-bold text-xs sm:text-sm transition-colors motion-reduce:transition-none cursor-pointer"
-          >
-            <ArrowRight className="w-4 h-4" />
-            <span>{MCQ_STRINGS.backToHome}</span>
-          </button>
-
-          <div className="flex items-center gap-2 text-[#16958E] dark:text-[#BCEBFF] text-xs font-bold pt-1">
-            <ClipboardCheck className="w-4 h-4" />
-            <span dir="ltr" className="[unicode-bidi:isolate]">{MCQ_STRINGS.sectionBadge}</span>
-          </div>
-
-          <h1 className="text-2xl sm:text-4xl font-extrabold font-tajawal text-[#071A3D] dark:text-white">
-            {MCQ_STRINGS.sectionTitle} — {MCQ_STRINGS.chooseSubject}
-          </h1>
-          <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed max-w-2xl">
-            {MCQ_STRINGS.chooseSubjectHint}
-          </p>
-        </div>
-
-        {/* Summary pill */}
+      <PageHero
+        tone="lavender"
+        eyebrow={MCQ_STRINGS.sectionBadge}
+        title={`${MCQ_STRINGS.sectionTitle} — ${MCQ_STRINGS.chooseSubject}`}
+        subtitle={MCQ_STRINGS.chooseSubjectHint}
+        illustration={APP_ILLUSTRATIONS.mcqMicroscope}
+        illustrationAlt="بنك الأسئلة MCQ"
+        onBack={onBack}
+        backLabel={MCQ_STRINGS.backToHome}
+        actions={
+          !loading && !error && activeSubjects.length > 0 ? (
+            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white/90 border border-[#D5CDF7] text-[#071A3D] shadow-xs">
+              <div className="w-8 h-8 rounded-xl bg-[#4D3B9E] text-white flex items-center justify-center">
+                <BookOpen className="w-4 h-4" />
+              </div>
+              <div className="leading-tight">
+                <div className="text-sm font-black font-mono tabular-nums">
+                  {totalQuestionsAcrossAll}
+                </div>
+                <div className="text-[10px] font-bold text-[#4D3B9E]">
+                  إجمالي الأسئلة المتاحة
+                </div>
+              </div>
+            </div>
+          ) : undefined
+        }
+      >
         {!loading && !error && activeSubjects.length > 0 && (
-          <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#071A3D] text-white shadow-sm self-start sm:self-end flex-shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-[#16958E] flex items-center justify-center">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-lg font-extrabold font-mono leading-none tabular-nums">
-                {totalQuestionsAcrossAll}
-              </div>
-              <div className="text-[11px] text-[#BCEBFF] font-bold mt-1">
-                إجمالي الأسئلة المتاحة
-              </div>
-            </div>
+          <div className="relative w-full sm:max-w-md">
+            <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-[#4D3B9E]/70 pointer-events-none" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={MCQ_STRINGS.searchSubjectsPlaceholder}
+              aria-label={MCQ_STRINGS.searchSubjectsPlaceholder}
+              dir="auto"
+              className="w-full h-11 pr-10 pl-4 rounded-2xl bg-white border border-[#D5CDF7] text-[#071A3D] placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#4D3B9E]/40 shadow-xs [unicode-bidi:isolate]"
+            />
           </div>
         )}
-      </div>
-
-      {/* Search */}
-      {!loading && !error && activeSubjects.length > 0 && (
-        <div className="relative w-full sm:max-w-md">
-          <Search className="w-5 h-5 absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={MCQ_STRINGS.searchSubjectsPlaceholder}
-            aria-label={MCQ_STRINGS.searchSubjectsPlaceholder}
-            dir="auto"
-            className="w-full min-h-[48px] pr-11 pl-4 py-2.5 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/40 text-[#071A3D] dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#16958E] [unicode-bidi:isolate]"
-          />
-        </div>
-      )}
+      </PageHero>
 
       {/* Loading Skeleton */}
       {loading && (

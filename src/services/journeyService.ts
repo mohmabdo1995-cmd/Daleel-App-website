@@ -14,7 +14,10 @@ import { db, handleFirestoreError, isFirestoreQuotaError, OperationType } from '
 import {
   JourneyAcademicYear,
   JourneyAdminSummaryStats,
+  JourneyActivityType,
+  JourneyEmbeddedQuestion,
   JourneyLesson,
+  JourneyMistakeRecord,
   JourneyPart,
   JourneySubject,
   StudentJourneyLessonProgress,
@@ -29,6 +32,7 @@ import {
   evaluateEarnedAchievements,
   getUtcDateKey,
 } from '../features/journey/journeyEngine';
+import { buildMistakeRecordId } from '../features/journey/journeyActivityEngine';
 
 export const JOURNEY_COLLECTIONS = {
   years: 'journey_years',
@@ -38,9 +42,32 @@ export const JOURNEY_COLLECTIONS = {
   users: 'users',
   progressSub: 'journey_progress',
   statsSub: 'journey_stats',
+  mistakesSub: 'journey_mistakes',
 } as const;
 
 const GUEST_STORAGE_KEY = 'daleelak_journey_guest_v1';
+const GUEST_MISTAKES_KEY = 'daleelak_journey_mistakes_v1_guest';
+
+function readGuestMistakes(): JourneyMistakeRecord[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(GUEST_MISTAKES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as JourneyMistakeRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeGuestMistakes(records: JourneyMistakeRecord[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(GUEST_MISTAKES_KEY, JSON.stringify(records.slice(0, 120)));
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 interface GuestJourneyStore {
   progressByLessonId: Record<string, StudentJourneyLessonProgress>;
@@ -879,6 +906,201 @@ export class JourneyService {
     } catch (err) {
       handleFirestoreError(err, OperationType.LIST, JOURNEY_COLLECTIONS.subjects);
       throw err;
+    }
+  }
+
+  // ==================== STUDENT MISTAKES PERSISTENCE ====================
+
+  /**
+   * Loads a student's own mistakes (strictly isolated to userId or guest localStorage).
+   * Bounded to max 100 docs to protect Firestore quota.
+   */
+  static async loadStudentMistakes(
+    userId: string | null,
+    filter?: { subjectId?: string; partId?: string; lessonId?: string; unresolvedOnly?: boolean }
+  ): Promise<JourneyMistakeRecord[]> {
+    let records: JourneyMistakeRecord[] = [];
+    if (!userId) {
+      records = readGuestMistakes();
+    } else {
+      try {
+        const colRef = collection(
+          db,
+          JOURNEY_COLLECTIONS.users,
+          userId,
+          JOURNEY_COLLECTIONS.mistakesSub
+        );
+        const q = query(colRef, where('userId', '==', userId), limit(100));
+        const snap = await getDocs(q);
+        records = snap.docs.map((d) => d.data() as JourneyMistakeRecord);
+      } catch (err) {
+        handleFirestoreError(
+          err,
+          OperationType.LIST,
+          `${JOURNEY_COLLECTIONS.users}/${userId}/${JOURNEY_COLLECTIONS.mistakesSub}`
+        );
+        return [];
+      }
+    }
+
+    return records
+      .filter((r) => {
+        if (filter?.unresolvedOnly && r.resolved) return false;
+        if (filter?.lessonId && r.lessonId !== filter.lessonId) return false;
+        if (filter?.partId && r.partId !== filter.partId) return false;
+        if (filter?.subjectId && r.subjectId !== filter.subjectId) return false;
+        return true;
+      })
+      .sort((a, b) => (b.lastWrongAt || '').localeCompare(a.lastWrongAt || ''));
+  }
+
+  /**
+   * Records or increments a wrong-answer mistake for the current student.
+   */
+  static async recordStudentMistake(params: {
+    userId: string | null;
+    lessonId: string;
+    partId: string;
+    subjectId: string;
+    activityId: string;
+    activityType: JourneyActivityType;
+    question: JourneyEmbeddedQuestion;
+  }): Promise<void> {
+    const id = buildMistakeRecordId(params.lessonId, params.activityId, params.question.id);
+    const now = new Date().toISOString();
+    const safeSnapshot: JourneyEmbeddedQuestion = {
+      id: params.question.id,
+      kind: params.question.kind,
+      prompt: (params.question.prompt || '').slice(0, 1900),
+      explanation: (params.question.explanation || '').slice(0, 2900),
+      ...(params.question.imageUrl ? { imageUrl: params.question.imageUrl } : {}),
+      ...(params.question.imageCaption ? { imageCaption: params.question.imageCaption } : {}),
+      ...(params.question.medicalTermEn ? { medicalTermEn: params.question.medicalTermEn } : {}),
+      ...(params.question.topicTag ? { topicTag: params.question.topicTag.slice(0, 180) } : {}),
+      ...(params.question.sourceLessonId ? { sourceLessonId: params.question.sourceLessonId } : {}),
+      ...(params.question.sourceLessonTitle ? { sourceLessonTitle: params.question.sourceLessonTitle } : {}),
+      ...(params.question.options ? { options: params.question.options } : {}),
+      ...(typeof params.question.correctIndex === 'number'
+        ? { correctIndex: params.question.correctIndex }
+        : {}),
+      ...(typeof params.question.correctBoolean === 'boolean'
+        ? { correctBoolean: params.question.correctBoolean }
+        : {}),
+      ...(params.question.promptTemplate ? { promptTemplate: params.question.promptTemplate } : {}),
+      ...(params.question.blanks ? { blanks: params.question.blanks } : {}),
+      ...(params.question.inputMode ? { inputMode: params.question.inputMode } : {}),
+      ...(params.question.wordBank ? { wordBank: params.question.wordBank } : {}),
+    };
+
+    if (!params.userId) {
+      const list = readGuestMistakes();
+      const idx = list.findIndex((r) => r.id === id);
+      if (idx >= 0) {
+        list[idx] = {
+          ...list[idx],
+          questionSnapshot: safeSnapshot,
+          topicTag: safeSnapshot.topicTag || list[idx].topicTag,
+          wrongCount: Math.min(1000, (list[idx].wrongCount || 1) + 1),
+          resolved: false,
+          lastWrongAt: now,
+          resolvedAt: '',
+        };
+      } else {
+        list.unshift({
+          id,
+          userId: 'guest',
+          lessonId: params.lessonId,
+          partId: params.partId,
+          subjectId: params.subjectId,
+          activityId: params.activityId,
+          activityType: params.activityType,
+          topicTag: safeSnapshot.topicTag || '',
+          questionSnapshot: safeSnapshot,
+          wrongCount: 1,
+          resolved: false,
+          lastWrongAt: now,
+        });
+      }
+      writeGuestMistakes(list);
+      return;
+    }
+
+    try {
+      const docRef = doc(
+        db,
+        JOURNEY_COLLECTIONS.users,
+        params.userId,
+        JOURNEY_COLLECTIONS.mistakesSub,
+        id
+      );
+      const existingSnap = await getDoc(docRef);
+      if (existingSnap.exists()) {
+        const prev = existingSnap.data() as JourneyMistakeRecord;
+        const payload = stripUndefined({
+          ...prev,
+          questionSnapshot: safeSnapshot,
+          topicTag: (safeSnapshot.topicTag || prev.topicTag || '').slice(0, 190),
+          wrongCount: Math.min(1000, (prev.wrongCount || 1) + 1),
+          resolved: false,
+          lastWrongAt: now,
+          resolvedAt: '',
+        });
+        await setDoc(docRef, payload);
+      } else {
+        const payload: JourneyMistakeRecord = {
+          id,
+          userId: params.userId,
+          lessonId: params.lessonId,
+          partId: params.partId,
+          subjectId: params.subjectId,
+          activityId: params.activityId,
+          activityType: params.activityType,
+          topicTag: (safeSnapshot.topicTag || '').slice(0, 190),
+          questionSnapshot: safeSnapshot,
+          wrongCount: 1,
+          resolved: false,
+          lastWrongAt: now,
+        };
+        await setDoc(docRef, payload);
+      }
+    } catch {
+      // Mistake logging is non-blocking so learning never stalls
+    }
+  }
+
+  /**
+   * Marks a previously recorded mistake as resolved after the student answers it correctly.
+   */
+  static async resolveStudentMistake(userId: string | null, mistakeId: string): Promise<void> {
+    const now = new Date().toISOString();
+    if (!userId) {
+      const list = readGuestMistakes();
+      const idx = list.findIndex((r) => r.id === mistakeId);
+      if (idx >= 0) {
+        list[idx] = { ...list[idx], resolved: true, resolvedAt: now };
+        writeGuestMistakes(list);
+      }
+      return;
+    }
+
+    try {
+      const docRef = doc(
+        db,
+        JOURNEY_COLLECTIONS.users,
+        userId,
+        JOURNEY_COLLECTIONS.mistakesSub,
+        mistakeId
+      );
+      const snap = await getDoc(docRef);
+      if (!snap.exists()) return;
+      const prev = snap.data() as JourneyMistakeRecord;
+      await setDoc(docRef, {
+        ...prev,
+        resolved: true,
+        resolvedAt: now,
+      });
+    } catch {
+      // Non-blocking
     }
   }
 }

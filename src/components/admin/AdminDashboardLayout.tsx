@@ -6,7 +6,7 @@ import {
   Plus, Trash2, Eye, EyeOff, Download, Upload, Clock, Layers, Sparkles,
   BookOpen, Calendar, HelpCircle, ExternalLink, Globe, Phone, Mail, MapPin,
   Video, Play, MoveUp, MoveDown, Heading, Bold, Italic, List, ListOrdered,
-  Quote, ImageIcon, FileCode, Check, X, ArrowRight, Edit3, Film, AlertTriangle, Radio, Cloud, Stethoscope, Database, HardDrive, Wifi, WifiOff, Activity, RotateCcw, Building2, Loader2, ClipboardCheck, Compass
+  Quote, ImageIcon, FileCode, Check, X, ArrowRight, Edit3, Film, AlertTriangle, Radio, Cloud, Stethoscope, Database, HardDrive, Wifi, WifiOff, Activity, RotateCcw, Building2, Loader2, ClipboardCheck, Compass, Smartphone
 } from 'lucide-react';
 import {
   FirebaseService, SiteConfig, DEFAULT_SITE_CONFIG, SectionVisibility,
@@ -24,6 +24,7 @@ import { InnovaAdminManager } from './InnovaAdminManager';
 import { AdSlotsManager } from './AdSlotsManager';
 import { McqAdminManager } from './McqAdminManager';
 import { JourneyBuilderManager } from './journey/JourneyBuilderManager';
+import { NavigationConfigurationPanel } from './NavigationConfigurationPanel';
 import { MedicalTermsService } from '../../services/medicalTermsService';
 import { MEDICAL_TERMS_SEED } from '../../data/medicalTermsSeed';
 import { CacheDiagnosticsSnapshot, DataSyncService } from '../../services/dataSyncService';
@@ -54,6 +55,7 @@ type AdminTab =
   | 'drive_storage'
   | 'content'
   | 'sections'
+  | 'navigation'
   | 'buttons'
   | 'media'
   | 'announcements'
@@ -840,7 +842,7 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 font-cairo flex flex-col" dir="rtl">
+    <div className="min-h-screen bg-[#F6FAFB] text-[#071A3D] font-cairo flex flex-col" dir="rtl">
       
       {/* Toast Notification Popup */}
       <AnimatePresence>
@@ -923,8 +925,8 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
         
         {/* Sidebar Navigation */}
         <aside className="lg:col-span-3 space-y-1">
-          <div className="bg-white rounded-3xl p-3 border border-[#BCEBFF]/80 shadow-sm space-y-1">
-            <div className="text-[11px] font-bold text-slate-400 px-3 py-1 uppercase tracking-wider">
+          <div className="bg-white rounded-2xl p-3 border border-[#E3EDF0] shadow-xs space-y-1">
+            <div className="text-[11px] font-bold text-[#5C6F7E] px-3 py-1.5 tracking-wide">
               المحتوى والتنظيم
             </div>
 
@@ -1170,6 +1172,18 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
             >
               <ToggleLeft className="w-4 h-4" />
               <span>التحكم بظهور الأقسام (ON/OFF)</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('navigation')}
+              className={`w-full text-right px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2.5 transition-all ${
+                activeTab === 'navigation'
+                  ? 'bg-[#071A3D] text-white shadow-md'
+                  : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <Smartphone className="w-4 h-4 text-[#16958E]" />
+              <span>إدارة كبسولة التنقل</span>
             </button>
 
             <button
@@ -2689,6 +2703,17 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
                 </div>
               </div>
             </div>
+          )}
+
+          {/* TAB: FLOATING MOBILE NAVIGATION CAPSULE CONFIGURATION */}
+          {activeTab === 'navigation' && (
+            <NavigationConfigurationPanel
+              initialConfig={config.mobileNavConfig}
+              onSaved={(savedConfig) =>
+                setConfig((prev) => ({ ...prev, mobileNavConfig: savedConfig }))
+              }
+              onNotify={(msg) => showToast(msg)}
+            />
           )}
 
           {/* TAB 6: SECTION VISIBILITY SWITCHES */}

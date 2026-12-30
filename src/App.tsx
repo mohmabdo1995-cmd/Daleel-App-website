@@ -23,7 +23,7 @@ import {
   isValidNavRouteState,
   restoreScrollOffset,
 } from './services/navigationState';
-import { Header } from './components/Header';
+import { AppShell } from './components/shell/AppShell';
 import { Footer } from './components/Footer';
 import { LandingHero } from './components/LandingHero';
 import { MainDashboard } from './components/MainDashboard';
@@ -47,6 +47,7 @@ import { McqBankSection } from './features/mcq/McqBankSection';
 import { DaleelakJourneySection } from './features/journey/DaleelakJourneySection';
 import { AdsProvider } from './contexts/AdsContext';
 import { AdSlot } from './components/common/AdSlot';
+import { DesignExplorationLab } from './features/designLab/DesignExplorationLab';
 
 export default function App() {
   const {
@@ -92,6 +93,43 @@ export default function App() {
     verifiedBy: null,
     error: null,
   });
+
+  const isDesignLabUrl = () => {
+    if (typeof window === 'undefined') return false;
+    if (window.location.hash === '#design-lab') return true;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('design-lab') === '1';
+  };
+
+  const [isDesignLabOpen, setIsDesignLabOpen] = useState<boolean>(isDesignLabUrl);
+
+  useEffect(() => {
+    const syncLabUrl = () => {
+      setIsDesignLabOpen(isDesignLabUrl());
+    };
+    window.addEventListener('hashchange', syncLabUrl);
+    window.addEventListener('popstate', syncLabUrl);
+    return () => {
+      window.removeEventListener('hashchange', syncLabUrl);
+      window.removeEventListener('popstate', syncLabUrl);
+    };
+  }, []);
+
+  const closeDesignLab = useCallback(() => {
+    setIsDesignLabOpen(false);
+    try {
+      const params = new URLSearchParams(window.location.search);
+      params.delete('design-lab');
+      const qs = params.toString();
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${window.location.pathname}${qs ? `?${qs}` : ''}`
+      );
+    } catch {
+      // ignore sandboxed history errors
+    }
+  }, []);
 
   useEffect(() => {
     const unsubscribe = AdminAuthService.subscribeAdminAuthState((snapshot) => {
@@ -635,25 +673,43 @@ export default function App() {
     }
   })();
 
+  // Full-screen welcoming Splash Screen (Reference Image 1)
+  if (activePage === 'landing' && vis.heroSection !== false) {
+    return (
+      <AdsProvider>
+        <LandingHero
+          onEnter={() => handleNavigate('main')}
+          onOpenInnova={() => handleNavigate('innova')}
+          onNavigate={(p) => handleNavigate(p)}
+          siteConfig={siteConfig}
+        />
+        <UserAuthModal />
+        <UserProfileModal />
+        {vis.pwaInstallPrompt !== false && <PwaInstallPrompt />}
+        {isDesignLabOpen && <DesignExplorationLab onExit={closeDesignLab} />}
+      </AdsProvider>
+    );
+  }
+
   return (
     <AdsProvider>
-    <div
-      className="min-h-screen flex flex-col bg-white dark:bg-[#071A3D] text-[#071A3D] dark:text-white transition-colors duration-300 font-cairo"
-      dir="rtl"
+    <AppShell
+      activePage={activePage}
+      onNavigate={(p, subId) => handleNavigate(p, subId)}
+      onOpenGpa={handleOpenGpa}
+      onOpenPomodoro={handleOpenPomodoro}
+      onOpenAddLecture={() => {
+        setOpenScheduleAddModal(true);
+        handleNavigate('schedule');
+      }}
+      sectionVisibility={vis}
+      lectures={lectures}
+      upcomingCount={upcomingCount}
+      siteTitle={siteConfig.siteTitle || 'دليلك الجامعي'}
+      telegramBotLink={siteConfig.telegramBotLink || 'http://t.me/Daleelak_AlJamaei_bot'}
+      mobileNavConfig={siteConfig.mobileNavConfig}
     >
-      {/* Header Bar */}
-      <Header
-        activePage={activePage}
-        setActivePage={(p) => handleNavigate(p)}
-        onOpenGpa={handleOpenGpa}
-        onOpenPomodoro={handleOpenPomodoro}
-        onOpenAddLecture={() => {
-          setOpenScheduleAddModal(true);
-          handleNavigate('schedule');
-        }}
-      />
-
-      {/* Breaking News Ticker Bar directly under Header */}
+      {/* Breaking News Ticker Bar directly under Top Bar */}
       <NewsTickerBar
         siteConfig={siteConfig}
         onNavigate={(p) => handleNavigate(p)}
@@ -840,6 +896,7 @@ export default function App() {
       {vis.contactFooter !== false && (
         <Footer onNavigate={(p) => handleNavigate(p)} />
       )}
+    </AppShell>
 
       {/* Modals & Tools */}
       {vis.gpaCalculator !== false && (
@@ -855,7 +912,8 @@ export default function App() {
 
       {/* PWA Install Prompt */}
       {vis.pwaInstallPrompt !== false && <PwaInstallPrompt />}
-    </div>
+
+      {isDesignLabOpen && <DesignExplorationLab onExit={closeDesignLab} />}
     </AdsProvider>
   );
 }

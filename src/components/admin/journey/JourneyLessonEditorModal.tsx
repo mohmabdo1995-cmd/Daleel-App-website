@@ -7,13 +7,14 @@ import {
   JourneyLesson,
   JourneyPublishStatus,
 } from '../../../types/journey';
-import { JOURNEY_ACTIVITY_LABELS } from '../../../features/journey/journeyStrings';
+import { JOURNEY_ACTIVITY_LABELS, JOURNEY_CHALLENGE_TYPES_ORDER } from '../../../features/journey/journeyStrings';
 import { JourneyLessonPlayer } from '../../../features/journey/components/JourneyLessonPlayer';
 import { JourneyActivityEditor } from './JourneyActivityEditor';
 
 interface JourneyLessonEditorModalProps {
   isOpen: boolean;
   initialLesson: Partial<JourneyLesson> & { yearId: string; subjectId: string; partId: string };
+  unitLessons?: JourneyLesson[];
   onClose: () => void;
   onSave: (
     payload: Partial<JourneyLesson> & {
@@ -85,12 +86,160 @@ function createEmptyActivity(type: JourneyActivityType, order: number): JourneyA
           ],
         },
       };
+    case 'medical_mcq':
+      return {
+        id,
+        type,
+        title,
+        order,
+        status: 'published',
+        data: {
+          items: [
+            {
+              id: `mcq-${id}`,
+              prompt: '',
+              options: ['', '', '', ''],
+              correctIndex: 0,
+              explanation: '',
+            },
+          ],
+        },
+      };
+    case 'fill_blank':
+      return {
+        id,
+        type,
+        title,
+        order,
+        status: 'published',
+        data: {
+          items: [
+            {
+              id: `fb-${id}`,
+              promptTemplate: '',
+              blanks: [{ id: `blk-${id}`, acceptedAnswers: [''] }],
+              inputMode: 'word_bank',
+              wordBank: [],
+              explanation: '',
+            },
+          ],
+        },
+      };
+    case 'image_identification':
+      return {
+        id,
+        type,
+        title,
+        order,
+        status: 'published',
+        data: {
+          items: [
+            {
+              id: `img-${id}`,
+              imageUrl: '',
+              prompt: '',
+              options: ['', '', '', ''],
+              correctIndex: 0,
+              explanation: '',
+            },
+          ],
+        },
+      };
+    case 'timed_challenge':
+      return {
+        id,
+        type,
+        title,
+        order,
+        status: 'published',
+        data: {
+          totalSeconds: 90,
+          perQuestionSeconds: 0,
+          passScorePercent: 60,
+          autoAdvance: false,
+          sourceLessonIds: [],
+          items: [],
+        },
+      };
+    case 'clinical_case':
+      return {
+        id,
+        type,
+        title,
+        order,
+        status: 'published',
+        data: {
+          patientInfo: { title: '', age: '', gender: 'male' },
+          chiefComplaint: '',
+          hpi: '',
+          clinicalFindings: '',
+          labResults: '',
+          attachments: [],
+          stages: [
+            {
+              id: `st-${id}`,
+              title: 'المرحلة 1: التقييم الأولي',
+              revealSection: 'hpi',
+              question: {
+                id: `ccq-${id}`,
+                kind: 'mcq',
+                prompt: '',
+                options: ['', '', '', ''],
+                correctIndex: 0,
+                explanation: '',
+              },
+            },
+          ],
+        },
+      };
+    case 'mistakes_review':
+      return {
+        id,
+        type,
+        title,
+        order,
+        status: 'published',
+        data: {
+          scope: 'part',
+          maxItems: 10,
+          emptyMessage: '',
+        },
+      };
+    case 'unit_review':
+      return {
+        id,
+        type,
+        title,
+        order,
+        status: 'published',
+        data: {
+          sourceLessonIds: [],
+          shuffleQuestions: true,
+          maxQuestions: 10,
+          passScorePercent: 70,
+        },
+      };
+    case 'legendary_challenge':
+      return {
+        id,
+        type,
+        title,
+        order,
+        status: 'published',
+        data: {
+          sourceLessonIds: [],
+          passScorePercent: 80,
+          maxAttempts: 3,
+          shuffleQuestions: true,
+        },
+      };
   }
 }
 
 export const JourneyLessonEditorModal: React.FC<JourneyLessonEditorModalProps> = ({
   isOpen,
   initialLesson,
+  unitLessons = [],
   onClose,
   onSave,
 }) => {
@@ -109,7 +258,7 @@ export const JourneyLessonEditorModal: React.FC<JourneyLessonEditorModalProps> =
   const [expandedActId, setExpandedActId] = useState<string | null>(
     initialLesson.activities?.[0]?.id || null
   );
-  const [newActType, setNewActType] = useState<JourneyActivityType>('true_false');
+  const [newActType, setNewActType] = useState<JourneyActivityType>('medical_mcq');
   const [saving, setSaving] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -188,6 +337,7 @@ export const JourneyLessonEditorModal: React.FC<JourneyLessonEditorModalProps> =
       <div className="fixed inset-0 z-[999] overflow-y-auto bg-[#F6FAFB]">
         <JourneyLessonPlayer
           lesson={buildDraftLesson()}
+          unitLessons={unitLessons}
           previewMode
           onExit={() => setPreviewing(false)}
           onCompleteLesson={async () => null}
@@ -201,7 +351,7 @@ export const JourneyLessonEditorModal: React.FC<JourneyLessonEditorModalProps> =
       isOpen={isOpen}
       onClose={onClose}
       title={initialLesson.id ? 'تعديل الدرس التفاعلي' : 'إضافة درس تفاعلي جديد'}
-      subtitle="تُعرض جميع الأنشطة للطلاب بنظام صح / خطأ التفاعلي مع إينو ومراجعة الأخطاء"
+      subtitle="يدعم جميع أنواع التحديات الطبية التفاعلية الـ 13 بالإضافة إلى القراءة التعليمية"
       maxWidth="max-w-4xl"
       footer={
         <div className="flex flex-wrap items-center justify-between gap-2 w-full">
@@ -342,7 +492,7 @@ export const JourneyLessonEditorModal: React.FC<JourneyLessonEditorModalProps> =
                 onChange={(e) => setNewActType(e.target.value as JourneyActivityType)}
                 className="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-[#071A3D]"
               >
-                {(Object.keys(JOURNEY_ACTIVITY_LABELS) as JourneyActivityType[]).map((t) => (
+                {JOURNEY_CHALLENGE_TYPES_ORDER.map((t) => (
                   <option key={t} value={t}>
                     {JOURNEY_ACTIVITY_LABELS[t].ar}
                   </option>
@@ -383,6 +533,11 @@ export const JourneyLessonEditorModal: React.FC<JourneyLessonEditorModalProps> =
                       <span className="text-xs sm:text-sm font-extrabold text-[#071A3D] truncate">
                         {act.title}
                       </span>
+                      {act.status === 'draft' && (
+                        <span className="mr-2 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">
+                          مسودة
+                        </span>
+                      )}
                     </button>
                     <div className="flex items-center gap-1 shrink-0">
                       <button
@@ -414,6 +569,7 @@ export const JourneyLessonEditorModal: React.FC<JourneyLessonEditorModalProps> =
                     <div className="p-4 border-t border-slate-200">
                       <JourneyActivityEditor
                         activity={act}
+                        unitLessons={unitLessons.filter((l) => l.id !== initialLesson.id)}
                         onChange={(updated) => {
                           const next = [...activities];
                           next[idx] = updated;

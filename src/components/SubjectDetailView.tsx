@@ -122,7 +122,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({ subject, o
       <motion.div
         initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="relative overflow-hidden rounded-3xl mb-8 shadow-2xl border border-[#BCEBFF]/80 dark:border-[#16958E]/30"
+        className="relative overflow-hidden rounded-2xl mb-8 shadow-2xl border border-[#E3EDF0] dark:border-[#16958E]/30"
       >
         <img
           src={subject.image}
@@ -142,7 +142,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({ subject, o
       </motion.div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#BCEBFF]/40 dark:border-[#16958E]/30 mb-8 overflow-x-auto pb-2 scrollbar-none">
+      <div className="flex items-center gap-2 border-b border-[#E3EDF0] dark:border-[#16958E]/30 mb-8 overflow-x-auto pb-2 scrollbar-none">
         <button
           onClick={() => setActiveTab('overview')}
           className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all whitespace-nowrap cursor-pointer ${
@@ -199,7 +199,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({ subject, o
         {activeTab === 'overview' && (
           <div className="space-y-6">
             {/* Overview Box */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 shadow-sm">
+            <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 shadow-sm">
               <h3 className="text-xl font-bold font-tajawal text-[#071A3D] dark:text-white mb-3 flex items-center gap-2">
                 <BookOpen className="w-5 h-5 text-[#16958E]" />
                 نبذة عن مقرر {subject.nameAr} ({subject.nameEn})
@@ -210,7 +210,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({ subject, o
             </div>
 
             {/* Key Topics List */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 shadow-sm">
+            <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 shadow-sm">
               <h3 className="text-xl font-bold font-tajawal text-[#071A3D] dark:text-white mb-4 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-[#16958E]" />
                 المحاور الرئيسية (Key Topics)
@@ -237,7 +237,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({ subject, o
             {/* Personal Cloud Notes for this Subject */}
             <form
               onSubmit={handleSaveNotes}
-              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 shadow-sm space-y-3"
+              className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 shadow-sm space-y-3"
             >
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <h3 className="text-lg font-bold font-tajawal text-[#071A3D] dark:text-white flex items-center gap-2">
@@ -259,7 +259,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({ subject, o
                   setDraftState(notesDirtyKey, val);
                 }}
                 placeholder="دوّن ملخصاتك أو نقاط المراجعة المهمة لهذه المادة..."
-                className="w-full p-4 rounded-2xl bg-[#BCEBFF]/15 dark:bg-white/5 border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-sm text-[#071A3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#16958E]"
+                className="w-full p-4 rounded-2xl bg-[#BCEBFF]/15 dark:bg-white/5 border border-[#E3EDF0] dark:border-[#16958E]/30 text-sm text-[#071A3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#16958E]"
               />
 
               {noteStatusMsg && (
@@ -288,7 +288,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({ subject, o
               return (
                 <div
                   key={lec.id}
-                  className="rounded-2xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 overflow-hidden shadow-sm transition-all"
+                  className="rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 overflow-hidden shadow-sm transition-all"
                 >
                   <div className="p-5 flex items-center justify-between gap-4">
                     <button
@@ -348,10 +348,10 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({ subject, o
                   </div>
 
                   {isExpanded && (
-                    <div className="p-5 bg-[#BCEBFF]/10 dark:bg-[#071A3D]/40 border-t border-[#BCEBFF]/40 dark:border-[#16958E]/20 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    <div className="p-5 bg-[#BCEBFF]/10 dark:bg-[#071A3D]/40 border-t border-[#E3EDF0] dark:border-[#16958E]/20 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                       <p className="font-medium">{lec.summary}</p>
 
-                      <div className="mt-4 pt-4 border-t border-[#BCEBFF]/40 dark:border-[#16958E]/20 flex items-center gap-3">
+                      <div className="mt-4 pt-4 border-t border-[#E3EDF0] dark:border-[#16958E]/20 flex items-center gap-3">
                         <a
                           href="http://t.me/Daleelak_AlJamaei_bot"
                           target="_blank"
@@ -371,7 +371,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({ subject, o
         )}
 
         {activeTab === 'tips' && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 space-y-4 shadow-sm">
+          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 space-y-4 shadow-sm">
             <h3 className="text-xl font-bold font-tajawal text-[#071A3D] dark:text-white mb-4 flex items-center gap-2">
               <Lightbulb className="w-5 h-5 text-[#16958E]" />
               أفضل الاستراتيجيات لتحصيل الدرجات العالية في {subject.nameEn}
@@ -394,7 +394,7 @@ export const SubjectDetailView: React.FC<SubjectDetailViewProps> = ({ subject, o
         )}
 
         {activeTab === 'books' && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 space-y-4 shadow-sm">
+          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 space-y-4 shadow-sm">
             <h3 className="text-xl font-bold font-tajawal text-[#071A3D] dark:text-white mb-4 flex items-center gap-2">
               <BookMarked className="w-5 h-5 text-[#16958E]" />
               المراجع والكتب الموصى بها لمادة {subject.nameEn}

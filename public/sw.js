@@ -1,5 +1,5 @@
 // Daleelak AlJamaei (دليلك الجامعي) - High-Reliability PWA Service Worker
-const CACHE_VERSION = 'v2.6.0';
+const CACHE_VERSION = 'v2.7.0';
 const STATIC_CACHE_NAME = `daleelak-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE_NAME = `daleelak-dynamic-${CACHE_VERSION}`;
 const FONT_CACHE_NAME = `daleelak-fonts-${CACHE_VERSION}`;
@@ -153,9 +153,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 6. Static Media Assets (Styles, Images, Audio, Icons) - Stale-While-Revalidate
+  // 6. Static Media Assets (Styles, Images, Audio, Icons, Bundled WebP Illustrations) - Stale-While-Revalidate
+  const isBundledAssetImage = /\.(webp|png|jpe?g|svg|gif|ico)$/i.test(url.pathname);
   const isMediaAsset =
     PRECACHE_ASSETS.includes(url.pathname) ||
+    isBundledAssetImage ||
     request.destination === 'style' ||
     request.destination === 'image' ||
     request.destination === 'font';

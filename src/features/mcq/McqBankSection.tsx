@@ -194,7 +194,7 @@ export const McqBankSection: React.FC<McqBankSectionProps> = ({ onBack }) => {
 
   return (
     <section
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10"
+      className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10"
       aria-label={MCQ_STRINGS.sectionTitle}
     >
       {step === 'subjects' && (

@@ -152,11 +152,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Apply theme & notification preferences side-effects whenever preferences change
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      if (preferences.theme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
+      document.documentElement.classList.remove('dark');
     }
     NotificationService.setPreferences({
       notificationsEnabled: preferences.notificationsEnabled,

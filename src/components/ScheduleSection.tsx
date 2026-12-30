@@ -12,6 +12,8 @@ import confetti from 'canvas-confetti';
 import { Modal } from './common/Modal';
 import { getDraftState, setDraftState, clearDraftState } from '../services/navigationState';
 import { AdSlot } from './common/AdSlot';
+import { PageHero } from './common/PageHero';
+import { APP_ILLUSTRATIONS } from '../assets/illustrations';
 
 interface ScheduleFormDraft {
   isModalOpen: boolean;
@@ -533,53 +535,39 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       
-      {/* Top Header & Navigation */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
-        <div>
-          <button
-            onClick={onBack}
-            className="inline-flex items-center gap-2 h-9 sm:h-10 px-3.5 rounded-xl bg-[#BCEBFF]/30 hover:bg-[#BCEBFF]/60 text-[#071A3D] dark:text-[#BCEBFF] font-bold text-xs sm:text-sm transition-all mb-4"
-          >
-            <ArrowRight className="w-4 h-4" />
-            <span>الرجوع للرئيسية</span>
-          </button>
+      {/* Illustrated Hero Header */}
+      <PageHero
+        tone="sky"
+        eyebrow="التنظيم والتذكير"
+        title="جدول المحاضرات والتذكيرات"
+        subtitle="إدارة كاملة لمواعيد محاضراتك الأكاديمية مع التنبيهات الفورية والتخزين السحابي الدائم."
+        illustration={APP_ILLUSTRATIONS.lecturesVideo}
+        illustrationAlt="جدول المحاضرات والتذكيرات"
+        onBack={onBack}
+        actions={
+          <>
+            {notifPermission !== 'granted' && (
+              <button
+                onClick={handleRequestNotifPermission}
+                className="h-10 px-4 rounded-xl bg-white hover:bg-[#F6FAFB] border border-[#C1DDF8] text-[#071A3D] font-bold text-xs inline-flex items-center gap-2 transition-colors shadow-xs cursor-pointer"
+              >
+                <Bell className="w-4 h-4 text-[#15568E]" />
+                <span>تفعيل التنبيهات</span>
+              </button>
+            )}
 
-          <div className="flex items-center gap-2 text-[#16958E] dark:text-[#BCEBFF] font-bold text-sm">
-            <Sparkles className="w-4 h-4 text-[#16958E]" />
-            <span>القسم الثالث - التنظيم والتذكير</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl font-extrabold font-tajawal text-[#071A3D] dark:text-white mt-1">
-            جدول المحاضرات والتذكيرات 🗓️
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base mt-1">
-            إدارة كاملة لمواعيد محاضراتك الأكاديمية مع التنبيهات الفورية والتخزين الدائم.
-          </p>
-        </div>
-
-        {/* Action Controls - Unified height & proportion */}
-        <div className="flex items-center gap-2.5 sm:gap-3 w-full md:w-auto">
-          {notifPermission !== 'granted' && (
             <button
-              onClick={handleRequestNotifPermission}
-              className="flex-1 md:flex-none h-11 sm:h-12 px-4 sm:px-5 rounded-2xl bg-[#BCEBFF]/30 border border-[#16958E]/40 text-[#071A3D] dark:text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 hover:bg-[#BCEBFF]/60 transition-all shadow-sm active:scale-95"
+              onClick={handleOpenAddModal}
+              className="h-10 px-4 rounded-xl bg-[#071A3D] hover:bg-[#16958E] text-white font-bold text-xs inline-flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
             >
-              <Bell className="w-4 h-4 text-[#16958E] animate-bounce" />
-              <span>تفعيل التنبيهات</span>
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>إضافة محاضرة جديدة</span>
             </button>
-          )}
-
-          <button
-            onClick={handleOpenAddModal}
-            className="flex-1 md:flex-none h-11 sm:h-12 px-5 sm:px-6 rounded-2xl bg-gradient-to-r from-[#071A3D] to-[#16958E] hover:from-[#0a2558] hover:to-[#1ba8a0] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#071A3D]/25 hover:scale-105 active:scale-95 transition-all"
-          >
-            <Plus className="w-5 h-5 stroke-[2.5]" />
-            <span>إضافة محاضرة جديدة</span>
-          </button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Sync Status Banner */}
       <div className={`mb-6 p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-right ${
@@ -625,7 +613,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
 
       {/* View Switcher: Monthly Calendar View vs List View */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-[#BCEBFF]/50 dark:border-[#16958E]/20">
-        <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[#BCEBFF]/25 dark:bg-[#071A3D]/70 border border-[#BCEBFF]/60 dark:border-[#16958E]/30 w-full sm:w-auto">
+        <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[#BCEBFF]/25 dark:bg-[#071A3D]/70 border border-[#E3EDF0] dark:border-[#16958E]/30 w-full sm:w-auto">
           <button
             onClick={() => setViewMode('calendar')}
             className={`flex-1 sm:flex-none h-10 flex items-center justify-center gap-2 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
@@ -657,7 +645,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
             <select
               value={calendarSubjectFilter}
               onChange={(e) => setCalendarSubjectFilter(e.target.value)}
-              className="h-10 px-3 rounded-xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 text-xs font-bold text-[#071A3D] dark:text-white outline-none focus:ring-2 focus:ring-[#16958E]"
+              className="h-10 px-3 rounded-xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 text-xs font-bold text-[#071A3D] dark:text-white outline-none focus:ring-2 focus:ring-[#16958E]"
             >
               <option value="all">جميع المواد ({lectures.length})</option>
               {SUBJECT_OPTIONS.map((sub) => (
@@ -673,7 +661,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
         <div className="space-y-8 animate-fade-in">
           
           {/* Month Header & Controls */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 shadow-sm">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 shadow-sm">
             
             {/* Prev / Next Month Nav */}
             <div className="flex items-center gap-2">
@@ -713,7 +701,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                 <span>العودة لليوم</span>
               </button>
 
-              <div className="h-10 flex items-center gap-2 px-3.5 rounded-xl bg-[#BCEBFF]/20 dark:bg-[#071A3D]/60 border border-[#BCEBFF]/40 dark:border-[#16958E]/30 text-xs font-medium">
+              <div className="h-10 flex items-center gap-2 px-3.5 rounded-xl bg-[#BCEBFF]/20 dark:bg-[#071A3D]/60 border border-[#E3EDF0] dark:border-[#16958E]/30 text-xs font-medium">
                 <span className="text-slate-500 dark:text-slate-400">محاضرات الشهر:</span>
                 <span className="font-bold font-mono text-[#071A3D] dark:text-white">{monthLecturesCount}</span>
                 <span className="text-slate-300 dark:text-slate-600">•</span>
@@ -753,14 +741,14 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
           </div>
 
           {/* Interactive Monthly Calendar Grid */}
-          <div className="rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 p-2 sm:p-5 shadow-lg overflow-hidden">
+          <div className="rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 p-2 sm:p-5 shadow-lg overflow-hidden">
             
             {/* Week Days Header */}
             <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2">
               {DAYS_OF_WEEK.map((dayName) => (
                 <div
                   key={dayName}
-                  className="py-2.5 text-center font-bold font-tajawal text-xs sm:text-sm text-[#071A3D] dark:text-[#BCEBFF] bg-[#BCEBFF]/20 dark:bg-[#071A3D]/80 rounded-xl border border-[#BCEBFF]/40 dark:border-[#16958E]/20"
+                  className="py-2.5 text-center font-bold font-tajawal text-xs sm:text-sm text-[#071A3D] dark:text-[#BCEBFF] bg-[#BCEBFF]/20 dark:bg-[#071A3D]/80 rounded-xl border border-[#E3EDF0] dark:border-[#16958E]/20"
                 >
                   <span className="hidden sm:inline">{dayName}</span>
                   <span className="sm:hidden">{dayName.slice(0, 3)}</span>
@@ -902,9 +890,9 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
           <AdSlot slotId="schedule_mid_1" slotIndex={1} />
 
           {/* Selected Day Detailed Panel (أحداث اليوم المحدد) */}
-          <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 shadow-md">
+          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 shadow-md">
             
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-[#BCEBFF]/40 dark:border-[#16958E]/20">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-[#E3EDF0] dark:border-[#16958E]/20">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#071A3D] to-[#16958E] text-white flex items-center justify-center shadow-md">
                   <CalendarDays className="w-6 h-6 text-[#BCEBFF]" />
@@ -965,7 +953,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                       className={`p-5 rounded-2xl border transition-all ${
                         lec.completed
                           ? 'opacity-60 bg-slate-50 dark:bg-slate-900/40 border-slate-200'
-                          : 'bg-white dark:bg-[#071A3D] border-[#BCEBFF]/80 dark:border-[#16958E]/30 shadow-sm'
+                          : 'bg-white dark:bg-[#071A3D] border-[#E3EDF0] dark:border-[#16958E]/30 shadow-sm'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 mb-2">
@@ -1142,7 +1130,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="بحث بالاسم، المادة، الدكتور، أو المدرج..."
-                className="w-full pr-11 pl-4 py-3 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#16958E] transition-all shadow-sm"
+                className="w-full pr-11 pl-4 py-3 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#16958E] transition-all shadow-sm"
               />
             </div>
 
@@ -1150,7 +1138,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
 
           {/* Lectures List */}
           {filteredLectures.length === 0 ? (
-            <div className="p-12 text-center rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 my-8 shadow-sm">
+            <div className="p-12 text-center rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 my-8 shadow-sm">
               <Calendar className="w-16 h-16 text-[#16958E]/40 mx-auto mb-4" />
               <h3 className="text-xl font-bold font-tajawal text-[#071A3D] dark:text-white mb-2">لا توجد محاضرات في هذا العرض</h3>
               <p className="text-slate-500 text-sm mb-6">قم بإضافة محاضرة جديدة أو تغيير خيارات البحث والتصفية.</p>
@@ -1170,12 +1158,12 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.9 }}
-                    className={`p-6 rounded-3xl bg-white dark:bg-[#071A3D] border ${
+                    className={`p-6 rounded-2xl bg-white dark:bg-[#071A3D] border ${
                       lec.completed
-                        ? 'opacity-65 border-[#BCEBFF]/40 dark:border-[#16958E]/20 bg-[#BCEBFF]/10 dark:bg-[#071A3D]/40'
+                        ? 'opacity-65 border-[#E3EDF0] dark:border-[#16958E]/20 bg-[#BCEBFF]/10 dark:bg-[#071A3D]/40'
                         : lec.date === todayStr
                         ? 'border-[#16958E] shadow-lg shadow-[#16958E]/10 ring-1 ring-[#16958E]'
-                        : 'border-[#BCEBFF]/80 dark:border-[#16958E]/30'
+                        : 'border-[#E3EDF0] dark:border-[#16958E]/30'
                     } transition-all duration-300 flex flex-col justify-between shadow-sm`}
                   >
                     <div>
@@ -1285,7 +1273,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                     </div>
 
                     {/* Footer Complete Button */}
-                    <div className="pt-3 border-t border-[#BCEBFF]/40 dark:border-[#16958E]/20 flex items-center justify-between">
+                    <div className="pt-3 border-t border-[#E3EDF0] dark:border-[#16958E]/20 flex items-center justify-between">
                       <button
                         onClick={() => handleToggleCompleted(lec.id)}
                         className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
@@ -1354,7 +1342,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   placeholder="مثال: Anatomy - Upper Limb Brachial Plexus"
-                  className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm focus:ring-2 focus:ring-[#16958E] outline-none"
+                  className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm focus:ring-2 focus:ring-[#16958E] outline-none"
                 />
               </div>
 
@@ -1366,7 +1354,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                 <select
                   value={formSubject}
                   onChange={(e) => setFormSubject(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm focus:ring-2 focus:ring-[#16958E] outline-none"
+                  className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm focus:ring-2 focus:ring-[#16958E] outline-none"
                 >
                   {SUBJECT_OPTIONS.map((sub) => (
                     <option key={sub} value={sub}>{sub}</option>
@@ -1385,7 +1373,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                     required
                     value={formDate}
                     onChange={(e) => setFormDate(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm font-mono focus:ring-2 focus:ring-[#16958E] outline-none"
+                    className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm font-mono focus:ring-2 focus:ring-[#16958E] outline-none"
                   />
                 </div>
 
@@ -1398,7 +1386,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                     required
                     value={formTime}
                     onChange={(e) => setFormTime(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm font-mono focus:ring-2 focus:ring-[#16958E] outline-none"
+                    className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm font-mono focus:ring-2 focus:ring-[#16958E] outline-none"
                   />
                 </div>
               </div>
@@ -1412,7 +1400,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                   <select
                     value={formDayOfWeek}
                     onChange={(e) => setFormDayOfWeek(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm focus:ring-2 focus:ring-[#16958E] outline-none"
+                    className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm focus:ring-2 focus:ring-[#16958E] outline-none"
                   >
                     {DAYS_OF_WEEK.map((day) => (
                       <option key={day} value={day}>{day}</option>
@@ -1427,7 +1415,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                   <select
                     value={formPriority}
                     onChange={(e) => setFormPriority(e.target.value as 'high' | 'medium' | 'low')}
-                    className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm focus:ring-2 focus:ring-[#16958E] outline-none"
+                    className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm focus:ring-2 focus:ring-[#16958E] outline-none"
                   >
                     <option value="high">عالية جداً (امتحان/مهم)</option>
                     <option value="medium">متوسطة (محاضرة أساسية)</option>
@@ -1447,7 +1435,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                     value={formProfessor}
                     onChange={(e) => setFormProfessor(e.target.value)}
                     placeholder="أ.د. محمد أحمد"
-                    className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm focus:ring-2 focus:ring-[#16958E] outline-none"
+                    className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm focus:ring-2 focus:ring-[#16958E] outline-none"
                   />
                 </div>
 
@@ -1460,7 +1448,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                     value={formHall}
                     onChange={(e) => setFormHall(e.target.value)}
                     placeholder="مدرج A3"
-                    className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm focus:ring-2 focus:ring-[#16958E] outline-none"
+                    className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm focus:ring-2 focus:ring-[#16958E] outline-none"
                   />
                 </div>
               </div>
@@ -1475,7 +1463,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
                   placeholder="ملاحظات المذاكرة، تحضير الأدوات..."
-                  className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm focus:ring-2 focus:ring-[#16958E] outline-none resize-none"
+                  className="w-full px-4 py-3 rounded-xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/70 border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-sm focus:ring-2 focus:ring-[#16958E] outline-none resize-none"
                 />
               </div>
 

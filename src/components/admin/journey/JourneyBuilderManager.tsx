@@ -1049,6 +1049,7 @@ export const JourneyBuilderManager: React.FC = () => {
         <JourneyLessonEditorModal
           isOpen
           initialLesson={lessonModalState}
+          unitLessons={lessons.filter((l) => l.partId === lessonModalState.partId)}
           onClose={() => setLessonModalState(null)}
           onSave={async (payload) => {
             await JourneyService.saveLesson(payload);

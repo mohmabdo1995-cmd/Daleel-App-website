@@ -242,12 +242,17 @@ export const DaleelakJourneySection: React.FC<DaleelakJourneySectionProps> = ({
   }, [nextLessonAfterActive]);
 
   if (viewMode === 'lesson' && activeLesson) {
+    const unitLessons = subjectLessons.filter(
+      (l) => l.partId === activeLesson.partId && l.status === 'published'
+    );
     return (
       <JourneyLessonPlayer
         key={activeLesson.id}
         lesson={activeLesson}
         initialProgress={progressByLessonId[activeLesson.id]}
         isGuest={isGuest}
+        userId={userId}
+        unitLessons={unitLessons}
         onExit={() => {
           setActiveLesson(null);
           setViewMode('subject');

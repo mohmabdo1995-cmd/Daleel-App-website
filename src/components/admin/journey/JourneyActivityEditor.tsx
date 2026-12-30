@@ -5,8 +5,10 @@ import {
   JourneyDiagramLabelActivityData,
   JourneyDiagramPin,
   JourneyFlashcardsActivityData,
+  JourneyLesson,
   JourneyMatchingActivityData,
   JourneyOrderingActivityData,
+  JourneyPublishStatus,
   JourneyQuickChallengeActivityData,
   JourneyReadingActivityData,
   JourneyReadingBlock,
@@ -14,9 +16,11 @@ import {
 } from '../../../types/journey';
 import { processCoverImageFile } from '../../../services/imageProcessor';
 import { JOURNEY_ACTIVITY_LABELS } from '../../../features/journey/journeyStrings';
+import { AdvancedActivityEditors } from './AdvancedActivityEditors';
 
 interface JourneyActivityEditorProps {
   activity: JourneyActivity;
+  unitLessons?: JourneyLesson[];
   onChange: (updated: JourneyActivity) => void;
 }
 
@@ -24,6 +28,7 @@ const uid = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2,
 
 export const JourneyActivityEditor: React.FC<JourneyActivityEditorProps> = ({
   activity,
+  unitLessons = [],
   onChange,
 }) => {
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -50,7 +55,7 @@ export const JourneyActivityEditor: React.FC<JourneyActivityEditorProps> = ({
   return (
     <div className="space-y-4 text-right" dir="rtl">
       {/* Shared Metadata */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <label className="block text-[11px] font-bold text-slate-600 mb-1">عنوان النشاط</label>
           <input
@@ -72,6 +77,19 @@ export const JourneyActivityEditor: React.FC<JourneyActivityEditorProps> = ({
             placeholder="مثال: اقرأ النقاط التالية بتركيز..."
             className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm text-[#071A3D] focus:border-[#16958E] focus:outline-none"
           />
+        </div>
+        <div>
+          <label className="block text-[11px] font-bold text-slate-600 mb-1">حالة النشاط</label>
+          <select
+            value={activity.status || 'published'}
+            onChange={(e) =>
+              onChange({ ...activity, status: e.target.value as JourneyPublishStatus })
+            }
+            className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-[#071A3D]"
+          >
+            <option value="published">منشور للطلاب</option>
+            <option value="draft">مسودة (مخفي عن الطلاب)</option>
+          </select>
         </div>
       </div>
 
@@ -302,6 +320,32 @@ export const JourneyActivityEditor: React.FC<JourneyActivityEditorProps> = ({
                   placeholder="تلميح اختياري"
                   className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-[#071A3D]"
                 />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    type="url"
+                    dir="ltr"
+                    value={card.frontImageUrl || ''}
+                    onChange={(e) => {
+                      const next = [...cards];
+                      next[idx] = { ...card, frontImageUrl: e.target.value };
+                      updateData<JourneyFlashcardsActivityData>({ cards: next });
+                    }}
+                    placeholder="صورة الوجه الأمامي (اختياري) https://..."
+                    className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-[#071A3D]"
+                  />
+                  <input
+                    type="url"
+                    dir="ltr"
+                    value={card.backImageUrl || ''}
+                    onChange={(e) => {
+                      const next = [...cards];
+                      next[idx] = { ...card, backImageUrl: e.target.value };
+                      updateData<JourneyFlashcardsActivityData>({ cards: next });
+                    }}
+                    placeholder="صورة الوجه الخلفي (اختياري) https://..."
+                    className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-[#071A3D]"
+                  />
+                </div>
               </div>
             ))}
             <button
@@ -436,6 +480,30 @@ export const JourneyActivityEditor: React.FC<JourneyActivityEditorProps> = ({
                   }}
                 />
               </label>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select
+                value={data.mode || 'explore'}
+                onChange={(e) =>
+                  updateData<JourneyDiagramLabelActivityData>({
+                    ...data,
+                    mode: e.target.value as 'explore' | 'quiz',
+                  })
+                }
+                className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-[#071A3D]"
+              >
+                <option value="explore">الوضع الافتراضي: استكشاف الأجزاء</option>
+                <option value="quiz">الوضع الافتراضي: اختبار تحديد النقاط</option>
+              </select>
+              <input
+                type="text"
+                value={data.caption || ''}
+                onChange={(e) =>
+                  updateData<JourneyDiagramLabelActivityData>({ ...data, caption: e.target.value })
+                }
+                placeholder="تعليق/وصف أسفل الصورة (اختياري)"
+                className="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-[#071A3D]"
+              />
             </div>
 
             {data.imageUrl && (
@@ -903,6 +971,15 @@ export const JourneyActivityEditor: React.FC<JourneyActivityEditorProps> = ({
           </div>
         );
       })()}
+
+      {/* ==================== 8–15. NEW 8 INTERACTIVE CHALLENGE EDITORS ==================== */}
+      <AdvancedActivityEditors
+        activity={activity}
+        unitLessons={unitLessons}
+        uploading={uploading}
+        onUploadImage={handleUploadImage}
+        onChangeData={(nextData) => updateData(nextData)}
+      />
     </div>
   );
 };

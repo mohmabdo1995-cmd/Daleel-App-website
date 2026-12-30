@@ -58,6 +58,10 @@
         "tickerInitialized": { "type": "boolean", "description": "Whether default ticker items have been seeded once" },
         "sectionVisibility": { "type": "object", "description": "ON/OFF visibility switches for website sections and components" },
         "buttons": { "type": "array", "description": "Landing/header quick action button definitions" },
+        "mobileNavConfig": {
+          "type": "array",
+          "description": "Admin-configurable 5-position floating mobile bottom navigation capsule items (position, destinationId, label, iconId)"
+        },
         "schemaVersion": { "type": "number", "description": "Manifest schema version when docId is sync_manifest" },
         "updatedAt": { "type": "string", "maxLength": 50, "description": "Last update ISO timestamp" },
         "versions": { "type": "object", "description": "Per-collection incremental version numbers for Smart Cache delta sync" },
@@ -486,6 +490,27 @@
         "updatedAt": { "type": "string", "description": "Server timestamp of last index rebuild" }
       },
       "required": ["subjects", "updatedAt"]
+    },
+    "user_journey_mistakes": {
+      "title": "Student Journey Mistake Record",
+      "description": "Per-student mistake snapshot used by Mistakes Review activities inside Daleelak Journey, isolated strictly by UID",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Deterministic mistake ID" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Owner Firebase Auth UID" },
+        "lessonId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Source lesson ID" },
+        "partId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Source unit/part ID" },
+        "subjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Source subject ID" },
+        "activityId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$", "description": "Source activity ID" },
+        "activityType": { "type": "string", "maxLength": 40, "description": "Source activity type" },
+        "topicTag": { "type": "string", "maxLength": 200, "description": "Optional topic classification label" },
+        "questionSnapshot": { "type": "object", "description": "Compact reusable question snapshot for review" },
+        "wrongCount": { "type": "integer", "description": "Cumulative wrong attempts count" },
+        "resolved": { "type": "boolean", "description": "Whether student answered correctly on review" },
+        "lastWrongAt": { "type": "string", "maxLength": 50, "description": "ISO timestamp of most recent wrong answer" },
+        "resolvedAt": { "type": "string", "maxLength": 50, "description": "Optional ISO timestamp when resolved" }
+      },
+      "required": ["id", "userId", "lessonId", "partId", "subjectId", "activityId", "activityType", "questionSnapshot", "wrongCount", "resolved", "lastWrongAt"]
     }
   },
   "firestore": {
@@ -620,6 +645,10 @@
     "/users/{userId}/journey_stats/{statId}": {
       "schema": "user_journey_stats",
       "description": "Private per-student summary stats (summary) with monotonic bounded XP growth and streak tracking"
+    },
+    "/users/{userId}/journey_mistakes/{mistakeId}": {
+      "schema": "user_journey_mistakes",
+      "description": "Private per-student mistake records used by Mistakes Review activities inside Daleelak Journey"
     }
   }
 }

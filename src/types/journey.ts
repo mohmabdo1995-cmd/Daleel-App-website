@@ -7,7 +7,15 @@ export type JourneyActivityType =
   | 'diagram_label'
   | 'ordering'
   | 'true_false'
-  | 'quick_challenge';
+  | 'quick_challenge'
+  | 'medical_mcq'
+  | 'fill_blank'
+  | 'image_identification'
+  | 'timed_challenge'
+  | 'clinical_case'
+  | 'mistakes_review'
+  | 'unit_review'
+  | 'legendary_challenge';
 
 export type JourneyNodeState = 'completed' | 'current' | 'locked';
 
@@ -77,6 +85,8 @@ export interface JourneyFlashcardItem {
   front: string;
   back: string;
   hint?: string;
+  frontImageUrl?: string;
+  backImageUrl?: string;
 }
 
 export interface JourneyFlashcardsActivityData {
@@ -91,6 +101,8 @@ export interface JourneyMatchingPair {
 
 export interface JourneyMatchingActivityData {
   pairs: JourneyMatchingPair[];
+  categoryLabel?: string;
+  allowRetry?: boolean;
 }
 
 export interface JourneyDiagramPin {
@@ -105,6 +117,8 @@ export interface JourneyDiagramLabelActivityData {
   imageUrl: string;
   altText?: string;
   pins: JourneyDiagramPin[];
+  mode?: 'explore' | 'quiz';
+  caption?: string;
 }
 
 export interface JourneyOrderingStep {
@@ -126,6 +140,17 @@ export type JourneyTrueFalseStyle =
   | 'concept'
   | 'final';
 
+export interface JourneyTrueFalseStatementItem {
+  id: string;
+  statement: string;
+  correctAnswer: boolean;
+  explanation: string;
+  imageUrl?: string;
+  imageCaption?: string;
+  medicalTermEn?: string;
+  topicTag?: string;
+}
+
 export interface JourneyTrueFalseActivityData {
   statement: string;
   correctAnswer: boolean;
@@ -135,6 +160,7 @@ export interface JourneyTrueFalseActivityData {
   imageCaption?: string;
   medicalTermEn?: string;
   context?: string;
+  statements?: JourneyTrueFalseStatementItem[];
 }
 
 export interface JourneyQuickChallengeItem {
@@ -150,6 +176,169 @@ export interface JourneyQuickChallengeActivityData {
   items: JourneyQuickChallengeItem[];
 }
 
+// ---------- New 8 Interactive Medical Challenge Schemas ----------
+
+export interface JourneyMedicalMcqItem {
+  id: string;
+  prompt: string;
+  imageUrl?: string;
+  imageCaption?: string;
+  options: string[]; // Customizable 2..6 options (default 4)
+  correctIndex: number;
+  explanation: string;
+  medicalTermEn?: string;
+  topicTag?: string;
+}
+
+export interface JourneyMedicalMcqActivityData {
+  items: JourneyMedicalMcqItem[];
+  passScorePercent?: number;
+}
+
+export interface JourneyFillBlankSlot {
+  id: string;
+  acceptedAnswers: string[];
+}
+
+export interface JourneyFillBlankItem {
+  id: string;
+  promptTemplate: string; // Uses ___ for each blank placeholder in order
+  blanks: JourneyFillBlankSlot[];
+  inputMode: 'type' | 'word_bank';
+  wordBank?: string[];
+  explanation: string;
+  imageUrl?: string;
+  medicalTermEn?: string;
+  topicTag?: string;
+}
+
+export interface JourneyFillBlankActivityData {
+  items: JourneyFillBlankItem[];
+}
+
+export interface JourneyImageIdItem {
+  id: string;
+  imageUrl: string;
+  imageCaption?: string;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+  categoryTag?: string;
+}
+
+export interface JourneyImageIdActivityData {
+  items: JourneyImageIdItem[];
+  passScorePercent?: number;
+}
+
+/**
+ * Reusable question snapshot used by Timed Challenge, Clinical Case stages,
+ * Mistakes Review, Unit Review, and Legendary Challenge without duplicating DB docs.
+ */
+export type JourneyEmbeddedQuestionKind = 'mcq' | 'true_false' | 'fill_blank' | 'image_id';
+
+export interface JourneyEmbeddedQuestion {
+  id: string;
+  kind: JourneyEmbeddedQuestionKind;
+  prompt: string;
+  imageUrl?: string;
+  imageCaption?: string;
+  medicalTermEn?: string;
+  topicTag?: string;
+  sourceLessonId?: string;
+  sourceLessonTitle?: string;
+  sourceActivityId?: string;
+  sourceActivityType?: JourneyActivityType;
+  // For mcq / image_id
+  options?: string[];
+  correctIndex?: number;
+  // For true_false
+  correctBoolean?: boolean;
+  // For fill_blank
+  promptTemplate?: string;
+  blanks?: JourneyFillBlankSlot[];
+  inputMode?: 'type' | 'word_bank';
+  wordBank?: string[];
+  explanation: string;
+}
+
+export interface JourneyTimedChallengeActivityData {
+  totalSeconds: number;
+  perQuestionSeconds?: number;
+  passScorePercent: number;
+  autoAdvance?: boolean;
+  sourceLessonIds?: string[];
+  items: JourneyEmbeddedQuestion[];
+}
+
+export interface JourneyClinicalCaseAttachment {
+  url: string;
+  caption?: string;
+}
+
+export interface JourneyClinicalCaseStage {
+  id: string;
+  title: string;
+  revealSection?: 'hpi' | 'findings' | 'labs' | 'attachments' | 'none';
+  extraNote?: string;
+  question: JourneyEmbeddedQuestion;
+}
+
+export interface JourneyClinicalCaseActivityData {
+  patientInfo: {
+    age?: string;
+    gender?: 'male' | 'female' | 'other' | string;
+    title?: string;
+  };
+  chiefComplaint: string;
+  hpi: string;
+  clinicalFindings: string;
+  labResults: string;
+  attachments?: JourneyClinicalCaseAttachment[];
+  stages: JourneyClinicalCaseStage[];
+  summaryNote?: string;
+}
+
+export interface JourneyMistakesReviewActivityData {
+  scope: 'lesson' | 'part' | 'subject';
+  maxItems?: number;
+  emptyMessage?: string;
+}
+
+export interface JourneyUnitReviewActivityData {
+  sourceLessonIds: string[];
+  shuffleQuestions: boolean;
+  maxQuestions?: number;
+  passScorePercent: number;
+  extraItems?: JourneyEmbeddedQuestion[];
+}
+
+export interface JourneyLegendaryChallengeActivityData {
+  sourceLessonIds: string[];
+  passScorePercent: number;
+  maxAttempts: number;
+  shuffleQuestions: boolean;
+  extraItems?: JourneyEmbeddedQuestion[];
+}
+
+export type JourneyActivityData =
+  | JourneyReadingActivityData
+  | JourneyFlashcardsActivityData
+  | JourneyMatchingActivityData
+  | JourneyDiagramLabelActivityData
+  | JourneyOrderingActivityData
+  | JourneyTrueFalseActivityData
+  | JourneyQuickChallengeActivityData
+  | JourneyMedicalMcqActivityData
+  | JourneyFillBlankActivityData
+  | JourneyImageIdActivityData
+  | JourneyTimedChallengeActivityData
+  | JourneyClinicalCaseActivityData
+  | JourneyMistakesReviewActivityData
+  | JourneyUnitReviewActivityData
+  | JourneyLegendaryChallengeActivityData;
+
 export interface JourneyActivity {
   id: string;
   type: JourneyActivityType;
@@ -157,14 +346,31 @@ export interface JourneyActivity {
   instructions?: string;
   order: number;
   xpReward?: number;
-  data:
-    | JourneyReadingActivityData
-    | JourneyFlashcardsActivityData
-    | JourneyMatchingActivityData
-    | JourneyDiagramLabelActivityData
-    | JourneyOrderingActivityData
-    | JourneyTrueFalseActivityData
-    | JourneyQuickChallengeActivityData;
+  status?: JourneyPublishStatus;
+  lessonId?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  data: JourneyActivityData;
+}
+
+/**
+ * Per-student mistake record isolated strictly under users/{userId}/journey_mistakes/{mistakeId}
+ * (or guest localStorage scoped to 'guest').
+ */
+export interface JourneyMistakeRecord {
+  id: string;
+  userId: string;
+  lessonId: string;
+  partId: string;
+  subjectId: string;
+  activityId: string;
+  activityType: JourneyActivityType;
+  topicTag?: string;
+  questionSnapshot: JourneyEmbeddedQuestion;
+  wrongCount: number;
+  resolved: boolean;
+  lastWrongAt: string;
+  resolvedAt?: string;
 }
 
 export interface JourneyLesson {

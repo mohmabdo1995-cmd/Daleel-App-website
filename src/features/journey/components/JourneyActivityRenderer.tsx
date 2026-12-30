@@ -17,20 +17,41 @@ import {
 } from 'lucide-react';
 import {
   JourneyActivity,
+  JourneyClinicalCaseActivityData,
   JourneyDiagramLabelActivityData,
+  JourneyFillBlankActivityData,
   JourneyFlashcardsActivityData,
+  JourneyImageIdActivityData,
+  JourneyLegendaryChallengeActivityData,
   JourneyMatchingActivityData,
+  JourneyMedicalMcqActivityData,
+  JourneyMistakesReviewActivityData,
   JourneyOrderingActivityData,
   JourneyQuickChallengeActivityData,
   JourneyReadingActivityData,
+  JourneyTimedChallengeActivityData,
   JourneyTrueFalseActivityData,
+  JourneyUnitReviewActivityData,
 } from '../../../types/journey';
 import { checkOrderingSubmission, shuffleDeterministic } from '../journeyEngine';
+import {
+  ActivityRuntimeContext,
+  ClinicalCaseActivity,
+  FillBlankActivity,
+  ImageIdentificationActivity,
+  LegendaryChallengeActivity,
+  MedicalMcqActivity,
+  MistakesReviewActivity,
+  ResilientMedicalImage,
+  TimedChallengeActivity,
+  UnitReviewActivity,
+} from './activities/AdvancedJourneyActivities';
 
 interface JourneyActivityRendererProps {
   activity: JourneyActivity;
   alreadyCompleted: boolean;
   onComplete: (scorePercent?: number) => void;
+  context?: ActivityRuntimeContext;
 }
 
 /* ==================== 1. READING ==================== */
@@ -238,23 +259,58 @@ const FlashcardsActivity: React.FC<{
       <button
         type="button"
         onClick={handleFlip}
-        className={`w-full min-h-[220px] p-6 sm:p-8 rounded-3xl border-2 text-center flex flex-col items-center justify-center transition-all cursor-pointer ${
+        className={`w-full min-h-[220px] p-6 sm:p-8 rounded-3xl border-2 text-center flex flex-col items-center justify-center gap-3 transition-all cursor-pointer ${
           flipped
             ? 'bg-[#BCEBFF]/30 border-[#16958E] text-[#071A3D]'
             : 'bg-white border-slate-200 hover:border-[#16958E]/60 text-[#071A3D] shadow-[0_6px_0_#e2e8f0]'
         }`}
       >
         <span
-          className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full mb-4 ${
+          className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
             flipped ? 'bg-[#16958E] text-white' : 'bg-slate-100 text-slate-600'
           }`}
         >
           {flipped ? 'الإجابة / الشرح' : 'المصطلح / السؤال (اضغط لقلب البطاقة)'}
         </span>
+
+        {!flipped && current.frontImageUrl && (
+          <img
+            src={current.frontImageUrl}
+            alt="صورة وجه البطاقة"
+            referrerPolicy="no-referrer"
+            className="max-h-40 w-auto object-contain rounded-xl border border-slate-200 bg-white p-1"
+          />
+        )}
+        {flipped && current.backImageUrl && (
+          <img
+            src={current.backImageUrl}
+            alt="صورة ظهر البطاقة"
+            referrerPolicy="no-referrer"
+            className="max-h-40 w-auto object-contain rounded-xl border border-slate-200 bg-white p-1"
+          />
+        )}
+
         <p className="text-lg sm:text-xl font-extrabold leading-relaxed whitespace-pre-line">
           {flipped ? current.back : current.front}
         </p>
       </button>
+
+      {cards.length > 1 && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => {
+              setIndex(0);
+              setFlipped(false);
+              setShowHint(false);
+            }}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#16958E] cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            إعادة مراجعة البطاقات من البداية
+          </button>
+        </div>
+      )}
 
       {current.hint && !flipped && (
         <div className="text-center">
@@ -446,78 +502,172 @@ const MatchingActivity: React.FC<{
         </div>
       </div>
 
-      <button
-        type="button"
-        disabled={!allMatched && !alreadyCompleted}
-        onClick={() => onComplete(score)}
-        className="w-full py-3.5 rounded-2xl bg-[#16958E] hover:bg-[#127b75] disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none text-white font-extrabold text-sm shadow-[0_4px_0_#0f6d68] cursor-pointer"
-      >
-        {allMatched || alreadyCompleted
-          ? `أحسنت! إتمام النشاط (الدقة ${score}%)`
-          : 'طابق جميع العناصر لإتمام النشاط'}
-      </button>
+      <div className="flex flex-wrap gap-2.5">
+        <button
+          type="button"
+          disabled={!allMatched && !alreadyCompleted}
+          onClick={() => onComplete(score)}
+          className="flex-1 py-3.5 rounded-2xl bg-[#16958E] hover:bg-[#127b75] disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none text-white font-extrabold text-sm shadow-[0_4px_0_#0f6d68] cursor-pointer"
+        >
+          {allMatched || alreadyCompleted
+            ? `أحسنت! إتمام النشاط (الدقة ${score}%)`
+            : 'طابق جميع العناصر لإتمام النشاط'}
+        </button>
+        {data.allowRetry !== false && (matchedIds.length > 0 || mistakes > 0) && (
+          <button
+            type="button"
+            onClick={() => {
+              setShuffledDefs(shuffleDeterministic(pairs.map((p) => ({ id: p.id, text: p.definition }))));
+              setMatchedIds([]);
+              setSelectedTermId(null);
+              setWrongDefId(null);
+              setMistakes(0);
+            }}
+            className="px-4 py-3.5 rounded-2xl bg-white border border-slate-200 text-xs font-extrabold text-[#071A3D] inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4" />
+            إعادة
+          </button>
+        )}
+      </div>
     </div>
   );
 };
 
-/* ==================== 4. DIAGRAM LABEL ==================== */
+/* ==================== 4. DIAGRAM LABEL (EXPLORE + QUIZ MODES) ==================== */
 const DiagramLabelActivity: React.FC<{
   data: JourneyDiagramLabelActivityData;
   alreadyCompleted: boolean;
-  onComplete: () => void;
+  onComplete: (scorePercent?: number) => void;
 }> = ({ data, alreadyCompleted, onComplete }) => {
-  const pins = Array.isArray(data?.pins) ? data.pins : [];
+  const pins = useMemo(() => (Array.isArray(data?.pins) ? data.pins : []), [data]);
+  const [viewMode, setViewMode] = useState<'explore' | 'quiz'>(
+    data?.mode === 'quiz' ? 'quiz' : 'explore'
+  );
   const [activePinId, setActivePinId] = useState<string | null>(pins[0]?.id || null);
   const [revealedIds, setRevealedIds] = useState<string[]>(
     alreadyCompleted ? pins.map((p) => p.id) : []
   );
+  // Quiz mode state
+  const quizOrder = useMemo(() => shuffleDeterministic(pins), [pins]);
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [quizCorrectIds, setQuizCorrectIds] = useState<string[]>([]);
+  const [quizWrongPinId, setQuizWrongPinId] = useState<string | null>(null);
+  const [quizMistakes, setQuizMistakes] = useState(0);
 
   const activePin = pins.find((p) => p.id === activePinId) || null;
+  const targetPin = quizOrder[quizIndex] || null;
   const allRevealed = pins.length === 0 || revealedIds.length >= pins.length;
+  const allQuizzed = pins.length === 0 || quizCorrectIds.length >= pins.length;
+  const quizScore =
+    pins.length > 0 ? Math.max(40, Math.round((pins.length / (pins.length + quizMistakes)) * 100)) : 100;
 
   const handleSelectPin = (pinId: string) => {
+    if (viewMode === 'quiz') {
+      if (!targetPin || quizCorrectIds.includes(targetPin.id)) return;
+      if (pinId === targetPin.id) {
+        setQuizCorrectIds((prev) => (prev.includes(pinId) ? prev : [...prev, pinId]));
+        setActivePinId(pinId);
+        setQuizWrongPinId(null);
+        if (quizIndex < quizOrder.length - 1) {
+          window.setTimeout(() => setQuizIndex((i) => i + 1), 650);
+        }
+      } else {
+        setQuizWrongPinId(pinId);
+        setQuizMistakes((m) => m + 1);
+        window.setTimeout(() => setQuizWrongPinId(null), 550);
+      }
+      return;
+    }
+
     setActivePinId(pinId);
     setRevealedIds((prev) => (prev.includes(pinId) ? prev : [...prev, pinId]));
   };
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-        <span>اضغط على كل نقطة مرقّمة على الرسم لاستكشاف اسمها وشرحها</span>
-        <span className="text-[#16958E]">
-          {revealedIds.length}/{pins.length}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex rounded-xl bg-[#F6FAFB] border border-slate-200 p-1 text-xs font-extrabold">
+          <button
+            type="button"
+            onClick={() => setViewMode('explore')}
+            className={`px-3 py-1 rounded-lg cursor-pointer ${
+              viewMode === 'explore' ? 'bg-[#071A3D] text-white' : 'text-slate-600'
+            }`}
+          >
+            استكشاف الأجزاء
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setViewMode('quiz');
+              setQuizIndex(0);
+              setQuizCorrectIds([]);
+              setQuizWrongPinId(null);
+              setQuizMistakes(0);
+            }}
+            className={`px-3 py-1 rounded-lg cursor-pointer ${
+              viewMode === 'quiz' ? 'bg-[#16958E] text-white' : 'text-slate-600'
+            }`}
+          >
+            اختبر نفسك
+          </button>
+        </div>
+        <span className="text-xs font-extrabold text-[#16958E]">
+          {viewMode === 'quiz'
+            ? `${quizCorrectIds.length}/${pins.length} صحيح`
+            : `${revealedIds.length}/${pins.length} مستكشف`}
         </span>
       </div>
 
+      {viewMode === 'quiz' && targetPin && !allQuizzed && (
+        <div className="p-3.5 rounded-2xl bg-[#BCEBFF]/30 border border-[#16958E]/40 text-center">
+          <p className="text-[11px] font-bold text-[#16958E]">اضغط على النقطة الصحيحة للجزء التالي:</p>
+          <p className="text-base font-extrabold text-[#071A3D] mt-0.5">{targetPin.label}</p>
+        </div>
+      )}
+
       {data.imageUrl ? (
-        <div className="relative rounded-3xl overflow-hidden border-2 border-slate-200 bg-slate-50 select-none">
-          <img
-            src={data.imageUrl}
-            alt={data.altText || 'رسم تعليمي تفاعلي'}
-            className="w-full max-h-[460px] object-contain block mx-auto"
-          />
-          {pins.map((pin, idx) => {
-            const revealed = revealedIds.includes(pin.id);
-            const active = activePinId === pin.id;
-            return (
-              <button
-                key={pin.id}
-                type="button"
-                onClick={() => handleSelectPin(pin.id)}
-                style={{ left: `${pin.xPercent}%`, top: `${pin.yPercent}%` }}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full font-extrabold text-xs flex items-center justify-center border-2 transition-all cursor-pointer shadow-md ${
-                  active
-                    ? 'bg-[#071A3D] text-white border-white scale-115 ring-4 ring-[#BCEBFF]'
-                    : revealed
-                    ? 'bg-[#16958E] text-white border-white'
-                    : 'bg-white text-[#071A3D] border-[#16958E] animate-pulse'
-                }`}
-                aria-label={`نقطة ${idx + 1}: ${pin.label}`}
-              >
-                {idx + 1}
-              </button>
-            );
-          })}
+        <div className="space-y-1.5">
+          <div className="relative rounded-3xl overflow-hidden border-2 border-slate-200 bg-slate-50 select-none">
+            <img
+              src={data.imageUrl}
+              alt={data.altText || 'رسم تعليمي تفاعلي'}
+              referrerPolicy="no-referrer"
+              className="w-full max-h-[460px] object-contain block mx-auto"
+            />
+            {pins.map((pin, idx) => {
+              const revealed = revealedIds.includes(pin.id);
+              const active = activePinId === pin.id;
+              const quizHit = viewMode === 'quiz' && quizCorrectIds.includes(pin.id);
+              const quizMiss = viewMode === 'quiz' && quizWrongPinId === pin.id;
+              return (
+                <button
+                  key={pin.id}
+                  type="button"
+                  onClick={() => handleSelectPin(pin.id)}
+                  style={{ left: `${pin.xPercent}%`, top: `${pin.yPercent}%` }}
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full font-extrabold text-xs flex items-center justify-center border-2 transition-all cursor-pointer shadow-md ${
+                    quizHit
+                      ? 'bg-emerald-500 text-white border-white'
+                      : quizMiss
+                      ? 'bg-rose-500 text-white border-white scale-110'
+                      : active && viewMode === 'explore'
+                      ? 'bg-[#071A3D] text-white border-white scale-110 ring-4 ring-[#BCEBFF]'
+                      : revealed && viewMode === 'explore'
+                      ? 'bg-[#16958E] text-white border-white'
+                      : 'bg-white text-[#071A3D] border-[#16958E]'
+                  }`}
+                  aria-label={`نقطة ${idx + 1}`}
+                >
+                  {quizHit ? <Check className="w-4 h-4" /> : idx + 1}
+                </button>
+              );
+            })}
+          </div>
+          {data.caption && (
+            <p className="text-[11px] font-semibold text-slate-500 text-center">{data.caption}</p>
+          )}
         </div>
       ) : (
         <div className="p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center text-sm text-slate-500">
@@ -525,7 +675,7 @@ const DiagramLabelActivity: React.FC<{
         </div>
       )}
 
-      {activePin && (
+      {viewMode === 'explore' && activePin && (
         <div className="p-4 rounded-2xl bg-[#BCEBFF]/25 border border-[#16958E]/30">
           <div className="flex items-center gap-2 text-[#071A3D] font-extrabold text-sm">
             <MapPin className="w-4 h-4 text-[#16958E]" />
@@ -539,8 +689,7 @@ const DiagramLabelActivity: React.FC<{
         </div>
       )}
 
-      {/* Quick pin chips list */}
-      {pins.length > 0 && (
+      {viewMode === 'explore' && pins.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {pins.map((pin, idx) => {
             const revealed = revealedIds.includes(pin.id);
@@ -567,11 +716,19 @@ const DiagramLabelActivity: React.FC<{
 
       <button
         type="button"
-        disabled={!allRevealed && !alreadyCompleted}
-        onClick={onComplete}
+        disabled={
+          viewMode === 'quiz'
+            ? !allQuizzed && !alreadyCompleted
+            : !allRevealed && !alreadyCompleted
+        }
+        onClick={() => onComplete(viewMode === 'quiz' ? quizScore : 100)}
         className="w-full py-3.5 rounded-2xl bg-[#16958E] hover:bg-[#127b75] disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none text-white font-extrabold text-sm shadow-[0_4px_0_#0f6d68] cursor-pointer"
       >
-        {allRevealed || alreadyCompleted
+        {viewMode === 'quiz'
+          ? allQuizzed || alreadyCompleted
+            ? `أحسنت! إتمام تسمية الرسم (الدقة ${quizScore}%)`
+            : 'حدد جميع الأجزاء المطلوبة على الرسم'
+          : allRevealed || alreadyCompleted
           ? 'تم استكشاف جميع الأجزاء — متابعة'
           : 'استكشف جميع النقاط المرقّمة لإتمام النشاط'}
       </button>
@@ -733,33 +890,111 @@ const OrderingActivity: React.FC<{
   );
 };
 
-/* ==================== 6. TRUE / FALSE ==================== */
+/* ==================== 6. TRUE / FALSE (SINGLE LEGACY + MULTI-STATEMENT) ==================== */
 const TrueFalseActivity: React.FC<{
   data: JourneyTrueFalseActivityData;
   alreadyCompleted: boolean;
+  context?: ActivityRuntimeContext;
   onComplete: (scorePercent?: number) => void;
-}> = ({ data, alreadyCompleted, onComplete }) => {
-  const [picked, setPicked] = useState<boolean | null>(alreadyCompleted ? data.correctAnswer : null);
-  const isCorrect = picked !== null && picked === data.correctAnswer;
+}> = ({ data, alreadyCompleted, context, onComplete }) => {
+  const statements = useMemo(() => {
+    if (Array.isArray(data?.statements) && data.statements.length > 0) {
+      return data.statements;
+    }
+    return [
+      {
+        id: 'legacy_single',
+        statement: data?.statement || '',
+        correctAnswer: Boolean(data?.correctAnswer),
+        explanation: data?.explanation || '',
+        imageUrl: data?.imageUrl,
+        imageCaption: data?.imageCaption,
+        medicalTermEn: data?.medicalTermEn,
+      },
+    ];
+  }, [data]);
+
+  const [index, setIndex] = useState(0);
+  const [picked, setPicked] = useState<boolean | null>(
+    alreadyCompleted && statements.length === 1 ? statements[0].correctAnswer : null
+  );
+  const [results, setResults] = useState<Record<string, boolean>>({});
+
+  const current = statements[index];
+  const isCorrect = picked !== null && current && picked === current.correctAnswer;
+  const correctCount = Object.values(results).filter(Boolean).length;
+  const scorePercent =
+    statements.length > 0 ? Math.round((correctCount / statements.length) * 100) : 100;
+
+  const handlePick = (val: boolean) => {
+    if (!current || picked !== null) return;
+    setPicked(val);
+    const ok = val === current.correctAnswer;
+    setResults((prev) => ({ ...prev, [current.id]: ok }));
+    context?.onEnoMoodChange?.(ok ? 'correct' : 'incorrect');
+    if (!ok) {
+      context?.onRecordMistake?.(
+        {
+          id: current.id,
+          kind: 'true_false',
+          prompt: current.statement,
+          correctBoolean: current.correctAnswer,
+          explanation: current.explanation,
+          imageUrl: current.imageUrl,
+          medicalTermEn: current.medicalTermEn,
+          topicTag: context?.lesson?.titleAr,
+        },
+        'true_false'
+      );
+    }
+  };
+
+  if (!current) return null;
 
   return (
     <div className="space-y-4">
-      <div className="p-5 sm:p-6 rounded-3xl bg-[#F6FAFB] border-2 border-slate-200 text-center">
-        <p className="text-[11px] font-extrabold text-[#16958E] mb-2">هل العبارة التالية صحيحة أم خاطئة؟</p>
-        <p className="text-base sm:text-lg font-extrabold text-[#071A3D] leading-relaxed">
-          {data.statement}
+      {statements.length > 1 && (
+        <div className="flex items-center justify-between text-xs font-extrabold text-slate-500">
+          <span>
+            عبارة {index + 1} من {statements.length}
+          </span>
+          <span className="text-[#16958E]">
+            الصحيح: {correctCount}/{Object.keys(results).length}
+          </span>
+        </div>
+      )}
+
+      {current.imageUrl && (
+        <ResilientMedicalImage src={current.imageUrl} caption={current.imageCaption} />
+      )}
+
+      <div className="p-5 sm:p-6 rounded-3xl bg-[#F6FAFB] border-2 border-slate-200 text-center space-y-2">
+        <p className="text-[11px] font-extrabold text-[#16958E]">
+          هل العبارة التالية صحيحة أم خاطئة؟
         </p>
+        {data.context && index === 0 && (
+          <p className="text-xs font-semibold text-slate-500">{data.context}</p>
+        )}
+        <p className="text-base sm:text-lg font-extrabold text-[#071A3D] leading-relaxed">
+          {current.statement}
+        </p>
+        {current.medicalTermEn && (
+          <p dir="ltr" className="text-xs font-extrabold text-[#16958E]">
+            {current.medicalTermEn}
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
-          onClick={() => setPicked(true)}
+          disabled={picked !== null}
+          onClick={() => handlePick(true)}
           className={`py-4 rounded-2xl border-2 font-extrabold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
-            picked === true
-              ? data.correctAnswer === true
-                ? 'bg-emerald-50 border-emerald-500 text-emerald-800'
-                : 'bg-rose-50 border-rose-500 text-rose-800'
+            picked !== null && current.correctAnswer === true
+              ? 'bg-emerald-50 border-emerald-500 text-emerald-800'
+              : picked === true && current.correctAnswer !== true
+              ? 'bg-rose-50 border-rose-500 text-rose-800'
               : 'bg-white border-slate-200 hover:border-[#16958E] text-[#071A3D]'
           }`}
         >
@@ -769,12 +1004,13 @@ const TrueFalseActivity: React.FC<{
 
         <button
           type="button"
-          onClick={() => setPicked(false)}
+          disabled={picked !== null}
+          onClick={() => handlePick(false)}
           className={`py-4 rounded-2xl border-2 font-extrabold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
-            picked === false
-              ? data.correctAnswer === false
-                ? 'bg-emerald-50 border-emerald-500 text-emerald-800'
-                : 'bg-rose-50 border-rose-500 text-rose-800'
+            picked !== null && current.correctAnswer === false
+              ? 'bg-emerald-50 border-emerald-500 text-emerald-800'
+              : picked === false && current.correctAnswer !== false
+              ? 'bg-rose-50 border-rose-500 text-rose-800'
               : 'bg-white border-slate-200 hover:border-[#16958E] text-[#071A3D]'
           }`}
         >
@@ -794,17 +1030,29 @@ const TrueFalseActivity: React.FC<{
           <p className="font-extrabold mb-1">
             {isCorrect ? 'إجابة صحيحة!' : 'ليست الإجابة الدقيقة — تعرّف على التفسير:'}
           </p>
-          <p className="text-xs sm:text-sm leading-relaxed">{data.explanation}</p>
+          <p className="text-xs sm:text-sm leading-relaxed">{current.explanation}</p>
         </div>
       )}
 
       <button
         type="button"
         disabled={picked === null && !alreadyCompleted}
-        onClick={() => onComplete(isCorrect ? 100 : 0)}
+        onClick={() => {
+          context?.onEnoMoodChange?.('idle');
+          if (index < statements.length - 1) {
+            setIndex((i) => i + 1);
+            setPicked(null);
+          } else {
+            onComplete(scorePercent);
+          }
+        }}
         className="w-full py-3.5 rounded-2xl bg-[#16958E] hover:bg-[#127b75] disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none text-white font-extrabold text-sm shadow-[0_4px_0_#0f6d68] cursor-pointer"
       >
-        {picked !== null || alreadyCompleted ? 'متابعة للخطوة التالية' : 'اختر صح أو خطأ للمتابعة'}
+        {picked !== null || alreadyCompleted
+          ? index < statements.length - 1
+            ? 'العبارة التالية'
+            : 'متابعة للخطوة التالية'
+          : 'اختر صح أو خطأ للمتابعة'}
       </button>
     </div>
   );
@@ -944,12 +1192,18 @@ const QuickChallengeActivity: React.FC<{
   );
 };
 
-/* ==================== MAIN DISPATCHER ==================== */
+/* ==================== MAIN DISPATCHER (ALL 15 ACTIVITY TYPES) ==================== */
 export const JourneyActivityRenderer: React.FC<JourneyActivityRendererProps> = ({
   activity,
   alreadyCompleted,
   onComplete,
+  context,
 }) => {
+  const mergedContext: ActivityRuntimeContext = {
+    ...context,
+    activityId: activity.id,
+  };
+
   switch (activity.type) {
     case 'reading':
       return (
@@ -980,7 +1234,7 @@ export const JourneyActivityRenderer: React.FC<JourneyActivityRendererProps> = (
         <DiagramLabelActivity
           data={activity.data as JourneyDiagramLabelActivityData}
           alreadyCompleted={alreadyCompleted}
-          onComplete={() => onComplete(100)}
+          onComplete={onComplete}
         />
       );
     case 'ordering':
@@ -996,6 +1250,7 @@ export const JourneyActivityRenderer: React.FC<JourneyActivityRendererProps> = (
         <TrueFalseActivity
           data={activity.data as JourneyTrueFalseActivityData}
           alreadyCompleted={alreadyCompleted}
+          context={mergedContext}
           onComplete={onComplete}
         />
       );
@@ -1005,6 +1260,78 @@ export const JourneyActivityRenderer: React.FC<JourneyActivityRendererProps> = (
           data={activity.data as JourneyQuickChallengeActivityData}
           alreadyCompleted={alreadyCompleted}
           onComplete={onComplete}
+        />
+      );
+    case 'medical_mcq':
+      return (
+        <MedicalMcqActivity
+          data={activity.data as JourneyMedicalMcqActivityData}
+          alreadyCompleted={alreadyCompleted}
+          context={mergedContext}
+          onComplete={(p) => onComplete(p.scorePercent)}
+        />
+      );
+    case 'fill_blank':
+      return (
+        <FillBlankActivity
+          data={activity.data as JourneyFillBlankActivityData}
+          alreadyCompleted={alreadyCompleted}
+          context={mergedContext}
+          onComplete={(p) => onComplete(p.scorePercent)}
+        />
+      );
+    case 'image_identification':
+      return (
+        <ImageIdentificationActivity
+          data={activity.data as JourneyImageIdActivityData}
+          alreadyCompleted={alreadyCompleted}
+          context={mergedContext}
+          onComplete={(p) => onComplete(p.scorePercent)}
+        />
+      );
+    case 'timed_challenge':
+      return (
+        <TimedChallengeActivity
+          data={activity.data as JourneyTimedChallengeActivityData}
+          alreadyCompleted={alreadyCompleted}
+          context={mergedContext}
+          onComplete={(p) => onComplete(p.scorePercent)}
+        />
+      );
+    case 'clinical_case':
+      return (
+        <ClinicalCaseActivity
+          data={activity.data as JourneyClinicalCaseActivityData}
+          alreadyCompleted={alreadyCompleted}
+          context={mergedContext}
+          onComplete={(p) => onComplete(p.scorePercent)}
+        />
+      );
+    case 'mistakes_review':
+      return (
+        <MistakesReviewActivity
+          data={activity.data as JourneyMistakesReviewActivityData}
+          alreadyCompleted={alreadyCompleted}
+          context={mergedContext}
+          onComplete={(p) => onComplete(p.scorePercent)}
+        />
+      );
+    case 'unit_review':
+      return (
+        <UnitReviewActivity
+          data={activity.data as JourneyUnitReviewActivityData}
+          alreadyCompleted={alreadyCompleted}
+          context={mergedContext}
+          onComplete={(p) => onComplete(p.scorePercent)}
+        />
+      );
+    case 'legendary_challenge':
+      return (
+        <LegendaryChallengeActivity
+          data={activity.data as JourneyLegendaryChallengeActivityData}
+          alreadyCompleted={alreadyCompleted}
+          context={mergedContext}
+          onComplete={(p) => onComplete(p.scorePercent)}
         />
       );
     default:

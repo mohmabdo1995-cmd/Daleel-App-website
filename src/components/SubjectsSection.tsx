@@ -7,6 +7,8 @@ import { SubjectDetailView } from './SubjectDetailView';
 import { FirebaseService } from '../services/firebase';
 import { getDraftState, setDraftState } from '../services/navigationState';
 import { AdSlot } from './common/AdSlot';
+import { PageHero } from './common/PageHero';
+import { APP_ILLUSTRATIONS } from '../assets/illustrations';
 
 interface SubjectsSectionProps {
   onBack: () => void;
@@ -116,44 +118,29 @@ export const SubjectsSection: React.FC<SubjectsSectionProps> = ({
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <button
-            onClick={onBack}
-            className="inline-flex items-center gap-2 h-9 sm:h-10 px-3.5 rounded-xl bg-[#BCEBFF]/30 hover:bg-[#BCEBFF]/60 text-[#071A3D] dark:text-[#BCEBFF] font-bold text-xs sm:text-sm transition-all mb-4"
-          >
-            <ArrowRight className="w-4 h-4" />
-            <span>الرجوع للرئيسية</span>
-          </button>
-
-          <div className="flex items-center gap-2 text-[#16958E] dark:text-[#BCEBFF] font-bold text-sm">
-            <Sparkles className="w-4 h-4 text-[#16958E]" />
-            <span>القسم الثاني - المقررات الأكاديمية</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl font-extrabold font-tajawal text-[#071A3D] dark:text-white mt-1">
-            المواد والدراسة الأكاديمية 📚
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base mt-1">
-            اختر المادة لتصفح المحاضرات، المفاهيم الأساسية، والمراجع الطبية والعلمية المعتمدة.
-          </p>
-        </div>
-
-        {/* Search Input */}
-        <div className="relative w-full sm:w-80">
-          <Search className="w-5 h-5 absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+      {/* Illustrated Hero Header */}
+      <PageHero
+        tone="mint"
+        eyebrow="المقررات الأكاديمية"
+        title="المواد الدراسية"
+        subtitle="اختر المادة لتصفّح المحاضرات، المفاهيم الأساسية، والمراجع الطبية والعلمية المعتمدة."
+        illustration={APP_ILLUSTRATIONS.studyBooks}
+        illustrationAlt="المواد الدراسية"
+        onBack={onBack}
+      >
+        <div className="relative w-full sm:max-w-md">
+          <Search className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-[#0E6D68]/70 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="ابحث عن مادة (Anatomy, Physiology...)"
-            className="w-full pr-11 pl-4 py-3 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#16958E] transition-all shadow-sm"
+            className="w-full h-11 pr-10 pl-4 rounded-2xl bg-white border border-[#BFE5DF] text-[#071A3D] placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#16958E]/40 transition-all shadow-xs"
           />
         </div>
-      </div>
+      </PageHero>
 
       {/* Subjects Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -171,7 +158,7 @@ export const SubjectsSection: React.FC<SubjectsSectionProps> = ({
                 setSelectedSubject(subject);
               }
             }}
-            className="group cursor-pointer rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 overflow-hidden hover:border-[#16958E] shadow-sm transition-all duration-300 flex flex-col justify-between"
+            className="group cursor-pointer rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 overflow-hidden hover:border-[#16958E] shadow-sm transition-all duration-300 flex flex-col justify-between"
           >
             <div>
               {/* Subject Image Banner */}
@@ -224,7 +211,7 @@ export const SubjectsSection: React.FC<SubjectsSectionProps> = ({
             </div>
 
             {/* Footer button */}
-            <div className="px-6 py-4 bg-[#BCEBFF]/10 dark:bg-[#071A3D]/50 border-t border-[#BCEBFF]/40 dark:border-[#16958E]/20 flex items-center justify-between text-[#16958E] dark:text-[#BCEBFF] font-bold text-xs">
+            <div className="px-6 py-4 bg-[#BCEBFF]/10 dark:bg-[#071A3D]/50 border-t border-[#E3EDF0] dark:border-[#16958E]/20 flex items-center justify-between text-[#16958E] dark:text-[#BCEBFF] font-bold text-xs">
               <span>تصفح مادة {subject.nameEn}</span>
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1.5 transition-transform" />
             </div>

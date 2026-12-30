@@ -9,6 +9,8 @@ import { FirebaseService } from '../services/firebase';
 import { Modal } from './common/Modal';
 import { getDraftState, setDraftState } from '../services/navigationState';
 import { AdSlot } from './common/AdSlot';
+import { PageHero } from './common/PageHero';
+import { APP_ILLUSTRATIONS } from '../assets/illustrations';
 
 interface ArticlesSectionProps {
   onBack: () => void;
@@ -134,7 +136,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
         if (urlMatch && urlMatch[1]) {
           return (
             <div key={idx} className="my-4">
-              <img src={urlMatch[1]} alt={altMatch ? altMatch[1] : ''} className="w-full max-h-96 object-cover rounded-2xl shadow-md border border-[#BCEBFF]/60" />
+              <img src={urlMatch[1]} alt={altMatch ? altMatch[1] : ''} className="w-full max-h-96 object-cover rounded-2xl shadow-md border border-[#E3EDF0]" />
             </div>
           );
         }
@@ -149,41 +151,30 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
   };
 
   return (
-    <div className="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8 animate-fade-in" dir="rtl">
+    <div className="py-8 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto space-y-8 animate-fade-in" dir="rtl">
       
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#BCEBFF]/40 dark:border-[#16958E]/30">
-        <div>
-          <button
-            onClick={onBack}
-            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl bg-[#BCEBFF]/30 hover:bg-[#BCEBFF]/60 text-[#071A3D] dark:text-[#BCEBFF] font-bold text-xs mb-3 transition-all"
-          >
-            <ArrowRight className="w-4 h-4" />
-            <span>العودة للرئيسية</span>
-          </button>
-          <h1 className="text-2xl sm:text-3xl font-black font-tajawal text-[#071A3D] dark:text-white flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#071A3D] to-[#16958E] text-white flex items-center justify-center shadow-lg shadow-[#071A3D]/25">
-              <FileText className="w-6 h-6 text-[#BCEBFF]" />
-            </div>
-            <span>المقالات والأبحاث الأكاديمية</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            اقرأ أحدث المقالات والنصائح والإرشادات الأكاديمية المصممة لتعزيز تحصيلك العلمي
-          </p>
-        </div>
-
-        {/* Search */}
-        <div className="relative w-full sm:w-72">
+      {/* Illustrated Hero Header */}
+      <PageHero
+        tone="peach"
+        eyebrow="أخبار وإعلانات المنصة"
+        title="الإعلانات والمقالات الأكاديمية"
+        subtitle="اقرأ أحدث الإعلانات والنصائح والإرشادات الأكاديمية المصممة لتعزيز تحصيلك العلمي."
+        illustration={APP_ILLUSTRATIONS.announcementsMega}
+        illustrationAlt="الإعلانات والمقالات الأكاديمية"
+        onBack={onBack}
+        backLabel="العودة للرئيسية"
+      >
+        <div className="relative w-full sm:max-w-md">
+          <Search className="w-4 h-4 text-[#A84332]/70 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             placeholder="بحث في المقالات..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pr-10 pl-4 py-2.5 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-xs focus:ring-2 focus:ring-[#16958E] outline-none shadow-sm"
+            className="w-full h-11 pr-10 pl-4 rounded-2xl bg-white border border-[#F8CEC4] text-[#071A3D] placeholder-slate-400 text-sm focus:ring-2 focus:ring-[#A84332]/30 outline-none shadow-xs"
           />
-          <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
         </div>
-      </div>
+      </PageHero>
 
       {/* Categories Bar */}
       {categories.length > 0 && (
@@ -193,7 +184,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
             className={`h-9 px-4 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center ${
               selectedCategory === 'all'
                 ? 'bg-[#071A3D] text-white shadow-md'
-                : 'bg-white dark:bg-[#071A3D] text-[#071A3D] dark:text-slate-300 border border-[#BCEBFF]/80 dark:border-[#16958E]/30 hover:bg-[#BCEBFF]/20'
+                : 'bg-white dark:bg-[#071A3D] text-[#071A3D] dark:text-slate-300 border border-[#E3EDF0] dark:border-[#16958E]/30 hover:bg-[#BCEBFF]/20'
             }`}
           >
             الكل ({articles.length})
@@ -205,7 +196,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
               className={`h-9 px-4 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center ${
                 selectedCategory === cat
                   ? 'bg-[#071A3D] text-white shadow-md'
-                  : 'bg-white dark:bg-[#071A3D] text-[#071A3D] dark:text-slate-300 border border-[#BCEBFF]/80 dark:border-[#16958E]/30 hover:bg-[#BCEBFF]/20'
+                  : 'bg-white dark:bg-[#071A3D] text-[#071A3D] dark:text-slate-300 border border-[#E3EDF0] dark:border-[#16958E]/30 hover:bg-[#BCEBFF]/20'
               }`}
             >
               {cat}
@@ -216,7 +207,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
 
       {/* Articles Grid */}
       {filteredArticles.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-[#071A3D] rounded-3xl border border-[#BCEBFF]/80 dark:border-[#16958E]/30 p-8 shadow-sm">
+        <div className="text-center py-16 bg-white dark:bg-[#071A3D] rounded-2xl border border-[#E3EDF0] dark:border-[#16958E]/30 p-8 shadow-sm">
           <BookOpen className="w-12 h-12 text-[#16958E]/40 mx-auto mb-3" />
           <h3 className="text-lg font-bold text-[#071A3D] dark:text-white font-tajawal">لا توجد مقالات منشورة حالياً</h3>
           <p className="text-xs text-slate-400 mt-1">سيقوم فريق الكلية بنشر مقالات وأبحاث جديدة قريباً</p>
@@ -234,7 +225,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                   setActiveArticle(art);
                 }
               }}
-              className="bg-white dark:bg-[#071A3D] rounded-3xl border border-[#BCEBFF]/80 dark:border-[#16958E]/30 shadow-sm hover:border-[#16958E] transition-all cursor-pointer overflow-hidden flex flex-col group relative"
+              className="bg-white dark:bg-[#071A3D] rounded-2xl border border-[#E3EDF0] dark:border-[#16958E]/30 shadow-sm hover:border-[#16958E] transition-all cursor-pointer overflow-hidden flex flex-col group relative"
             >
               {art.coverImage ? (
                 <div className="h-48 w-full overflow-hidden relative">
@@ -286,7 +277,7 @@ export const ArticlesSection: React.FC<ArticlesSectionProps> = ({
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-[#BCEBFF]/40 dark:border-[#16958E]/20 flex items-center justify-between text-xs font-bold text-[#16958E]">
+                <div className="pt-3 border-t border-[#E3EDF0] dark:border-[#16958E]/20 flex items-center justify-between text-xs font-bold text-[#16958E]">
                   <span>قراءة المقال كاملاً</span>
                   <ArrowRight className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform text-[#16958E]" />
                 </div>

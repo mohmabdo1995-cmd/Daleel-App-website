@@ -8,6 +8,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { Modal } from './common/Modal';
 import { getDraftState, setDraftState, clearDraftState } from '../services/navigationState';
 import { AdSlot } from './common/AdSlot';
+import { PageHero } from './common/PageHero';
+import { APP_ILLUSTRATIONS } from '../assets/illustrations';
 
 interface PersonalResourceDraft {
   isOpen: boolean;
@@ -222,53 +224,39 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8 w-full min-w-0">
-        <div className="w-full min-w-0 flex-1">
-          <button
-            onClick={onBack}
-            className="inline-flex items-center gap-2 h-9 sm:h-10 px-3.5 rounded-xl bg-[#BCEBFF]/30 hover:bg-[#BCEBFF]/60 text-[#071A3D] dark:text-[#BCEBFF] font-bold text-xs sm:text-sm transition-all mb-4 cursor-pointer"
-          >
-            <ArrowRight className="w-4 h-4" />
-            <span>الرجوع للرئيسية</span>
-          </button>
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      {/* Top Illustrated Hero */}
+      <PageHero
+        tone="aqua"
+        eyebrow="مصادر الدراسة والكتب"
+        title="المصادر الدراسية والمكتبة الرقمية"
+        subtitle="كل ما تحتاجه من مراجع علمية، أطلس طبي، ملخصات، وبوتات تعليمية في مكان واحد."
+        illustration={APP_ILLUSTRATIONS.studyBooks}
+        illustrationAlt="المصادر الدراسية والمكتبة الرقمية"
+        onBack={onBack}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setIsAddPersonalOpen(true)}
+              className="h-10 px-4 rounded-xl bg-white hover:bg-[#F6FAFB] text-[#071A3D] border border-[#BCE4E4] font-bold text-xs inline-flex items-center gap-2 transition-colors cursor-pointer shadow-xs"
+            >
+              <Plus className="w-4 h-4 text-[#16958E]" />
+              <span>إضافة مصدر خاص لي</span>
+            </button>
 
-          <div className="flex items-center gap-2 text-[#16958E] dark:text-[#BCEBFF] font-bold text-sm">
-            <Sparkles className="w-4 h-4 text-[#16958E] flex-shrink-0" />
-            <span>القسم الثاني - مصادر الدراسة والكتب</span>
-          </div>
-
-          <h1 className="text-2xl sm:text-4xl font-extrabold font-tajawal text-[#071A3D] dark:text-white mt-1 break-words">
-            مصادر الدراسة والمكتبة الرقمية 📖
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base mt-1 leading-relaxed break-words">
-            مجموعة متجددة ومختارة من أفضل المراجع العلمية، الأطلس الطبي، والبوتات التعليمية المعتمدة.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto flex-shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsAddPersonalOpen(true)}
-            className="h-11 sm:h-12 px-4 sm:px-5 rounded-2xl bg-[#BCEBFF]/35 hover:bg-[#BCEBFF]/60 text-[#071A3D] dark:text-white border border-[#16958E]/40 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4 text-[#16958E]" />
-            <span>إضافة مصدر خاص لي</span>
-          </button>
-
-          {/* Prominent Telegram Button */}
-          <a
-            href="http://t.me/Daleelak_AlJamaei_bot"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="h-11 sm:h-12 px-5 sm:px-6 rounded-2xl bg-gradient-to-r from-[#071A3D] to-[#16958E] hover:from-[#0a2558] hover:to-[#1ba8a0] text-white font-bold text-xs sm:text-sm shadow-lg shadow-[#071A3D]/25 flex items-center justify-center gap-2 active:scale-95 transition-all"
-          >
-            <Send className="w-5 h-5 rotate-180 text-[#BCEBFF]" />
-            <span>فتح بوت التلجرام</span>
-          </a>
-        </div>
-      </div>
+            <a
+              href="http://t.me/Daleelak_AlJamaei_bot"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="h-10 px-4 rounded-xl bg-[#071A3D] hover:bg-[#16958E] text-white font-bold text-xs inline-flex items-center gap-2 transition-colors shadow-xs"
+            >
+              <Send className="w-4 h-4 rotate-180 text-[#BCEBFF]" />
+              <span>فتح بوت التلجرام</span>
+            </a>
+          </>
+        }
+      />
 
       {/* Sync Banner */}
       <div
@@ -315,7 +303,7 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
       <motion.div
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-full box-border p-4 sm:p-6 lg:p-8 rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 mb-8 relative shadow-sm"
+        className="w-full max-w-full box-border p-4 sm:p-6 lg:p-8 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 mb-8 relative shadow-sm"
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 w-full min-w-0">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3.5 sm:gap-4 w-full min-w-0 flex-1 text-right">
@@ -366,7 +354,7 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
 
       {/* Personal Saved Resources Section (if any created by student) */}
       {personalResources.length > 0 && (
-        <div className="mb-8 p-5 rounded-3xl bg-[#BCEBFF]/15 dark:bg-[#071A3D]/70 border border-[#16958E]/30 space-y-4">
+        <div className="mb-8 p-5 rounded-2xl bg-[#BCEBFF]/15 dark:bg-[#071A3D]/70 border border-[#16958E]/30 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-extrabold font-tajawal text-[#071A3D] dark:text-white flex items-center gap-2">
               <Bookmark className="w-4 h-4 text-[#16958E]" />
@@ -384,7 +372,7 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
             {personalResources.map((item) => (
               <div
                 key={item.id}
-                className="p-4 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 flex flex-col justify-between gap-3 shadow-xs"
+                className="p-4 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 flex flex-col justify-between gap-3 shadow-xs"
               >
                 <div className="flex items-start justify-between gap-2 min-w-0">
                   <div className="min-w-0 flex-1">
@@ -427,7 +415,7 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
       )}
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 border-b border-[#BCEBFF]/40 dark:border-[#16958E]/30 pb-4 mb-8">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 border-b border-[#E3EDF0] dark:border-[#16958E]/30 pb-4 mb-8">
         {/* Filter Categories */}
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1 sm:pb-0">
           <button
@@ -513,7 +501,7 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
 
       {/* Empty State */}
       {filteredResources.length === 0 && (
-        <div className="text-center py-12 bg-white dark:bg-[#071A3D] rounded-3xl border border-[#BCEBFF]/60 dark:border-[#16958E]/20 p-8">
+        <div className="text-center py-12 bg-white dark:bg-[#071A3D] rounded-2xl border border-[#E3EDF0] dark:border-[#16958E]/20 p-8">
           <BookOpen className="w-12 h-12 text-slate-400 mx-auto mb-3 opacity-60" />
           <h3 className="font-bold text-base text-[#071A3D] dark:text-white">لم يتم العثور على مصادر مطابقة</h3>
           <p className="text-xs text-slate-500 mt-1">جرب تغيير التصنيف أو مسح عبارة البحث</p>
@@ -534,12 +522,12 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05 }}
-              className="p-6 rounded-3xl bg-white dark:bg-[#071A3D] border border-[#BCEBFF]/80 dark:border-[#16958E]/30 hover:border-[#16958E] shadow-sm transition-all flex flex-col justify-between"
+              className="p-6 rounded-2xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 hover:border-[#16958E] shadow-sm transition-all flex flex-col justify-between"
             >
               <div className="min-w-0">
                 <div className="flex items-start justify-between gap-2 mb-4 min-w-0">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="p-3 rounded-2xl bg-[#BCEBFF]/20 dark:bg-[#071A3D]/70 border border-[#BCEBFF]/40 dark:border-[#16958E]/30 flex-shrink-0">
+                    <div className="p-3 rounded-2xl bg-[#BCEBFF]/20 dark:bg-[#071A3D]/70 border border-[#E3EDF0] dark:border-[#16958E]/30 flex-shrink-0">
                       {getCategoryIcon(res.category)}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -560,7 +548,7 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
                     className={`p-2 rounded-xl border transition-all cursor-pointer flex-shrink-0 ${
                       isSaved
                         ? 'bg-[#16958E] text-white border-[#16958E]'
-                        : 'bg-[#BCEBFF]/15 dark:bg-white/5 text-slate-500 dark:text-slate-300 border-[#BCEBFF]/40 dark:border-[#16958E]/30 hover:text-[#16958E]'
+                        : 'bg-[#BCEBFF]/15 dark:bg-white/5 text-slate-500 dark:text-slate-300 border-[#E3EDF0] dark:border-[#16958E]/30 hover:text-[#16958E]'
                     }`}
                   >
                     <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-white' : ''}`} />
@@ -572,7 +560,7 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#BCEBFF]/40 dark:border-[#16958E]/20 flex flex-wrap items-center justify-between gap-2">
+              <div className="pt-4 border-t border-[#E3EDF0] dark:border-[#16958E]/20 flex flex-wrap items-center justify-between gap-2">
                 <a
                   href={destinationUrl}
                   target="_blank"
@@ -629,7 +617,7 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="مثال: ملخص التشريح العصبي"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#BCEBFF]/15 dark:bg-white/5 border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-xs text-[#071A3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#16958E]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#BCEBFF]/15 dark:bg-white/5 border border-[#E3EDF0] dark:border-[#16958E]/30 text-xs text-[#071A3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#16958E]"
             />
           </div>
 
@@ -644,7 +632,7 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
               value={newUrl}
               onChange={(e) => setNewUrl(e.target.value)}
               placeholder="https://example.com/notes"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#BCEBFF]/15 dark:bg-white/5 border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-xs text-[#071A3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#16958E]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#BCEBFF]/15 dark:bg-white/5 border border-[#E3EDF0] dark:border-[#16958E]/30 text-xs text-[#071A3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#16958E]"
             />
           </div>
 
@@ -656,7 +644,7 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
               <select
                 value={newSubjectTag}
                 onChange={(e) => setNewSubjectTag(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#BCEBFF]/15 dark:bg-[#0a224d] border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-xs text-[#071A3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#16958E]"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#BCEBFF]/15 dark:bg-[#0a224d] border border-[#E3EDF0] dark:border-[#16958E]/30 text-xs text-[#071A3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#16958E]"
               >
                 <option value="general">عام / جميع المواد</option>
                 {subjects.map((s) => (
@@ -676,7 +664,7 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
                 onChange={(e) =>
                   setNewCategory(e.target.value as 'book' | 'video' | 'telegram' | 'notes' | 'summary')
                 }
-                className="w-full px-3 py-2.5 rounded-xl bg-[#BCEBFF]/15 dark:bg-[#0a224d] border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-xs text-[#071A3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#16958E]"
+                className="w-full px-3 py-2.5 rounded-xl bg-[#BCEBFF]/15 dark:bg-[#0a224d] border border-[#E3EDF0] dark:border-[#16958E]/30 text-xs text-[#071A3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#16958E]"
               >
                 <option value="notes">ملخص / مذكرة</option>
                 <option value="book">كتاب / مرجع</option>
@@ -697,7 +685,7 @@ export const StudyResourcesSection: React.FC<StudyResourcesSectionProps> = ({
               value={newDescription}
               onChange={(e) => setNewDescription(e.target.value)}
               placeholder="وصف مختصر للمصدر..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#BCEBFF]/15 dark:bg-white/5 border border-[#BCEBFF]/60 dark:border-[#16958E]/30 text-xs text-[#071A3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#16958E]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#BCEBFF]/15 dark:bg-white/5 border border-[#E3EDF0] dark:border-[#16958E]/30 text-xs text-[#071A3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#16958E]"
             />
           </div>
 
