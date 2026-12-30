@@ -220,7 +220,7 @@ export const FocusTimerPage: React.FC<FocusTimerPageProps> = ({ onBack }) => {
         eyebrow="أداة التعلّم اليومي · Pomodoro"
         title="مؤقت التركيز والدراسة"
         subtitle="نظّم جلسات المذاكرة والاستراحة بدقة زمنية عالية دون انحراف عند إغلاق الشاشة أو التنقل بين التطبيقات."
-        illustration={APP_ILLUSTRATIONS.journeyInnova}
+        illustration={APP_ILLUSTRATIONS.focusAlarmClock}
         illustrationAlt="مؤقت التركيز والدراسة"
         tone="coral"
         onBack={onBack}

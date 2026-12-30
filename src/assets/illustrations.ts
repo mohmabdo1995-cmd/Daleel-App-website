@@ -4,6 +4,8 @@ import heroMcqMicroscopeImg from './illustrations/question-bank/mcq-microscope.w
 import heroLecturesVideoImg from './illustrations/lectures/lectures-video.webp';
 import heroAnnouncementsMegaImg from './illustrations/announcements/announcements-mega.webp';
 import heroJourneyInnovaImg from './illustrations/journey/innova-journey.webp';
+import heroFocusAlarmClockImg from './illustrations/focus-timer/alarm-clock.webp';
+import heroGpaCertificateImg from './illustrations/gpa/gpa-certificate.webp';
 
 export const APP_ILLUSTRATIONS = {
   splashBooksInnova: splashBooksInnovaImg,
@@ -12,4 +14,6 @@ export const APP_ILLUSTRATIONS = {
   lecturesVideo: heroLecturesVideoImg,
   announcementsMega: heroAnnouncementsMegaImg,
   journeyInnova: heroJourneyInnovaImg,
+  focusAlarmClock: heroFocusAlarmClockImg,
+  gpaCertificate: heroGpaCertificateImg,
 } as const;

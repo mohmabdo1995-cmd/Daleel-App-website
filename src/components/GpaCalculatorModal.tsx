@@ -3,11 +3,19 @@ import { Calculator, Plus, Trash2, Award, RotateCcw, ShieldCheck, LogIn } from '
 import { Modal } from './common/Modal';
 import { useAuth } from '../contexts/AuthContext';
 import { getDraftState, setDraftState, clearDraftState } from '../services/navigationState';
+import {
+  GPA_SCALE,
+  DEFAULT_GRADE_LETTER,
+  GradeScaleEntry,
+  getGradeEntryByLetter,
+  getRecalculatedGradePoint,
+  calculateGpaSummary,
+} from '../config/gpaScale';
 
 interface GpaFormDraft {
   newCourseName: string;
-  newCourseCredits: number;
-  newCourseGrade: number;
+  newCourseGrade?: number;
+  newCourseGradeLetter?: string;
 }
 
 interface GpaCalculatorModalProps {
@@ -15,17 +23,15 @@ interface GpaCalculatorModalProps {
   onClose: () => void;
 }
 
-const GRADE_SCALE = [
-  { letter: 'A+', point: 4.0 },
-  { letter: 'A', point: 3.75 },
-  { letter: 'B+', point: 3.5 },
-  { letter: 'B', point: 3.0 },
-  { letter: 'C+', point: 2.5 },
-  { letter: 'C', point: 2.0 },
-  { letter: 'D+', point: 1.5 },
-  { letter: 'D', point: 1.0 },
-  { letter: 'F', point: 0.0 }
-];
+function resolveInitialGradeLetter(draft: GpaFormDraft | null): GradeScaleEntry['letter'] {
+  const byLetter = getGradeEntryByLetter(draft?.newCourseGradeLetter);
+  if (byLetter) return byLetter.letter;
+  if (typeof draft?.newCourseGrade === 'number') {
+    const byPoint = GPA_SCALE.find((g) => g.point === draft.newCourseGrade);
+    if (byPoint) return byPoint.letter;
+  }
+  return DEFAULT_GRADE_LETTER;
+}
 
 export const GpaCalculatorModal: React.FC<GpaCalculatorModalProps> = ({ isOpen, onClose }) => {
   const {
@@ -39,40 +45,41 @@ export const GpaCalculatorModal: React.FC<GpaCalculatorModalProps> = ({ isOpen, 
 
   const initialDraft = getDraftState<GpaFormDraft | null>('gpa_form_draft', null);
   const [newCourseName, setNewCourseName] = useState(initialDraft?.newCourseName || '');
-  const [newCourseCredits, setNewCourseCredits] = useState<number>(initialDraft?.newCourseCredits ?? 3);
-  const [newCourseGrade, setNewCourseGrade] = useState<number>(initialDraft?.newCourseGrade ?? 4.0);
+  const [newCourseGradeLetter, setNewCourseGradeLetter] = useState<GradeScaleEntry['letter']>(() =>
+    resolveInitialGradeLetter(initialDraft)
+  );
   const [gpaError, setGpaError] = useState<string | null>(null);
 
+  const selectedGrade = getGradeEntryByLetter(newCourseGradeLetter) || GPA_SCALE[0];
+
   useEffect(() => {
-    if (newCourseName.trim() || newCourseCredits !== 3 || newCourseGrade !== 4.0) {
+    if (newCourseName.trim() || newCourseGradeLetter !== DEFAULT_GRADE_LETTER) {
       setDraftState<GpaFormDraft>('gpa_form_draft', {
         newCourseName,
-        newCourseCredits,
-        newCourseGrade,
+        newCourseGrade: selectedGrade.point,
+        newCourseGradeLetter: selectedGrade.letter,
       });
     } else {
       clearDraftState('gpa_form_draft');
     }
-  }, [newCourseName, newCourseCredits, newCourseGrade]);
+  }, [newCourseName, newCourseGradeLetter, selectedGrade.point, selectedGrade.letter]);
 
   const handleAddCourse = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCourseName.trim()) return;
     setGpaError(null);
 
-    const matchedGrade = GRADE_SCALE.find(g => g.point === newCourseGrade) || GRADE_SCALE[0];
     try {
       await addGpaCourse({
         name: newCourseName.trim(),
-        credits: Number(newCourseCredits),
-        gradePoint: newCourseGrade,
-        gradeLetter: matchedGrade.letter
+        credits: 1,
+        gradePoint: selectedGrade.point,
+        gradeLetter: selectedGrade.letter
       });
 
       clearDraftState('gpa_form_draft');
       setNewCourseName('');
-      setNewCourseCredits(3);
-      setNewCourseGrade(4.0);
+      setNewCourseGradeLetter(DEFAULT_GRADE_LETTER);
     } catch {
       setGpaError('تعذر حفظ المادة في السحابة حالياً. تحقق من اتصالك وحاول مرة أخرى.');
     }
@@ -96,10 +103,8 @@ export const GpaCalculatorModal: React.FC<GpaCalculatorModalProps> = ({ isOpen, 
     }
   };
 
-  // Calculation
-  const totalCredits = courses.reduce((acc, c) => acc + c.credits, 0);
-  const totalPoints = courses.reduce((acc, c) => acc + (c.credits * c.gradePoint), 0);
-  const gpa = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : '0.00';
+  // Calculation (recalculates saved courses using the official scale)
+  const { totalCourses, formattedGpa: gpa } = calculateGpaSummary(courses);
 
   return (
     <Modal
@@ -107,7 +112,7 @@ export const GpaCalculatorModal: React.FC<GpaCalculatorModalProps> = ({ isOpen, 
       onClose={onClose}
       maxWidth="xl"
       title="حاسبة المعدل التراكمي (GPA)"
-      subtitle="حساب الساعات والدرجات التقديرية بدقة"
+      subtitle="حساب المعدل والدرجات التقديرية بدقة"
       icon={<Calculator className="w-5 h-5 text-[#16958E]" />}
     >
       <div className="space-y-6">
@@ -156,7 +161,7 @@ export const GpaCalculatorModal: React.FC<GpaCalculatorModalProps> = ({ isOpen, 
           <div>
             <span className="text-xs text-[#BCEBFF] font-bold block mb-1">المعدل التراكمي المحسوب</span>
             <div className="text-4xl font-extrabold font-mono tracking-tight">{gpa} / 4.00</div>
-            <span className="text-xs text-[#BCEBFF]/90 mt-1 block">إجمالي الساعات المعتمدة: {totalCredits} ساعة</span>
+            <span className="text-xs text-[#BCEBFF]/90 mt-1 block">عدد المقررات: {totalCourses}</span>
           </div>
           <Award className="w-14 h-14 text-[#BCEBFF] opacity-80" />
         </div>
@@ -165,7 +170,7 @@ export const GpaCalculatorModal: React.FC<GpaCalculatorModalProps> = ({ isOpen, 
         <form onSubmit={handleAddCourse} className="p-4 rounded-2xl bg-[#BCEBFF]/10 dark:bg-[#071A3D]/60 border border-[#BCEBFF]/50 dark:border-[#16958E]/30 space-y-3">
           <div className="font-bold text-xs text-[#071A3D] dark:text-slate-300">إضافة مادة جديدة للحساب:</div>
           
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               type="text"
               placeholder="اسم المادة (Anatomy...)"
@@ -174,24 +179,14 @@ export const GpaCalculatorModal: React.FC<GpaCalculatorModalProps> = ({ isOpen, 
               className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-xs focus:ring-2 focus:ring-[#16958E] outline-none"
             />
 
-            <input
-              type="number"
-              min={1}
-              max={6}
-              placeholder="الساعات (3)"
-              value={newCourseCredits}
-              onChange={(e) => setNewCourseCredits(Number(e.target.value))}
-              className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-xs font-mono focus:ring-2 focus:ring-[#16958E] outline-none"
-            />
-
             <select
-              value={newCourseGrade}
-              onChange={(e) => setNewCourseGrade(Number(e.target.value))}
+              value={newCourseGradeLetter}
+              onChange={(e) => setNewCourseGradeLetter(e.target.value as GradeScaleEntry['letter'])}
               className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#071A3D] border border-[#E3EDF0] dark:border-[#16958E]/30 text-[#071A3D] dark:text-white text-xs focus:ring-2 focus:ring-[#16958E] outline-none"
             >
-              {GRADE_SCALE.map((g) => (
-                <option key={g.letter} value={g.point}>
-                  {g.letter} ({g.point})
+              {GPA_SCALE.map((g) => (
+                <option key={g.letter} value={g.letter}>
+                  {`\u2066${g.letter}\u2069 (${g.point.toFixed(2)}) — ${g.label}`}
                 </option>
               ))}
             </select>
@@ -219,18 +214,21 @@ export const GpaCalculatorModal: React.FC<GpaCalculatorModalProps> = ({ isOpen, 
 
           {courses.length === 0 ? (
             <div className="p-4 rounded-xl text-center text-xs text-slate-400 bg-slate-50 dark:bg-white/5 border border-dashed border-slate-200 dark:border-white/10">
-              لم تقم بإضافة مواد بعد. أدخل اسم المادة والساعات والتقدير بالأعلى واضغط إضافة.
+              لم تقم بإضافة مواد بعد. أدخل اسم المادة والتقدير بالأعلى واضغط إضافة.
             </div>
           ) : (
             courses.map((course) => (
               <div key={course.id} className="p-3 rounded-xl bg-[#BCEBFF]/15 dark:bg-[#071A3D]/40 border border-[#E3EDF0] dark:border-[#16958E]/20 flex items-center justify-between text-xs">
                 <div>
                   <span className="font-bold text-[#071A3D] dark:text-white block">{course.name}</span>
-                  <span className="text-slate-500">{course.credits} ساعات معتمدة</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="px-2.5 py-1 rounded-lg bg-[#16958E]/20 text-[#16958E] font-bold font-mono">
-                    {course.gradeLetter} ({course.gradePoint})
+                  <span
+                    dir="ltr"
+                    className="px-2.5 py-1 rounded-lg bg-[#16958E]/20 text-[#16958E] font-bold font-mono inline-flex items-center gap-1"
+                  >
+                    <span>{course.gradeLetter}</span>
+                    <span>({getRecalculatedGradePoint(course).toFixed(2)})</span>
                   </span>
                   <button onClick={() => handleDeleteCourse(course.id)} className="text-slate-400 hover:text-rose-600 cursor-pointer">
                     <Trash2 className="w-4 h-4" />
