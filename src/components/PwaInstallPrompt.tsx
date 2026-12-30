@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Download, X, CheckCircle2, Zap, WifiOff, Bell, Share2, PlusSquare, Sparkles, ExternalLink, GraduationCap, AlertCircle, HelpCircle, ChevronDown, ChevronUp, Smartphone } from 'lucide-react';
+import { Download, X, CheckCircle2, Zap, WifiOff, Share2, PlusSquare, Sparkles, GraduationCap, HelpCircle } from 'lucide-react';
 import { Modal } from './common/Modal';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -18,7 +18,6 @@ export const PwaInstallPrompt: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
-  const [isInIframe, setIsInIframe] = useState(false);
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const [showTroubleshootGuide, setShowTroubleshootGuide] = useState(false);
   const [installedSuccess, setInstalledSuccess] = useState(false);
@@ -37,11 +36,7 @@ export const PwaInstallPrompt: React.FC = () => {
       return;
     }
 
-    // 2. Detect if inside an iframe (like AI Studio preview)
-    const inIframe = window.self !== window.top;
-    setIsInIframe(inIframe);
-
-    // 3. Detect iOS Safari
+    // 2. Detect iOS Safari
     const userAgent = window.navigator.userAgent.toLowerCase();
     const isIOSDevice = /iphone|ipad|ipod/.test(userAgent) && !(window as any).MSStream;
     setIsIOS(isIOSDevice);
@@ -206,13 +201,11 @@ export const PwaInstallPrompt: React.FC = () => {
             {/* Header Content with Graduation Cap Logo */}
             <div className="text-center mt-2 mb-4">
               <div className="relative inline-block mb-3">
-                <div className="w-20 h-20 rounded-2xl bg-[#071A3D] text-white flex items-center justify-center mx-auto shadow-xl shadow-[#16958E]/30 border-2 border-[#16958E]/50 p-2">
-                  <img
-                    src="/pwa-192x192.png"
-                    alt="شعار قبعة التخرج"
-                    className="w-full h-full object-contain rounded-xl"
-                  />
-                </div>
+                <img
+                  src="/pwa-192x192.png"
+                  alt="شعار قبعة التخرج"
+                  className="w-20 h-20 object-contain rounded-2xl mx-auto"
+                />
                 <div className="absolute -bottom-1 -right-1 bg-[#16958E] text-white p-1 rounded-full border-2 border-white dark:border-[#071A3D]">
                   <Sparkles className="w-3.5 h-3.5 text-[#BCEBFF]" />
                 </div>
@@ -249,27 +242,6 @@ export const PwaInstallPrompt: React.FC = () => {
                     اضغط على قائمة المتصفح <strong>(⋮)</strong> ثم اختر <strong>"إضافة إلى الشاشة الرئيسية" (Add to Home screen)</strong> ليتم التثبيت فوراً وبدون أي انتظار!
                   </p>
                 </div>
-              </div>
-            )}
-
-            {/* Special alert if testing inside an iframe */}
-            {isInIframe && (
-              <div className="bg-[#BCEBFF]/25 dark:bg-[#0a2558]/70 rounded-2xl p-3.5 border border-[#16958E]/40 mb-4 text-xs text-right">
-                <div className="flex items-center gap-2 font-bold text-[#16958E] dark:text-[#BCEBFF] mb-1">
-                  <ExternalLink className="w-4 h-4 flex-shrink-0" />
-                  <span>لتثبيت التطبيق على هاتفك مباشرة:</span>
-                </div>
-                <p className="text-slate-600 dark:text-slate-200 text-[11px] leading-relaxed mb-2">
-                  نظراً لتصفحك من داخل نافذة العرض، اضغط على الزر بالأسفل لفتح الرابط مباشرة في متصفح هاتفك (Chrome) للتثبيت التلقائي فوراً!
-                </p>
-                <a
-                  href={window.location.href}
-                  target="_top"
-                  className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#071A3D] text-white font-bold text-xs hover:bg-[#16958E] transition-colors"
-                >
-                  <ExternalLink className="w-3.5 h-3.5 text-[#BCEBFF]" />
-                  <span>فتح الرابط المباشر للتثبيت الفوري</span>
-                </a>
               </div>
             )}
 
@@ -413,24 +385,6 @@ export const PwaInstallPrompt: React.FC = () => {
                     <span>تثبيت التطبيق الآن (Install) 🎓</span>
                   </>
                 )}
-              </button>
-
-              {/* Troubleshooting / Fast Alternative Install Button */}
-              {!showTroubleshootGuide && (
-                <button
-                  onClick={() => setShowTroubleshootGuide(true)}
-                  className="w-full py-2 px-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
-                >
-                  <HelpCircle className="w-3.5 h-3.5" />
-                  <span>هل علق الإشعار على Installing؟ اضغط هنا للحل الفوري ⚡</span>
-                </button>
-              )}
-
-              <button
-                onClick={handleDismiss}
-                className="w-full py-2.5 px-4 rounded-2xl bg-[#BCEBFF]/30 hover:bg-[#BCEBFF]/60 dark:bg-white/5 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 font-bold text-xs transition-colors"
-              >
-                المتابعة عبر المتصفح (لاحقاً)
               </button>
             </div>
 
