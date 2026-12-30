@@ -37,6 +37,17 @@ import {
   MobileNavItemConfig,
   sanitizeMobileNavConfig,
 } from '../config/navigationCatalog';
+import {
+  DEFAULT_FEATURED_CARD_ORDER,
+  DEFAULT_HOME_SECTION_ORDER,
+  DEFAULT_MEDIUM_CARD_ORDER,
+  FeaturedCardId,
+  HomeSectionId,
+  MediumCardId,
+  sanitizeFeaturedCardOrder,
+  sanitizeHomeSectionOrder,
+  sanitizeMediumCardOrder,
+} from '../config/visibilityRegistry';
 
 import {
   getAuth,
@@ -248,6 +259,25 @@ export interface SectionVisibility {
   contactFooter: boolean;
   pwaInstallPrompt: boolean;
   medicalDictionarySection: boolean;
+  journeySection?: boolean;
+  mcqSection?: boolean;
+  innovaSection?: boolean;
+  homeWelcomeHeader?: boolean;
+  homeFeaturedCards?: boolean;
+  homeJourneyCard?: boolean;
+  homeMcqCard?: boolean;
+  homeMediumCards?: boolean;
+  homeResourcesCard?: boolean;
+  homeVideosCard?: boolean;
+  homeArticlesCard?: boolean;
+  homeQuickToolsStrip?: boolean;
+  homeAcademicLevelCard?: boolean;
+  homeAnnouncementsCard?: boolean;
+  homeAdSlots?: boolean;
+  globalSearchButton?: boolean;
+  notificationsButton?: boolean;
+  downloadsButton?: boolean;
+  authButton?: boolean;
 }
 
 export interface ButtonConfig {
@@ -315,6 +345,9 @@ export interface SiteConfig {
   tickerTitle?: string;
   tickerInitialized?: boolean;
   mobileNavConfig?: MobileNavItemConfig[];
+  homeSectionOrder?: HomeSectionId[];
+  featuredCardOrder?: FeaturedCardId[];
+  mediumCardOrder?: MediumCardId[];
 }
 
 export const DEFAULT_TICKER_ITEMS: TickerItem[] = [
@@ -397,6 +430,25 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     contactFooter: true,
     pwaInstallPrompt: true,
     medicalDictionarySection: true,
+    journeySection: true,
+    mcqSection: true,
+    innovaSection: true,
+    homeWelcomeHeader: true,
+    homeFeaturedCards: true,
+    homeJourneyCard: true,
+    homeMcqCard: true,
+    homeMediumCards: true,
+    homeResourcesCard: true,
+    homeVideosCard: true,
+    homeArticlesCard: true,
+    homeQuickToolsStrip: true,
+    homeAcademicLevelCard: true,
+    homeAnnouncementsCard: true,
+    homeAdSlots: true,
+    globalSearchButton: true,
+    notificationsButton: true,
+    downloadsButton: true,
+    authButton: true,
   },
   buttons: [
     { id: 'btn-enter', label: 'دخول اللوحة', link: 'main', type: 'primary', visible: true },
@@ -405,6 +457,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     { id: 'btn-pomodoro', label: 'مؤقت التركيز', link: 'pomodoro', type: 'secondary', visible: true },
   ],
   mobileNavConfig: DEFAULT_MOBILE_NAV_CONFIG,
+  homeSectionOrder: DEFAULT_HOME_SECTION_ORDER,
+  featuredCardOrder: DEFAULT_FEATURED_CARD_ORDER,
+  mediumCardOrder: DEFAULT_MEDIUM_CARD_ORDER,
 };
 
 const SITE_CONFIG_DOC_ID = 'general';
@@ -556,6 +611,9 @@ DataSyncService.registerCollection<SiteConfig>({
       ...((raw as Partial<SiteConfig>).sectionVisibility || {}),
     },
     mobileNavConfig: sanitizeMobileNavConfig((raw as Partial<SiteConfig>).mobileNavConfig),
+    homeSectionOrder: sanitizeHomeSectionOrder((raw as Partial<SiteConfig>).homeSectionOrder),
+    featuredCardOrder: sanitizeFeaturedCardOrder((raw as Partial<SiteConfig>).featuredCardOrder),
+    mediumCardOrder: sanitizeMediumCardOrder((raw as Partial<SiteConfig>).mediumCardOrder),
   }),
 });
 
@@ -721,19 +779,58 @@ export class FirebaseService {
     try {
       const cached = await DataSyncService.loadCollection<SiteConfig>('site_config');
       const current = cached.data || getCachedSiteConfig();
+
+      const allowedKeys: Array<keyof SiteConfig> = [
+        'siteTitle', 'siteSubtitle', 'heroTitle', 'heroSubtitle', 'heroBadgeText',
+        'heroPrimaryBtnText', 'heroPrimaryBtnLink', 'telegramBotName', 'telegramBotLink',
+        'contactEmail', 'contactPhone', 'contactAddress', 'footerCopyright', 'footerAboutText',
+        'siteLogoUrl', 'heroBgUrl', 'primaryColor', 'seoTitle', 'seoDescription', 'seoKeywords',
+        'sectionVisibility', 'buttons', 'mobileNavConfig',
+        'homeSectionOrder', 'featuredCardOrder', 'mediumCardOrder',
+        'tickerSpeed', 'tickerTitle', 'tickerInitialized',
+      ];
+
+      const patch: Record<string, unknown> = {};
+      for (const key of allowedKeys) {
+        if (Object.prototype.hasOwnProperty.call(partialConfig, key) && partialConfig[key] !== undefined) {
+          if (key === 'sectionVisibility') {
+            patch.sectionVisibility = {
+              ...current.sectionVisibility,
+              ...(partialConfig.sectionVisibility || {}),
+            };
+          } else if (key === 'mobileNavConfig') {
+            patch.mobileNavConfig = sanitizeMobileNavConfig(partialConfig.mobileNavConfig).map((item, idx) => ({
+              position: idx + 1,
+              destinationId: item.destinationId,
+              label: item.label,
+              iconId: item.iconId,
+            }));
+          } else if (key === 'homeSectionOrder') {
+            patch.homeSectionOrder = sanitizeHomeSectionOrder(partialConfig.homeSectionOrder);
+          } else if (key === 'featuredCardOrder') {
+            patch.featuredCardOrder = sanitizeFeaturedCardOrder(partialConfig.featuredCardOrder);
+          } else if (key === 'mediumCardOrder') {
+            patch.mediumCardOrder = sanitizeMediumCardOrder(partialConfig.mediumCardOrder);
+          } else {
+            patch[key] = partialConfig[key];
+          }
+        }
+      }
+      patch.updatedAt = new Date().toISOString();
+
+      const docRef = doc(db, 'site_config', SITE_CONFIG_DOC_ID);
+      await setDoc(docRef, patch, { merge: true });
+
       const updated: SiteConfig = {
         ...current,
-        ...partialConfig,
+        ...(patch as Partial<SiteConfig>),
         sectionVisibility: {
           ...current.sectionVisibility,
-          ...(partialConfig.sectionVisibility || {})
-        }
+          ...((patch.sectionVisibility as Partial<SectionVisibility>) || {}),
+        },
       };
 
       const cleanUpdated = stripUndefinedFields(updated) as SiteConfig;
-      const docRef = doc(db, 'site_config', SITE_CONFIG_DOC_ID);
-      await setDoc(docRef, cleanUpdated, { merge: true });
-
       saveCachedSiteConfig(cleanUpdated);
       await DataSyncService.recordConfirmedMutation('site_config', {
         type: 'replace',

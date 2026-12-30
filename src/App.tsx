@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { ArrowRight, EyeOff } from 'lucide-react';
 import { ActivePage, AdSlotId, SubjectId } from './types';
 import { NotificationService } from './services/notifications';
 import {
@@ -33,6 +34,9 @@ import { ScheduleSection } from './components/ScheduleSection';
 import { StudyResourcesSection } from './components/StudyResourcesSection';
 import { GpaCalculatorModal } from './components/GpaCalculatorModal';
 import { PomodoroTimerModal } from './components/PomodoroTimerModal';
+import { GpaCalculatorPage } from './components/GpaCalculatorPage';
+import { FocusTimerPage } from './components/FocusTimerPage';
+import { isPageVisible } from './config/visibilityRegistry';
 import { PwaInstallPrompt } from './components/PwaInstallPrompt';
 import { AdminLoginModal } from './components/admin/AdminLoginModal';
 import { AdminDashboardLayout } from './components/admin/AdminDashboardLayout';
@@ -535,6 +539,8 @@ export default function App() {
   );
 
   const handleOpenGpa = useCallback(() => {
+    const currentVis = siteConfig.sectionVisibility || DEFAULT_SITE_CONFIG.sectionVisibility;
+    if (currentVis.gpaCalculator === false) return;
     setIsGpaOpen(true);
     const current = currentNavRef.current;
     navigateTo(current.page, {
@@ -544,7 +550,7 @@ export default function App() {
       modal: 'gpa',
       preserveScroll: true,
     });
-  }, [navigateTo]);
+  }, [navigateTo, siteConfig.sectionVisibility]);
 
   const handleCloseGpa = useCallback(() => {
     setIsGpaOpen(false);
@@ -561,6 +567,8 @@ export default function App() {
   }, [navigateTo]);
 
   const handleOpenPomodoro = useCallback(() => {
+    const currentVis = siteConfig.sectionVisibility || DEFAULT_SITE_CONFIG.sectionVisibility;
+    if (currentVis.pomodoroTimer === false) return;
     setIsPomodoroOpen(true);
     const current = currentNavRef.current;
     navigateTo(current.page, {
@@ -570,7 +578,7 @@ export default function App() {
       modal: 'pomodoro',
       preserveScroll: true,
     });
-  }, [navigateTo]);
+  }, [navigateTo, siteConfig.sectionVisibility]);
 
   const handleClosePomodoro = useCallback(() => {
     setIsPomodoroOpen(false);
@@ -644,12 +652,15 @@ export default function App() {
   // 3. Public Web App view (No admin links visible to visitors)
   const vis = siteConfig.sectionVisibility || DEFAULT_SITE_CONFIG.sectionVisibility;
 
+  const currentPageAllowed = isPageVisible(activePage, vis);
+
   const topAdSlotId: AdSlotId | null = (() => {
+    if (!currentPageAllowed) return null;
     switch (activePage) {
       case 'landing':
         return vis.heroSection !== false ? 'landing_top' : null;
       case 'main':
-        return 'home_top';
+        return vis.homeAdSlots !== false ? 'home_top' : null;
       case 'college':
         return vis.collegeInfoSection !== false ? 'college_top' : null;
       case 'subjects':
@@ -661,13 +672,13 @@ export default function App() {
       case 'schedule':
         return vis.scheduleSection !== false ? 'schedule_top' : null;
       case 'articles':
-        return 'articles_top';
+        return vis.articlesSection !== false ? 'articles_top' : null;
       case 'dictionary':
         return vis.medicalDictionarySection !== false ? 'dictionary_top' : null;
       case 'videos':
-        return 'videos_top';
+        return vis.videosSection !== false ? 'videos_top' : null;
       case 'innova':
-        return 'innova_top';
+        return vis.innovaSection !== false ? 'innova_top' : null;
       default:
         return null;
     }
@@ -755,146 +766,177 @@ export default function App() {
 
       {/* Main Content Render */}
       <main className="flex-1">
-        {activePage === 'landing' && (
-          <LandingHero
-            onEnter={() => handleNavigate('main')}
-            onOpenInnova={() => handleNavigate('innova')}
-            siteConfig={siteConfig}
-          />
-        )}
+        {!currentPageAllowed && activePage !== 'landing' ? (
+          <div className="max-w-lg mx-auto px-4 py-16 text-center">
+            <div className="app-card p-8 space-y-4">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#F1F6F8] text-[#5C6F7E] flex items-center justify-center">
+                <EyeOff className="w-7 h-7" />
+              </div>
+              <h1 className="text-lg font-black text-[#071A3D]">
+                هذا القسم غير متاح حالياً
+              </h1>
+              <p className="text-xs sm:text-sm text-[#5C6F7E] leading-relaxed">
+                تم إخفاء هذه الصفحة مؤقتاً من قبل إدارة المنصة. يمكنك العودة إلى الصفحة الرئيسية ومتابعة بقية الخدمات المتاحة.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigateTo('main', { replace: true })}
+                className="h-11 px-6 rounded-xl bg-[#071A3D] hover:bg-[#16958E] text-white text-xs font-extrabold inline-flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <ArrowRight className="w-4 h-4" />
+                <span>العودة للرئيسية</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {(activePage === 'landing' && vis.heroSection === false) || activePage === 'main' ? (
+              <MainDashboard
+                onNavigate={(p) => handleNavigate(p)}
+                lectureCount={lectures.length}
+                upcomingCount={upcomingCount}
+                lectures={lectures}
+                siteConfig={siteConfig}
+              />
+            ) : null}
 
-        {activePage === 'main' && (
-          <MainDashboard
-            onNavigate={(p) => handleNavigate(p)}
-            lectureCount={lectures.length}
-            upcomingCount={upcomingCount}
-            lectures={lectures}
-          />
-        )}
+            {activePage === 'college' && vis.collegeInfoSection !== false && (
+              <CollegeInfoSection
+                onBack={() => goBackInHistory('main')}
+                onNavigateToSubjects={() => handleNavigate('subjects')}
+              />
+            )}
 
-        {activePage === 'college' && vis.collegeInfoSection !== false && (
-          <CollegeInfoSection
-            onBack={() => goBackInHistory('main')}
-            onNavigateToSubjects={() => handleNavigate('subjects')}
-          />
-        )}
+            {(activePage === 'subjects' || activePage === 'subject-detail') &&
+              vis.subjectsSection !== false && (
+                <SubjectsSection
+                  onBack={() => goBackInHistory('main')}
+                  initialSelectedId={selectedSubjectId}
+                  onSelectSubject={(subId) => navigateTo('subject-detail', { subjectId: subId })}
+                  onBackFromSubject={() => {
+                    if (currentNavRef.current.index > 0) {
+                      window.history.back();
+                    } else {
+                      navigateTo('subjects', { subjectId: undefined });
+                    }
+                  }}
+                />
+              )}
 
-        {(activePage === 'subjects' || activePage === 'subject-detail') &&
-          vis.subjectsSection !== false && (
-            <SubjectsSection
-              onBack={() => goBackInHistory('main')}
-              initialSelectedId={selectedSubjectId}
-              onSelectSubject={(subId) => navigateTo('subject-detail', { subjectId: subId })}
-              onBackFromSubject={() => {
-                if (currentNavRef.current.index > 0) {
-                  window.history.back();
-                } else {
-                  navigateTo('subjects', { subjectId: undefined });
+            {activePage === 'schedule' && vis.scheduleSection !== false && (
+              <ScheduleSection
+                onBack={() => goBackInHistory('main')}
+                openAddModalInitially={openScheduleAddModal}
+                onConsumeInitialModal={() => setOpenScheduleAddModal(false)}
+              />
+            )}
+
+            {activePage === 'resources' && vis.resourcesSection !== false && (
+              <StudyResourcesSection
+                onBack={() => goBackInHistory('main')}
+                onNavigateToSubject={(subId) =>
+                  navigateTo('subject-detail', { subjectId: subId as SubjectId })
                 }
-              }}
-            />
-          )}
+              />
+            )}
 
-        {activePage === 'schedule' && vis.scheduleSection !== false && (
-          <ScheduleSection
-            onBack={() => goBackInHistory('main')}
-            openAddModalInitially={openScheduleAddModal}
-            onConsumeInitialModal={() => setOpenScheduleAddModal(false)}
-          />
-        )}
+            {activePage === 'articles' && vis.articlesSection !== false && (
+              <ArticlesSection
+                onBack={() => goBackInHistory('main')}
+                selectedArticleId={activeArticleId}
+                onSelectArticle={(artId) =>
+                  navigateTo('articles', { articleId: artId, preserveScroll: true })
+                }
+                onCloseArticle={() => {
+                  if (currentNavRef.current.index > 0 && currentNavRef.current.articleId) {
+                    window.history.back();
+                  } else {
+                    navigateTo('articles', { articleId: undefined, replace: true, preserveScroll: true });
+                  }
+                }}
+              />
+            )}
 
-        {activePage === 'resources' && vis.resourcesSection !== false && (
-          <StudyResourcesSection
-            onBack={() => goBackInHistory('main')}
-            onNavigateToSubject={(subId) =>
-              navigateTo('subject-detail', { subjectId: subId as SubjectId })
-            }
-          />
-        )}
+            {activePage === 'videos' && vis.videosSection !== false && (
+              <VideoLibrarySection
+                onBack={() => goBackInHistory('main')}
+                selectedVideoId={activeVideoId}
+                onSelectVideo={(vidId) =>
+                  navigateTo('videos', { videoId: vidId, preserveScroll: true })
+                }
+                onCloseVideo={() => {
+                  if (currentNavRef.current.index > 0 && currentNavRef.current.videoId) {
+                    window.history.back();
+                  } else {
+                    navigateTo('videos', { videoId: undefined, replace: true, preserveScroll: true });
+                  }
+                }}
+              />
+            )}
 
-        {activePage === 'articles' && (
-          <ArticlesSection
-            onBack={() => goBackInHistory('main')}
-            selectedArticleId={activeArticleId}
-            onSelectArticle={(artId) =>
-              navigateTo('articles', { articleId: artId, preserveScroll: true })
-            }
-            onCloseArticle={() => {
-              if (currentNavRef.current.index > 0 && currentNavRef.current.articleId) {
-                window.history.back();
-              } else {
-                navigateTo('articles', { articleId: undefined, replace: true, preserveScroll: true });
-              }
-            }}
-          />
-        )}
+            {activePage === 'dictionary' && vis.medicalDictionarySection !== false && (
+              <MedicalDictionarySection
+                onBack={() => goBackInHistory('main')}
+                selectedTermId={activeTermId}
+                onSelectTerm={(termId) =>
+                  navigateTo('dictionary', { termId, preserveScroll: true })
+                }
+                onCloseTerm={() => {
+                  if (currentNavRef.current.index > 0 && currentNavRef.current.termId) {
+                    window.history.back();
+                  } else {
+                    navigateTo('dictionary', { termId: undefined, replace: true, preserveScroll: true });
+                  }
+                }}
+              />
+            )}
 
-        {activePage === 'videos' && (
-          <VideoLibrarySection
-            onBack={() => goBackInHistory('main')}
-            selectedVideoId={activeVideoId}
-            onSelectVideo={(vidId) =>
-              navigateTo('videos', { videoId: vidId, preserveScroll: true })
-            }
-            onCloseVideo={() => {
-              if (currentNavRef.current.index > 0 && currentNavRef.current.videoId) {
-                window.history.back();
-              } else {
-                navigateTo('videos', { videoId: undefined, replace: true, preserveScroll: true });
-              }
-            }}
-          />
-        )}
+            {activePage === 'innova' && vis.innovaSection !== false && (
+              <InnovaAssociationSection
+                onBack={() => goBackInHistory('main')}
+                selectedContentId={activeInnovaContentId}
+                onSelectContent={(contentId) =>
+                  navigateTo('innova', { innovaContentId: contentId, preserveScroll: true })
+                }
+                onCloseContent={() => {
+                  if (currentNavRef.current.index > 0 && currentNavRef.current.innovaContentId) {
+                    window.history.back();
+                  } else {
+                    navigateTo('innova', { innovaContentId: undefined, replace: true, preserveScroll: true });
+                  }
+                }}
+              />
+            )}
 
-        {activePage === 'dictionary' && vis.medicalDictionarySection !== false && (
-          <MedicalDictionarySection
-            onBack={() => goBackInHistory('main')}
-            selectedTermId={activeTermId}
-            onSelectTerm={(termId) =>
-              navigateTo('dictionary', { termId, preserveScroll: true })
-            }
-              onCloseTerm={() => {
-              if (currentNavRef.current.index > 0 && currentNavRef.current.termId) {
-                window.history.back();
-              } else {
-                navigateTo('dictionary', { termId: undefined, replace: true, preserveScroll: true });
-              }
-            }}
-          />
-        )}
+            {activePage === 'mcq' && vis.mcqSection !== false && (
+              <McqBankSection onBack={() => goBackInHistory('main')} />
+            )}
 
-        {activePage === 'innova' && (
-          <InnovaAssociationSection
-            onBack={() => goBackInHistory('main')}
-            selectedContentId={activeInnovaContentId}
-            onSelectContent={(contentId) =>
-              navigateTo('innova', { innovaContentId: contentId, preserveScroll: true })
-            }
-            onCloseContent={() => {
-              if (currentNavRef.current.index > 0 && currentNavRef.current.innovaContentId) {
-                window.history.back();
-              } else {
-                navigateTo('innova', { innovaContentId: undefined, replace: true, preserveScroll: true });
-              }
-            }}
-          />
-        )}
+            {activePage === 'journey' && vis.journeySection !== false && (
+              <DaleelakJourneySection
+                onBackToPlatform={() => goBackInHistory('main')}
+                onRequestSignIn={() => openAuthModal('login')}
+              />
+            )}
 
-        {activePage === 'mcq' && (
-          <McqBankSection onBack={() => goBackInHistory('main')} />
-        )}
+            {activePage === 'gpa' && vis.gpaCalculator !== false && (
+              <GpaCalculatorPage onBack={() => goBackInHistory('main')} />
+            )}
 
-        {activePage === 'journey' && (
-          <DaleelakJourneySection
-            onBackToPlatform={() => goBackInHistory('main')}
-            onRequestSignIn={() => openAuthModal('login')}
-          />
+            {activePage === 'pomodoro' && vis.pomodoroTimer !== false && (
+              <FocusTimerPage onBack={() => goBackInHistory('main')} />
+            )}
+          </>
         )}
       </main>
 
       {/* Footer */}
       {vis.contactFooter !== false && (
-        <Footer onNavigate={(p) => handleNavigate(p)} />
+        <Footer
+          onNavigate={(p) => handleNavigate(p)}
+          sectionVisibility={vis}
+          telegramBotLink={siteConfig.telegramBotLink}
+        />
       )}
     </AppShell>
 

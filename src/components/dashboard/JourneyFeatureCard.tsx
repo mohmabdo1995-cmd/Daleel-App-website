@@ -9,6 +9,7 @@ interface JourneyFeatureCardProps {
   streakDays: number;
   achievementsCount: number;
   onOpenJourney: () => void;
+  className?: string;
 }
 
 interface JourneyStatisticsColumnProps {
@@ -128,6 +129,7 @@ export const JourneyFeatureCard: React.FC<JourneyFeatureCardProps> = ({
   streakDays,
   achievementsCount,
   onOpenJourney,
+  className = 'lg:col-span-7',
 }) => {
   return (
     <div
@@ -140,7 +142,7 @@ export const JourneyFeatureCard: React.FC<JourneyFeatureCardProps> = ({
           onOpenJourney();
         }
       }}
-      className="lg:col-span-7 group relative rounded-3xl bg-[#DBF2EE] border border-[#BFE5DF] p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-5 transition-all hover:shadow-md hover:border-[#16958E]/50 cursor-pointer"
+      className={`${className} group relative rounded-3xl bg-[#DBF2EE] border border-[#BFE5DF] p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-5 transition-all hover:shadow-md hover:border-[#16958E]/50 cursor-pointer`}
     >
       {/* Top Area: Header, Description, Progress Bar, and Primary CTA */}
       <div className="space-y-3 text-right">

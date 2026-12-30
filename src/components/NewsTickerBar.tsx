@@ -81,6 +81,7 @@ export const NewsTickerBar: React.FC<NewsTickerBarProps> = ({ siteConfig, onNavi
 
     const normalized = link.replace(/^[/#]+/, '').toLowerCase();
     if (normalized === 'telegram') {
+      if (siteConfig.sectionVisibility?.telegramCard === false) return;
       const telegramUrl = siteConfig.telegramBotLink || 'http://t.me/Daleelak_AlJamaei_bot';
       window.open(telegramUrl, '_blank', 'noopener,noreferrer');
       return;
@@ -96,6 +97,10 @@ export const NewsTickerBar: React.FC<NewsTickerBarProps> = ({ siteConfig, onNavi
         'resources',
         'articles',
         'videos',
+        'dictionary',
+        'innova',
+        'mcq',
+        'journey',
         'gpa',
         'pomodoro'
       ];

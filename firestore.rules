@@ -211,7 +211,8 @@ service cloud.firestore {
           'gpa', 'pomodoro', 'account'
         ] &&
         isValidString(item.label, 1, 24) &&
-        isValidString(item.iconId, 1, 40);
+        isValidString(item.iconId, 1, 40) &&
+        item.iconId.matches('^[a-z0-9\\-]+$');
     }
 
     function isValidMobileNavConfig(cfg) {
@@ -224,17 +225,23 @@ service cloud.firestore {
         isValidMobileNavItem(cfg[4]);
     }
 
-    function isValidSiteConfigGeneral(data) {
-      return data is map &&
-        data.keys().size() >= 1 &&
-        data.keys().hasOnly([
-          'siteTitle', 'siteSubtitle', 'heroTitle', 'heroSubtitle', 'heroBadgeText',
-          'heroPrimaryBtnText', 'heroPrimaryBtnLink', 'telegramBotName', 'telegramBotLink',
-          'contactEmail', 'contactPhone', 'contactAddress', 'footerCopyright', 'footerAboutText',
-          'siteLogoUrl', 'heroBgUrl', 'primaryColor', 'seoTitle', 'seoDescription', 'seoKeywords',
-          'sectionVisibility', 'buttons', 'mobileNavConfig', 'tickerSpeed', 'tickerTitle', 'tickerInitialized', 'updatedAt'
-        ]) &&
-        (!('siteTitle' in data) || isValidString(data.siteTitle, 0, 200)) &&
+    function isValidHomeSectionOrder(arr) {
+      return arr is list && arr.size() >= 1 && arr.size() <= 7 &&
+        arr.hasOnly(['welcome', 'featured', 'ad_mid_1', 'medium_cards', 'quick_tools', 'level_and_announcements', 'ad_mid_2']);
+    }
+
+    function isValidFeaturedCardOrder(arr) {
+      return arr is list && arr.size() >= 1 && arr.size() <= 2 &&
+        arr.hasOnly(['journey', 'mcq']);
+    }
+
+    function isValidMediumCardOrder(arr) {
+      return arr is list && arr.size() >= 1 && arr.size() <= 3 &&
+        arr.hasOnly(['resources', 'videos', 'articles']);
+    }
+
+    function isValidSiteConfigGeneralFields(data) {
+      return (!('siteTitle' in data) || isValidString(data.siteTitle, 0, 200)) &&
         (!('siteSubtitle' in data) || isValidString(data.siteSubtitle, 0, 300)) &&
         (!('heroTitle' in data) || isValidString(data.heroTitle, 0, 300)) &&
         (!('heroSubtitle' in data) || isValidString(data.heroSubtitle, 0, 1000)) &&
@@ -254,13 +261,76 @@ service cloud.firestore {
         (!('seoTitle' in data) || isValidString(data.seoTitle, 0, 200)) &&
         (!('seoDescription' in data) || isValidString(data.seoDescription, 0, 500)) &&
         (!('seoKeywords' in data) || isValidString(data.seoKeywords, 0, 500)) &&
-        (!('sectionVisibility' in data) || data.sectionVisibility is map) &&
+        (!('sectionVisibility' in data) || (data.sectionVisibility is map && data.sectionVisibility.size() <= 60)) &&
         (!('buttons' in data) || (data.buttons is list && data.buttons.size() <= 20)) &&
         (!('mobileNavConfig' in data) || isValidMobileNavConfig(data.mobileNavConfig)) &&
+        (!('homeSectionOrder' in data) || isValidHomeSectionOrder(data.homeSectionOrder)) &&
+        (!('featuredCardOrder' in data) || isValidFeaturedCardOrder(data.featuredCardOrder)) &&
+        (!('mediumCardOrder' in data) || isValidMediumCardOrder(data.mediumCardOrder)) &&
         (!('tickerSpeed' in data) || data.tickerSpeed in ['slow', 'normal', 'fast']) &&
         (!('tickerTitle' in data) || isValidString(data.tickerTitle, 0, 150)) &&
         (!('tickerInitialized' in data) || data.tickerInitialized is bool) &&
         (!('updatedAt' in data) || isValidString(data.updatedAt, 0, 50));
+    }
+
+    function isValidSiteConfigGeneral(data) {
+      return data is map &&
+        data.keys().size() >= 1 &&
+        data.keys().hasOnly([
+          'siteTitle', 'siteSubtitle', 'heroTitle', 'heroSubtitle', 'heroBadgeText',
+          'heroPrimaryBtnText', 'heroPrimaryBtnLink', 'telegramBotName', 'telegramBotLink',
+          'contactEmail', 'contactPhone', 'contactAddress', 'footerCopyright', 'footerAboutText',
+          'siteLogoUrl', 'heroBgUrl', 'primaryColor', 'seoTitle', 'seoDescription', 'seoKeywords',
+          'sectionVisibility', 'buttons', 'mobileNavConfig',
+          'homeSectionOrder', 'featuredCardOrder', 'mediumCardOrder',
+          'tickerSpeed', 'tickerTitle', 'tickerInitialized', 'updatedAt'
+        ]) &&
+        isValidSiteConfigGeneralFields(data);
+    }
+
+    function isValidSiteConfigGeneralUpdate(data, oldData) {
+      let changed = data.diff(oldData).affectedKeys();
+      return data is map &&
+        changed.size() >= 1 &&
+        changed.hasOnly([
+          'siteTitle', 'siteSubtitle', 'heroTitle', 'heroSubtitle', 'heroBadgeText',
+          'heroPrimaryBtnText', 'heroPrimaryBtnLink', 'telegramBotName', 'telegramBotLink',
+          'contactEmail', 'contactPhone', 'contactAddress', 'footerCopyright', 'footerAboutText',
+          'siteLogoUrl', 'heroBgUrl', 'primaryColor', 'seoTitle', 'seoDescription', 'seoKeywords',
+          'sectionVisibility', 'buttons', 'mobileNavConfig',
+          'homeSectionOrder', 'featuredCardOrder', 'mediumCardOrder',
+          'tickerSpeed', 'tickerTitle', 'tickerInitialized', 'updatedAt'
+        ]) &&
+        (!('siteTitle' in changed) || isValidString(data.siteTitle, 0, 200)) &&
+        (!('siteSubtitle' in changed) || isValidString(data.siteSubtitle, 0, 300)) &&
+        (!('heroTitle' in changed) || isValidString(data.heroTitle, 0, 300)) &&
+        (!('heroSubtitle' in changed) || isValidString(data.heroSubtitle, 0, 1000)) &&
+        (!('heroBadgeText' in changed) || isValidString(data.heroBadgeText, 0, 200)) &&
+        (!('heroPrimaryBtnText' in changed) || isValidString(data.heroPrimaryBtnText, 0, 100)) &&
+        (!('heroPrimaryBtnLink' in changed) || isValidString(data.heroPrimaryBtnLink, 0, 500)) &&
+        (!('telegramBotName' in changed) || isValidString(data.telegramBotName, 0, 150)) &&
+        (!('telegramBotLink' in changed) || isValidString(data.telegramBotLink, 0, 500)) &&
+        (!('contactEmail' in changed) || isValidString(data.contactEmail, 0, 254)) &&
+        (!('contactPhone' in changed) || isValidString(data.contactPhone, 0, 60)) &&
+        (!('contactAddress' in changed) || isValidString(data.contactAddress, 0, 300)) &&
+        (!('footerCopyright' in changed) || isValidString(data.footerCopyright, 0, 500)) &&
+        (!('footerAboutText' in changed) || isValidString(data.footerAboutText, 0, 2000)) &&
+        (!('siteLogoUrl' in changed) || isValidNonBlobUrl(data.siteLogoUrl, 0, 2000)) &&
+        (!('heroBgUrl' in changed) || isValidNonBlobUrl(data.heroBgUrl, 0, 2000)) &&
+        (!('primaryColor' in changed) || isValidString(data.primaryColor, 0, 40)) &&
+        (!('seoTitle' in changed) || isValidString(data.seoTitle, 0, 200)) &&
+        (!('seoDescription' in changed) || isValidString(data.seoDescription, 0, 500)) &&
+        (!('seoKeywords' in changed) || isValidString(data.seoKeywords, 0, 500)) &&
+        (!('sectionVisibility' in changed) || (data.sectionVisibility is map && data.sectionVisibility.size() <= 60)) &&
+        (!('buttons' in changed) || (data.buttons is list && data.buttons.size() <= 20)) &&
+        (!('mobileNavConfig' in changed) || isValidMobileNavConfig(data.mobileNavConfig)) &&
+        (!('homeSectionOrder' in changed) || isValidHomeSectionOrder(data.homeSectionOrder)) &&
+        (!('featuredCardOrder' in changed) || isValidFeaturedCardOrder(data.featuredCardOrder)) &&
+        (!('mediumCardOrder' in changed) || isValidMediumCardOrder(data.mediumCardOrder)) &&
+        (!('tickerSpeed' in changed) || data.tickerSpeed in ['slow', 'normal', 'fast']) &&
+        (!('tickerTitle' in changed) || isValidString(data.tickerTitle, 0, 150)) &&
+        (!('tickerInitialized' in changed) || data.tickerInitialized is bool) &&
+        (!('updatedAt' in changed) || isValidString(data.updatedAt, 0, 50));
     }
 
     function isValidSyncManifest(data) {
@@ -673,8 +743,12 @@ service cloud.firestore {
     match /site_config/{configId} {
       allow get: if isValidId(configId);
       allow list: if true;
-      allow create, update: if isValidId(configId) && isAdmin() && (
+      allow create: if isValidId(configId) && isAdmin() && (
         (configId == 'general' && isValidSiteConfigGeneral(incoming())) ||
+        (configId == 'sync_manifest' && isValidSyncManifest(incoming()))
+      );
+      allow update: if isValidId(configId) && isAdmin() && (
+        (configId == 'general' && isValidSiteConfigGeneralUpdate(incoming(), existing())) ||
         (configId == 'sync_manifest' && isValidSyncManifest(incoming()))
       );
       allow delete: if isValidId(configId) && isAdmin();

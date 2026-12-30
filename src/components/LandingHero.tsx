@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { ActivePage } from '../types';
 import { SiteConfig, DEFAULT_SITE_CONFIG } from '../services/firebase';
+import { isPageVisible } from '../config/visibilityRegistry';
 import { APP_ILLUSTRATIONS } from '../assets/illustrations';
 
 interface LandingHeroProps {
@@ -49,6 +50,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       href: siteConfig.telegramBotLink || 'http://t.me/Daleelak_AlJamaei_bot',
       iconBg: 'bg-[#E0EEFC]',
       iconColor: 'text-[#15568E]',
+      visible: vis.telegramCard !== false,
     },
     {
       id: 'academic',
@@ -58,6 +60,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       onClick: () => navigateOrEnter('college'),
       iconBg: 'bg-[#DBF2EE]',
       iconColor: 'text-[#0E6D68]',
+      visible: isPageVisible('college', vis),
     },
     {
       id: 'schedule',
@@ -67,6 +70,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       onClick: () => navigateOrEnter('schedule'),
       iconBg: 'bg-[#EBE7FC]',
       iconColor: 'text-[#4D3B9E]',
+      visible: isPageVisible('schedule', vis),
     },
     {
       id: 'notifications',
@@ -76,8 +80,9 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       onClick: handleInstallPwa,
       iconBg: 'bg-[#FDE9E4]',
       iconColor: 'text-[#A84332]',
+      visible: vis.pwaInstallPrompt !== false,
     },
-  ];
+  ].filter((opt) => opt.visible);
 
   return (
     <div
@@ -146,37 +151,44 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </button>
 
               {/* 2 & 3. Secondary Primary Actions */}
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleInstallPwa}
-                  className="h-11 px-3 rounded-2xl bg-[#071A3D] hover:bg-[#0e2a5c] text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors active:scale-[0.99] cursor-pointer"
-                >
-                  <Download className="w-4 h-4 text-[#BCEBFF] flex-shrink-0" />
-                  <span className="truncate">تثبيت التطبيق</span>
-                </button>
+              {(vis.pwaInstallPrompt !== false || isPageVisible('innova', vis)) && (
+                <div className={`grid gap-2.5 ${vis.pwaInstallPrompt !== false && isPageVisible('innova', vis) ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                  {vis.pwaInstallPrompt !== false && (
+                    <button
+                      type="button"
+                      onClick={handleInstallPwa}
+                      className="h-11 px-3 rounded-2xl bg-[#071A3D] hover:bg-[#0e2a5c] text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors active:scale-[0.99] cursor-pointer"
+                    >
+                      <Download className="w-4 h-4 text-[#BCEBFF] flex-shrink-0" />
+                      <span className="truncate">تثبيت التطبيق</span>
+                    </button>
+                  )}
 
-                <button
-                  type="button"
-                  onClick={() => (onOpenInnova ? onOpenInnova() : navigateOrEnter('innova'))}
-                  className="h-11 px-3 rounded-2xl bg-[#F0F7F7] hover:bg-[#DBF2EE] text-[#071A3D] border border-[#CDE6E4] text-xs font-extrabold flex items-center justify-center gap-2 transition-colors active:scale-[0.99] cursor-pointer"
-                >
-                  <img
-                    src="/assets/innova-logo.svg"
-                    alt=""
-                    aria-hidden="true"
-                    className="w-5 h-5 object-contain flex-shrink-0"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                  <span className="truncate">جمعية إنوفا</span>
-                </button>
-              </div>
+                  {isPageVisible('innova', vis) && (
+                    <button
+                      type="button"
+                      onClick={() => (onOpenInnova ? onOpenInnova() : navigateOrEnter('innova'))}
+                      className="h-11 px-3 rounded-2xl bg-[#F0F7F7] hover:bg-[#DBF2EE] text-[#071A3D] border border-[#CDE6E4] text-xs font-extrabold flex items-center justify-center gap-2 transition-colors active:scale-[0.99] cursor-pointer"
+                    >
+                      <img
+                        src="/assets/innova-logo.svg"
+                        alt=""
+                        aria-hidden="true"
+                        className="w-5 h-5 object-contain flex-shrink-0"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                      <span className="truncate">جمعية إنوفا</span>
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
           {/* 4 Preserved Original Splash Screen Options */}
+          {originalFourOptions.length > 0 && (
           <div className="w-full max-w-md mx-auto pt-4 border-t border-[#EEF4F6]">
             <p className="text-[11px] font-bold text-slate-400 text-center mb-3">
               خيارات سريعة من المنصة
@@ -230,6 +242,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               })}
             </div>
           </div>
+          )}
 
           {/* Quiet Footer Note */}
           <div className="flex items-center justify-center gap-1.5 text-[10px] font-semibold text-slate-400 lg:hidden">

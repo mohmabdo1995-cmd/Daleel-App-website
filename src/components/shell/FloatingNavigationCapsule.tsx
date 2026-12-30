@@ -23,6 +23,19 @@ interface FloatingNavigationCapsuleProps {
  * fixed viewport positioning across any page or scroll position.
  */
 export const FloatingNavigationCapsule: React.FC<FloatingNavigationCapsuleProps> = ({ items }) => {
+  if (!items || items.length === 0) return null;
+
+  const gridColsClass =
+    items.length === 1
+      ? 'grid-cols-1'
+      : items.length === 2
+      ? 'grid-cols-2'
+      : items.length === 3
+      ? 'grid-cols-3'
+      : items.length === 4
+      ? 'grid-cols-4'
+      : 'grid-cols-5';
+
   const capsuleContent = (
     <div
       dir="rtl"
@@ -36,7 +49,7 @@ export const FloatingNavigationCapsule: React.FC<FloatingNavigationCapsuleProps>
     >
       <nav
         aria-label="شريط التنقل السفلي العائم"
-        className="pointer-events-auto w-full max-w-[440px] bg-white/95 backdrop-blur-md border border-[#E1ECEF] rounded-[2rem] shadow-[0_10px_32px_rgba(7,26,61,0.13),0_2px_8px_rgba(22,149,142,0.06)] grid grid-cols-5 items-center gap-0.5 px-1.5 py-1.5"
+        className={`pointer-events-auto w-full max-w-[440px] bg-white/95 backdrop-blur-md border border-[#E1ECEF] rounded-[2rem] shadow-[0_10px_32px_rgba(7,26,61,0.13),0_2px_8px_rgba(22,149,142,0.06)] grid ${gridColsClass} items-center gap-0.5 px-1.5 py-1.5`}
       >
         {items.map((item) => {
           const Icon = getNavIconComponent(item.iconId);

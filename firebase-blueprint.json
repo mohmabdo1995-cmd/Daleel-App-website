@@ -62,6 +62,18 @@
           "type": "array",
           "description": "Admin-configurable 5-position floating mobile bottom navigation capsule items (position, destinationId, label, iconId)"
         },
+        "homeSectionOrder": {
+          "type": "array",
+          "description": "Admin-configurable order of home page sections"
+        },
+        "featuredCardOrder": {
+          "type": "array",
+          "description": "Admin-configurable order of the two featured home cards (journey, mcq)"
+        },
+        "mediumCardOrder": {
+          "type": "array",
+          "description": "Admin-configurable order of the three medium home cards (resources, videos, articles)"
+        },
         "schemaVersion": { "type": "number", "description": "Manifest schema version when docId is sync_manifest" },
         "updatedAt": { "type": "string", "maxLength": 50, "description": "Last update ISO timestamp" },
         "versions": { "type": "object", "description": "Per-collection incremental version numbers for Smart Cache delta sync" },

@@ -38,6 +38,7 @@ import {
   getNavIconComponent,
   sanitizeMobileNavConfig,
 } from '../../config/navigationCatalog';
+import { isDestinationVisible, isPageVisible } from '../../config/visibilityRegistry';
 import {
   FloatingNavigationCapsule,
   ResolvedCapsuleNavItem,
@@ -158,28 +159,28 @@ export const AppShell: React.FC<AppShellProps> = ({
   const destinations: NavDestination[] = useMemo(
     () => [
       { id: 'main', label: 'الرئيسية', icon: Home, page: 'main', visible: true, group: 'primary' },
-      { id: 'journey', label: 'رحلتك في الطب', icon: Compass, page: 'journey', visible: true, group: 'primary' },
-      { id: 'mcq', label: 'بنك الأسئلة', icon: ClipboardCheck, page: 'mcq', visible: true, group: 'primary' },
+      { id: 'journey', label: 'رحلتك في الطب', icon: Compass, page: 'journey', visible: sectionVisibility.journeySection !== false, group: 'primary' },
+      { id: 'mcq', label: 'بنك الأسئلة', icon: ClipboardCheck, page: 'mcq', visible: sectionVisibility.mcqSection !== false, group: 'primary' },
       { id: 'schedule', label: 'الجدول الدراسي', icon: Calendar, page: 'schedule', visible: sectionVisibility.scheduleSection !== false, group: 'primary' },
       { id: 'subjects', label: 'المواد الدراسية', icon: BookOpen, page: 'subjects', visible: sectionVisibility.subjectsSection !== false, group: 'academic' },
       { id: 'resources', label: 'المصادر والمكتبة', icon: FolderOpen, page: 'resources', visible: sectionVisibility.resourcesSection !== false, group: 'academic' },
-      { id: 'videos', label: 'المكتبة المرئية', icon: Video, page: 'videos', visible: true, group: 'academic' },
+      { id: 'videos', label: 'المكتبة المرئية', icon: Video, page: 'videos', visible: sectionVisibility.videosSection !== false, group: 'academic' },
       { id: 'dictionary', label: 'المصطلحات الطبية', icon: BookA, page: 'dictionary', visible: sectionVisibility.medicalDictionarySection !== false, group: 'academic' },
-      { id: 'articles', label: 'المقالات والأخبار', icon: FileText, page: 'articles', visible: true, group: 'community' },
+      { id: 'articles', label: 'المقالات والأخبار', icon: FileText, page: 'articles', visible: sectionVisibility.articlesSection !== false, group: 'community' },
       { id: 'college', label: 'عن الكلية', icon: GraduationCap, page: 'college', visible: sectionVisibility.collegeInfoSection !== false, group: 'community' },
-      { id: 'innova', label: 'جمعية INNOVA', icon: Users, page: 'innova', visible: true, group: 'community' },
-      { id: 'gpa', label: 'حاسبة المعدل GPA', icon: Calculator, action: onOpenGpa, visible: sectionVisibility.gpaCalculator !== false, group: 'tools' },
-      { id: 'pomodoro', label: 'مؤقت التركيز', icon: Timer, action: onOpenPomodoro, visible: sectionVisibility.pomodoroTimer !== false, group: 'tools' },
+      { id: 'innova', label: 'جمعية INNOVA', icon: Users, page: 'innova', visible: sectionVisibility.innovaSection !== false, group: 'community' },
+      { id: 'gpa', label: 'حاسبة المعدل GPA', icon: Calculator, page: 'gpa', visible: sectionVisibility.gpaCalculator !== false, group: 'tools' },
+      { id: 'pomodoro', label: 'مؤقت التركيز', icon: Timer, page: 'pomodoro', visible: sectionVisibility.pomodoroTimer !== false, group: 'tools' },
       {
         id: 'settings',
         label: isAuthenticated ? 'حسابي وتفضيلاتي' : 'تسجيل الدخول',
         icon: isAuthenticated ? Settings : LogIn,
         action: () => (isAuthenticated ? openProfileModal() : openAuthModal('login')),
-        visible: true,
+        visible: sectionVisibility.authButton !== false,
         group: 'tools',
       },
     ],
-    [sectionVisibility, isAuthenticated, onOpenGpa, onOpenPomodoro, openProfileModal, openAuthModal]
+    [sectionVisibility, isAuthenticated, openProfileModal, openAuthModal]
   );
 
   const visibleDestinations = useMemo(
@@ -226,38 +227,42 @@ export const AppShell: React.FC<AppShellProps> = ({
       }
     }
 
-    for (const sub of SUBJECTS_DATA) {
-      if (sub.nameAr.toLowerCase().includes(q) || sub.nameEn.toLowerCase().includes(q)) {
-        results.push({
-          id: `sub-${sub.id}`,
-          title: `${sub.nameAr} (${sub.nameEn})`,
-          subtitle: 'مقرر دراسي',
-          onClick: () => {
-            setSearchQuery('');
-            setIsSearchOpen(false);
-            onNavigate('subject-detail', sub.id);
-          },
-        });
+    if (isPageVisible('subjects', sectionVisibility)) {
+      for (const sub of SUBJECTS_DATA) {
+        if (sub.nameAr.toLowerCase().includes(q) || sub.nameEn.toLowerCase().includes(q)) {
+          results.push({
+            id: `sub-${sub.id}`,
+            title: `${sub.nameAr} (${sub.nameEn})`,
+            subtitle: 'مقرر دراسي',
+            onClick: () => {
+              setSearchQuery('');
+              setIsSearchOpen(false);
+              onNavigate('subject-detail', sub.id);
+            },
+          });
+        }
       }
     }
 
-    for (const ann of announcements) {
-      if (ann.title?.toLowerCase().includes(q) || ann.content?.toLowerCase().includes(q)) {
-        results.push({
-          id: `ann-${ann.id}`,
-          title: ann.title,
-          subtitle: 'إعلان أكاديمي',
-          onClick: () => {
-            setSearchQuery('');
-            setIsSearchOpen(false);
-            setIsNotificationsOpen(true);
-          },
-        });
+    if (sectionVisibility.notificationsButton !== false) {
+      for (const ann of announcements) {
+        if (ann.title?.toLowerCase().includes(q) || ann.content?.toLowerCase().includes(q)) {
+          results.push({
+            id: `ann-${ann.id}`,
+            title: ann.title,
+            subtitle: 'إعلان أكاديمي',
+            onClick: () => {
+              setSearchQuery('');
+              setIsSearchOpen(false);
+              setIsNotificationsOpen(true);
+            },
+          });
+        }
       }
     }
 
     return results.slice(0, 8);
-  }, [searchQuery, visibleDestinations, announcements, onNavigate]);
+  }, [searchQuery, visibleDestinations, announcements, onNavigate, sectionVisibility]);
 
   const upcomingLectures = useMemo(() => {
     const today = new Date().toISOString().split('T')[0];
@@ -271,11 +276,13 @@ export const AppShell: React.FC<AppShellProps> = ({
     { key: 'tools', title: 'الأدوات والحساب' },
   ];
 
-  const isSecondaryRouteActive = ['subjects', 'subject-detail', 'resources', 'videos', 'dictionary', 'articles', 'college', 'innova', 'schedule'].includes(activePage);
+  const isSecondaryRouteActive = ['subjects', 'subject-detail', 'resources', 'videos', 'dictionary', 'articles', 'college', 'innova', 'schedule', 'gpa', 'pomodoro'].includes(activePage);
 
-  // Portrait Mobile Floating Capsule (5 admin-configurable destinations backed strictly by real routes)
+  // Portrait Mobile Floating Capsule (admin-configurable destinations backed strictly by real routes & visibility flags)
   const resolvedCapsuleItems: ResolvedCapsuleNavItem[] = useMemo(() => {
-    const configItems = sanitizeMobileNavConfig(mobileNavConfig);
+    const configItems = sanitizeMobileNavConfig(mobileNavConfig).filter((cfg) =>
+      isDestinationVisible(cfg.destinationId, sectionVisibility)
+    );
     const configuredPages = new Set(
       configItems
         .map((c) => NAV_DESTINATION_MAP[c.destinationId]?.page)
@@ -308,14 +315,16 @@ export const AppShell: React.FC<AppShellProps> = ({
           setIsMoreOpen((prev) => !prev);
         };
       } else if (meta.kind === 'gpa') {
+        active = activePage === 'gpa';
         onClick = () => {
           baseClose();
-          onOpenGpa();
+          onNavigate('gpa');
         };
       } else if (meta.kind === 'pomodoro') {
+        active = activePage === 'pomodoro';
         onClick = () => {
           baseClose();
-          onOpenPomodoro();
+          onNavigate('pomodoro');
         };
       } else if (meta.kind === 'account') {
         onClick = () => {
@@ -349,6 +358,7 @@ export const AppShell: React.FC<AppShellProps> = ({
     });
   }, [
     mobileNavConfig,
+    sectionVisibility,
     activePage,
     isNotificationsOpen,
     isMoreOpen,
@@ -523,6 +533,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             </button>
 
             {/* Desktop Global Search Bar */}
+            {sectionVisibility.globalSearchButton !== false && (
             <div ref={searchRef} className="relative flex-1 max-w-md hidden sm:block">
               <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -563,10 +574,12 @@ export const AppShell: React.FC<AppShellProps> = ({
                 </div>
               )}
             </div>
+            )}
 
             {/* Right Utility Controls */}
             <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
               {/* Mobile Search Trigger */}
+              {sectionVisibility.globalSearchButton !== false && (
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(true)}
@@ -575,6 +588,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               >
                 <Search className="w-4 h-4" />
               </button>
+              )}
 
               {/* Desktop Quick Tools */}
               {sectionVisibility.pomodoroTimer !== false && (
@@ -602,6 +616,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               )}
 
               {/* Desktop Download ZIP Dropdown (Preserved Existing Feature) */}
+              {sectionVisibility.downloadsButton !== false && (
               <div ref={downloadRef} className="relative hidden xl:block">
                 <button
                   type="button"
@@ -642,8 +657,10 @@ export const AppShell: React.FC<AppShellProps> = ({
                   </div>
                 )}
               </div>
+              )}
 
               {/* Notifications Bell */}
+              {sectionVisibility.notificationsButton !== false && (
               <div ref={notifRef} className="relative">
                 <button
                   type="button"
@@ -736,9 +753,10 @@ export const AppShell: React.FC<AppShellProps> = ({
                   </div>
                 )}
               </div>
+              )}
 
               {/* User Profile / Login Control */}
-              {authLoading ? (
+              {sectionVisibility.authButton !== false && (authLoading ? (
                 <div className="w-9 h-9 rounded-xl bg-[#F1F6F8] flex items-center justify-center">
                   <span className="w-4 h-4 rounded-full border-2 border-[#16958E] border-t-transparent animate-spin" />
                 </div>
@@ -774,13 +792,13 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <LogIn className="w-3.5 h-3.5 text-[#BCEBFF]" />
                   <span className="hidden sm:inline">دخول</span>
                 </button>
-              )}
+              ))}
             </div>
           </div>
         </header>
 
         {/* Mobile Search Overlay */}
-        {isSearchOpen && (
+        {sectionVisibility.globalSearchButton !== false && isSearchOpen && (
           <div className="sm:hidden fixed inset-0 z-50 bg-[#071A3D]/40 backdrop-blur-xs p-3" onClick={() => setIsSearchOpen(false)}>
             <div className="bg-white rounded-2xl border border-[#E3EDF0] shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center gap-2 p-3 border-b border-[#F1F6F8]">
@@ -894,7 +912,9 @@ export const AppShell: React.FC<AppShellProps> = ({
               })}
 
               {/* Telegram Bot & Quick Downloads */}
+              {(sectionVisibility.telegramCard !== false || sectionVisibility.downloadsButton !== false) && (
               <div className="pt-3 border-t border-[#F1F6F8] flex flex-wrap items-center gap-2">
+                {sectionVisibility.telegramCard !== false && (
                 <a
                   href={telegramBotLink}
                   target="_blank"
@@ -904,6 +924,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <Send className="w-3.5 h-3.5 rotate-180 text-[#BCEBFF]" />
                   <span>بوت التلجرام الرسمي</span>
                 </a>
+                )}
+                {sectionVisibility.downloadsButton !== false && (
                 <a
                   href="/dist_web_app.zip"
                   download="dist_web_app.zip"
@@ -913,7 +935,9 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <Download className="w-3.5 h-3.5 text-[#16958E]" />
                   <span>ZIP</span>
                 </a>
+                )}
               </div>
+              )}
             </div>
           </div>
         </div>

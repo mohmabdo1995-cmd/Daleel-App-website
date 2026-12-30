@@ -25,6 +25,7 @@ import { AdSlotsManager } from './AdSlotsManager';
 import { McqAdminManager } from './McqAdminManager';
 import { JourneyBuilderManager } from './journey/JourneyBuilderManager';
 import { NavigationConfigurationPanel } from './NavigationConfigurationPanel';
+import { VisibilityAndOrderPanel } from './VisibilityAndOrderPanel';
 import { MedicalTermsService } from '../../services/medicalTermsService';
 import { MEDICAL_TERMS_SEED } from '../../data/medicalTermsSeed';
 import { CacheDiagnosticsSnapshot, DataSyncService } from '../../services/dataSyncService';
@@ -1171,7 +1172,7 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
               }`}
             >
               <ToggleLeft className="w-4 h-4" />
-              <span>التحكم بظهور الأقسام (ON/OFF)</span>
+              <span>الظهور وترتيب الرئيسية</span>
             </button>
 
             <button
@@ -2716,30 +2717,13 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
             />
           )}
 
-          {/* TAB 6: SECTION VISIBILITY SWITCHES */}
+          {/* TAB 6: VISIBILITY & HOME ORDERING */}
           {activeTab === 'sections' && (
-            <div className="space-y-6">
-              <div className="border-b border-slate-100 pb-4">
-                <h2 className="text-xl font-extrabold font-tajawal text-slate-900">مفاتيح تفعيل/إخفاء أقسام الموقع (ON/OFF)</h2>
-                <p className="text-xs text-slate-500 mt-1">اختر الأقسام المطلوبة للظهور على الموقع الزائر المباشر</p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {Object.entries(config.sectionVisibility).map(([key, isVisible]) => (
-                  <div key={key} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-800">{key}</span>
-                    <button
-                      onClick={() => handleToggleSection(key as keyof SectionVisibility, !isVisible)}
-                      className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
-                        isVisible ? 'bg-emerald-500 text-white shadow' : 'bg-slate-300 text-slate-600'
-                      }`}
-                    >
-                      {isVisible ? 'تفعيل ON' : 'إخفاء OFF'}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <VisibilityAndOrderPanel
+              config={config}
+              onSaved={(updated) => setConfig((prev) => ({ ...prev, ...updated }))}
+              onNotify={(msg) => showToast(msg)}
+            />
           )}
 
           {/* TAB 7: MEDIA & IMAGES */}
