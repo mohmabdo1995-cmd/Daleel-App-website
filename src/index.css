@@ -197,7 +197,7 @@
   display: none;
 }
 .app-bottomnav-portrait {
-  display: grid;
+  display: flex;
 }
 .app-main-offset {
   padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));

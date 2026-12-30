@@ -144,14 +144,9 @@ export const JourneyFeatureCard: React.FC<JourneyFeatureCardProps> = ({
     >
       {/* Top Area: Header, Description, Progress Bar, and Primary CTA */}
       <div className="space-y-3 text-right">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0E6D68]">
-            <Compass className="w-4 h-4" />
-            <span>رحلتك في الطب</span>
-          </div>
-          <span className="font-mono tabular-nums text-xs font-extrabold text-[#0E6D68]">
-            {completionPct}% · {completedLessons} درس
-          </span>
+        <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0E6D68]">
+          <Compass className="w-4 h-4" />
+          <span>رحلتك في الطب</span>
         </div>
 
         <h2 className="text-xl sm:text-2xl font-black text-[#071A3D] leading-snug">
