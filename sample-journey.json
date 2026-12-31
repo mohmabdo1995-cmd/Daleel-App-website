@@ -1,0 +1,571 @@
+{
+  "schemaVersion": 1,
+  "year": {
+    "id": "year-1",
+    "yearNumber": 1,
+    "nameAr": "السنة الأولى",
+    "nameEn": "Year 1"
+  },
+  "subject": {
+    "id": "subj-anatomy-ankqp",
+    "nameAr": "التشريح",
+    "nameEn": "Anatomy",
+    "description": "نموذج استيراد كامل يوضح جميع أنواع الأنشطة الـ 15 والأسئلة المدمجة لمادة التشريح.",
+    "icon": "book",
+    "order": 1
+  },
+  "parts": [
+    {
+      "id": "part-sample-all-15-activities",
+      "titleAr": "وحدة نموذجية: جميع أنواع الأنشطة التفاعلية",
+      "titleEn": "Sample Unit: All 15 Interactive Activity Types",
+      "description": "وحدة مسودة تجريبية للتحقق من توافق ملفات الاستيراد JSON مع جميع أنواع الأنشطة.",
+      "order": 99,
+      "xpBonus": 35,
+      "requirePreviousPart": false,
+      "lessons": [
+        {
+          "id": "lesson-sample-all-15-activities",
+          "titleAr": "درس نموذجي شامل: تشريح القلب والطرف العلوي (15 نشاطاً)",
+          "titleEn": "Comprehensive Sample Lesson: Heart & Upper Limb Anatomy",
+          "summary": "درس نموذجي يضم كافة أنواع الأنشطة الـ 15 وأشكال الأسئلة المدمجة الأربعة، جاهز للاختبار والتحقق.",
+          "order": 1,
+          "isFinalChallenge": false,
+          "status": "draft",
+          "xpReward": 45,
+          "estimatedMinutes": 15,
+          "requirePreviousLesson": false,
+          "references": [
+            "Gray's Anatomy for Students (4th Edition)",
+            "Moore's Clinically Oriented Anatomy (8th Edition)",
+            "Snell's Clinical Anatomy by Regions"
+          ],
+          "activities": [
+            {
+              "id": "act-sample-01-reading",
+              "type": "reading",
+              "title": "مقدمة مصوّرة عن تشريح القلب",
+              "instructions": "اقرأ الشرح الطبي بعناية وراجع الجدول والملاحظة السريرية.",
+              "order": 1,
+              "xpReward": 5,
+              "data": {
+                "blocks": [
+                  {
+                    "kind": "heading",
+                    "text": "الحجرات الأربع للقلب البشري"
+                  },
+                  {
+                    "kind": "paragraph",
+                    "text": "يتكون القلب البشري من أربع حجرات رئيسية: أذين أيمن، بطين أيمن، أذين أيسر، وبطين أيسر. يفصل بين الجانب الأيمن والأيسر حاجز عضلي يمنع اختلاط الدم غير المؤكسج بالمؤكسج."
+                  },
+                  {
+                    "kind": "callout",
+                    "text": "ملاحظة سريرية: جدار البطين الأيسر أثخن بنحو ثلاث مرات من جدار البطين الأيمن لأنه يضخ الدم إلى الدورة الدموية الجهازية ذات المقاومة العالية."
+                  },
+                  {
+                    "kind": "list",
+                    "items": [
+                      "الصمام ثلاثي الشرفات (Tricuspid valve): بين الأذين والبطين الأيمن.",
+                      "الصمام الرئوي (Pulmonary valve): بين البطين الأيمن والجذع الرئوي.",
+                      "الصمام المترالي (Mitral valve): بين الأذين والبطين الأيسر.",
+                      "الصمام الأبهري (Aortic valve): بين البطين الأيسر والشريان الأبهر."
+                    ]
+                  },
+                  {
+                    "kind": "table",
+                    "tableHeaders": ["الحجرة", "نوع الدم", "الأوعية الرئيسية المتصلة"],
+                    "tableRows": [
+                      ["الأذين الأيمن", "غير مؤكسج", "الوريد الأجوف العلوي والسفلي"],
+                      ["البطين الأيمن", "غير مؤكسج", "الجذع الرئوي"],
+                      ["الأذين الأيسر", "مؤكسج", "الأوردة الرئوية الأربعة"],
+                      ["البطين الأيسر", "مؤكسج", "الشريان الأبهر (Aorta)"]
+                    ]
+                  },
+                  {
+                    "kind": "image",
+                    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Diagram_of_the_human_heart.svg/960px-Diagram_of_the_human_heart.svg.png",
+                    "caption": "مخطط تشريحي يوضح حجرات القلب وصماماته والأوعية الكبرى."
+                  }
+                ],
+                "references": [
+                  "Gray's Anatomy for Students — Thorax Chapter"
+                ]
+              }
+            },
+            {
+              "id": "act-sample-02-flashcards",
+              "type": "flashcards",
+              "title": "بطاقات المراجعة السريعة",
+              "instructions": "اقلب كل بطاقة للتأكد من حفظ المصطلح التشريحي.",
+              "order": 2,
+              "data": {
+                "cards": [
+                  {
+                    "id": "fc-sample-1",
+                    "front": "ما هو الصمام الواقع بين الأذين الأيسر والبطين الأيسر؟",
+                    "back": "الصمام المترالي أو التاجي (Mitral / Bicuspid valve).",
+                    "hint": "يتكون من شرفتين فقط."
+                  },
+                  {
+                    "id": "fc-sample-2",
+                    "front": "ما هي العظمة الوحيدة في الذراع (Upper arm)؟",
+                    "back": "عظمة العضد (Humerus).",
+                    "hint": "تتمفصل مع لوح الكتف أعلاه والكعبرة والزند أسفله."
+                  }
+                ]
+              }
+            },
+            {
+              "id": "act-sample-03-matching",
+              "type": "matching",
+              "title": "مطابقة الأوعية الدموية بحجرات القلب",
+              "instructions": "طابق كل وعاء دموي مع الحجرة المتصلة به.",
+              "order": 3,
+              "data": {
+                "categoryLabel": "الأوعية الكبرى للقلب",
+                "allowRetry": true,
+                "pairs": [
+                  {
+                    "id": "mp-sample-1",
+                    "term": "الأوردة الرئوية الأربعة",
+                    "definition": "تصب الدم المؤكسج في الأذين الأيسر"
+                  },
+                  {
+                    "id": "mp-sample-2",
+                    "term": "الوريد الأجوف العلوي",
+                    "definition": "يعيد الدم غير المؤكسج من النصف العلوي إلى الأذين الأيمن"
+                  },
+                  {
+                    "id": "mp-sample-3",
+                    "term": "الشريان الأبهر (Aorta)",
+                    "definition": "ينقل الدم المؤكسج من البطين الأيسر لجميع أنحاء الجسم"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "act-sample-04-diagram",
+              "type": "diagram_label",
+              "title": "تسمية الأجزاء على مخطط القلب",
+              "instructions": "استكشف النقاط المرقّمة على الرسم التشريحي للقلب.",
+              "order": 4,
+              "data": {
+                "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Diagram_of_the_human_heart.svg/960px-Diagram_of_the_human_heart.svg.png",
+                "altText": "رسم تشريحي للقلب البشري",
+                "caption": "حجرات القلب والأوعية الكبرى",
+                "mode": "explore",
+                "pins": [
+                  {
+                    "id": "pin-sample-1",
+                    "xPercent": 36,
+                    "yPercent": 42,
+                    "label": "الأذين الأيمن (Right Atrium)",
+                    "explanation": "يستقبل الدم غير المؤكسج عبر الوريدين الأجوفين العلوي والسفلي."
+                  },
+                  {
+                    "id": "pin-sample-2",
+                    "xPercent": 64,
+                    "yPercent": 60,
+                    "label": "البطين الأيسر (Left Ventricle)",
+                    "explanation": "الحجرة ذات الجدار العضلي الأسمك، تضخ الدم إلى الشريان الأبهر."
+                  },
+                  {
+                    "id": "pin-sample-3",
+                    "xPercent": 52,
+                    "yPercent": 16,
+                    "label": "قوس الأبهر (Aortic Arch)",
+                    "explanation": "يعطي الجذع العضدي الرأسي والسباتي الأصلي الأيسر وتحت الترقوة الأيسر."
+                  }
+                ]
+              }
+            },
+            {
+              "id": "act-sample-05-ordering",
+              "type": "ordering",
+              "title": "ترتيب مسار الدم عبر القلب",
+              "instructions": "رتّب خطوات مرور الدم غير المؤكسج بدءاً من الأذين الأيمن.",
+              "order": 5,
+              "data": {
+                "prompt": "رتّب مسار الدم من الأذين الأيمن حتى عودته من الرئتين:",
+                "steps": [
+                  { "id": "step-sample-1", "text": "الأذين الأيمن عبر الوريدين الأجوفين" },
+                  { "id": "step-sample-2", "text": "الصمام ثلاثي الشرفات إلى البطين الأيمن" },
+                  { "id": "step-sample-3", "text": "الصمام الرئوي إلى الشرايين الرئوية نحو الرئتين" },
+                  { "id": "step-sample-4", "text": "الأوردة الرئوية الأربعة إلى الأذين الأيسر" }
+                ],
+                "explanation": "ينتقل الدم من الأذين الأيمن إلى البطين الأيمن ثم الرئتين للأكسجة، ثم يعود إلى الأذين الأيسر."
+              }
+            },
+            {
+              "id": "act-sample-06-true-false",
+              "type": "true_false",
+              "title": "صح أم خطأ: مفاهيم تشريحية وسريرية",
+              "instructions": "حدد صحة كل عبارة ثم اقرأ التفسير العلمي.",
+              "order": 6,
+              "data": {
+                "statement": "يحمل الوريد الرئوي دماً مؤكسجاً عائداً إلى الأذين الأيسر.",
+                "correctAnswer": true,
+                "explanation": "الأوردة الرئوية هي الاستثناء الأشهر في البالغين لأنها تحمل دماً غنياً بالأكسجين من الرئتين إلى القلب.",
+                "challengeStyle": "clinical",
+                "medicalTermEn": "Pulmonary Vein",
+                "context": "تثبيت التفرقة بين مسمى الوريد ونوع الدم المنقول.",
+                "statements": [
+                  {
+                    "id": "tf-sample-1",
+                    "statement": "يحمل الوريد الرئوي دماً مؤكسجاً عائداً إلى الأذين الأيسر.",
+                    "correctAnswer": true,
+                    "explanation": "الأوردة الرئوية الأربعة تنقل الدم المؤكسج من الرئتين إلى الأذين الأيسر.",
+                    "medicalTermEn": "Pulmonary Vein",
+                    "topicTag": "heart-vessels"
+                  },
+                  {
+                    "id": "tf-sample-2",
+                    "statement": "جدار البطين الأيمن أسمك من جدار البطين الأيسر في القلب السليم.",
+                    "correctAnswer": false,
+                    "explanation": "العكس صحيح؛ البطين الأيسر أسمك لأنه يضخ الدم إلى الضغط المرتفع في الدورة الجهازية.",
+                    "medicalTermEn": "Left Ventricular Wall",
+                    "topicTag": "heart-chambers"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "act-sample-07-quick-challenge",
+              "type": "quick_challenge",
+              "title": "تحدي سريع في أساسيات التشريح",
+              "instructions": "أجب عن السؤالين لتحقيق درجة النجاح المطلوبة (70%).",
+              "order": 7,
+              "data": {
+                "passScorePercent": 70,
+                "items": [
+                  {
+                    "id": "qc-sample-1",
+                    "prompt": "أي صمام يمنع رجوع الدم من الشريان الأبهر إلى البطين الأيسر؟",
+                    "options": [
+                      "الصمام ثلاثي الشرفات",
+                      "الصمام المترالي",
+                      "الصمام الأبهري",
+                      "الصمام الرئوي"
+                    ],
+                    "correctIndex": 2,
+                    "explanation": "الصمام الأبهري (Aortic valve) هلالي يمنع الارتجاع من الأبهر إلى البطين الأيسر أثناء الانبساط."
+                  },
+                  {
+                    "id": "qc-sample-2",
+                    "prompt": "أي عظمة تقع في الجهة الوحشية (Lateral) من الساعد في الوضع التشريحي؟",
+                    "options": [
+                      "الزند (Ulna)",
+                      "الكعبرة (Radius)",
+                      "العضد (Humerus)",
+                      "الشظية (Fibula)"
+                    ],
+                    "correctIndex": 1,
+                    "explanation": "في الوضع التشريحي القياسي تكون الكعبرة في الجهة الوحشية جهة الإبهام."
+                  }
+                ]
+              }
+            },
+            {
+              "id": "act-sample-08-medical-mcq",
+              "type": "medical_mcq",
+              "title": "أسئلة اختيار من متعدد طبية",
+              "instructions": "اختر الإجابة الأدق لكل سؤال طبي.",
+              "order": 8,
+              "data": {
+                "passScorePercent": 70,
+                "items": [
+                  {
+                    "id": "mcq-sample-1",
+                    "prompt": "أي شريان يغذي الجزء الأكبر من الجدار الأمامي للبطين الأيسر؟",
+                    "options": [
+                      "الشريان التاجي الأيمن (RCA)",
+                      "الشريان الأمامي النازل الأيسر (LAD)",
+                      "الشريان الهامشي الأيمن",
+                      "الشريان الكعبري"
+                    ],
+                    "correctIndex": 1,
+                    "explanation": "الشريان بين البطينيين الأمامي (LAD) فرع من التاجي الأيسر ويغذي الجدار الأمامي ومعظم الحاجز الأمامي.",
+                    "medicalTermEn": "Left Anterior Descending Artery",
+                    "topicTag": "coronary-anatomy"
+                  },
+                  {
+                    "id": "mcq-sample-2",
+                    "prompt": "في أي موقع يُسمع صوت الصمام المترالي بوضوح أكبر عند التسمع القلبي؟",
+                    "options": [
+                      "المسافة الوربية الثانية يمين القص",
+                      "المسافة الوربية الثانية يسار القص",
+                      "المسافة الوربية الخامسة خط منتصف الترقوة الأيسر",
+                      "المسافة الوربية الرابعة يسار القص"
+                    ],
+                    "correctIndex": 2,
+                    "explanation": "بؤرة الصمام المترالي توجد عند قمة القلب في المسافة الوربية الخامسة على خط منتصف الترقوة الأيسر.",
+                    "medicalTermEn": "Mitral Auscultation Area",
+                    "topicTag": "surface-anatomy"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "act-sample-09-fill-blank",
+              "type": "fill_blank",
+              "title": "أكمل الفراغات بالمصطلحات التشريحية",
+              "instructions": "اكتب أو اختر المصطلح الدقيق لإكمال كل عبارة.",
+              "order": 9,
+              "data": {
+                "items": [
+                  {
+                    "id": "fb-sample-1",
+                    "promptTemplate": "يقع الصمام ___ بين الأذين الأيمن والبطين الأيمن.",
+                    "blanks": [
+                      {
+                        "id": "blank-sample-1",
+                        "acceptedAnswers": ["ثلاثي الشرفات", "الثلاثي الشرفات", "Tricuspid", "tricuspid"]
+                      }
+                    ],
+                    "inputMode": "type",
+                    "explanation": "الصمام ثلاثي الشرفات (Tricuspid valve) يتحكم في مرور الدم من الأذين الأيمن للبطين الأيمن.",
+                    "medicalTermEn": "Tricuspid valve",
+                    "topicTag": "heart-valves"
+                  },
+                  {
+                    "id": "fb-sample-2",
+                    "promptTemplate": "تُعرف العظمة الوحيدة في الذراع بـ ___ بينما تقع ___ في الجهة الأنسية للساعد.",
+                    "blanks": [
+                      {
+                        "id": "blank-sample-2a",
+                        "acceptedAnswers": ["العضد", "Humerus"]
+                      },
+                      {
+                        "id": "blank-sample-2b",
+                        "acceptedAnswers": ["الزند", "Ulna"]
+                      }
+                    ],
+                    "inputMode": "word_bank",
+                    "wordBank": ["العضد", "الزند", "الكعبرة", "الفخذ"],
+                    "explanation": "عظمة العضد تشكل الذراع، بينما الزند هو عظمة الساعد الأنسية في الوضع التشريحي.",
+                    "medicalTermEn": "Humerus & Ulna",
+                    "topicTag": "upper-limb"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "act-sample-10-image-id",
+              "type": "image_identification",
+              "title": "تعرّف على التركيب في الصورة",
+              "instructions": "ادرس الصورة التشريحية واختر الإجابة الصحيحة.",
+              "order": 10,
+              "data": {
+                "passScorePercent": 70,
+                "items": [
+                  {
+                    "id": "imgid-sample-1",
+                    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Human_arm_bones_diagram.svg/960px-Human_arm_bones_diagram.svg.png",
+                    "imageCaption": "مخطط عظام الطرف العلوي البشري",
+                    "prompt": "أي عظمة تظهر في القسم العلوي من الطرف العلوي (الذراع) في هذا المخطط؟",
+                    "options": [
+                      "الفخذ (Femur)",
+                      "العضد (Humerus)",
+                      "الظنبوب (Tibia)",
+                      "القص (Sternum)"
+                    ],
+                    "correctIndex": 1,
+                    "explanation": "القسم العلوي من الطرف العلوي يتكون من عظمة واحدة هي عظمة العضد (Humerus).",
+                    "categoryTag": "upper-limb-bones"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "act-sample-11-timed",
+              "type": "timed_challenge",
+              "title": "تحدي الوقت الموحد (جميع أشكال الأسئلة المدمجة)",
+              "instructions": "أجب بسرعة ودقة قبل انتهاء المؤقت الزمني.",
+              "order": 11,
+              "data": {
+                "totalSeconds": 120,
+                "perQuestionSeconds": 30,
+                "passScorePercent": 70,
+                "autoAdvance": false,
+                "sourceLessonIds": ["lesson-sample-all-15-activities"],
+                "items": [
+                  {
+                    "id": "eq-sample-mcq-1",
+                    "kind": "mcq",
+                    "prompt": "كم عدد الأوردة الرئوية التي تصب في الأذين الأيسر عادةً؟",
+                    "options": ["وريدان", "ثلاثة أوردة", "أربعة أوردة", "خمسة أوردة"],
+                    "correctIndex": 2,
+                    "explanation": "عادةً يصب أربعة أوردة رئوية (اثنان أيمنان واثنان أيسران) في الأذين الأيسر.",
+                    "medicalTermEn": "Pulmonary Veins",
+                    "topicTag": "heart-vessels"
+                  },
+                  {
+                    "id": "eq-sample-tf-1",
+                    "kind": "true_false",
+                    "prompt": "الجذع الرئوي يخرج من البطين الأيمن حاملاً دماً غير مؤكسج.",
+                    "correctBoolean": true,
+                    "explanation": "نعم، ينقل الجذع الرئوي الدم غير المؤكسج من البطين الأيمن نحو الرئتين.",
+                    "medicalTermEn": "Pulmonary Trunk",
+                    "topicTag": "heart-vessels"
+                  },
+                  {
+                    "id": "eq-sample-fb-1",
+                    "kind": "fill_blank",
+                    "prompt": "أكمل المصطلح الطبي للشريان الرئيسي الخارج من البطين الأيسر.",
+                    "promptTemplate": "يخرج الشريان ___ مباشرة من البطين الأيسر.",
+                    "blanks": [
+                      {
+                        "id": "eq-blank-1",
+                        "acceptedAnswers": ["الأبهر", "ابهر", "Aorta", "aorta"]
+                      }
+                    ],
+                    "inputMode": "word_bank",
+                    "wordBank": ["الأبهر", "الرئوي", "الأجوف"],
+                    "explanation": "الشريان الأبهر (Aorta) هو أكبر شريان في الجسم ويخرج من البطين الأيسر.",
+                    "medicalTermEn": "Aorta",
+                    "topicTag": "heart-vessels"
+                  },
+                  {
+                    "id": "eq-sample-img-1",
+                    "kind": "image_id",
+                    "prompt": "ما العضو الظاهر في هذا المخطط التشريحي؟",
+                    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Diagram_of_the_human_heart.svg/960px-Diagram_of_the_human_heart.svg.png",
+                    "imageCaption": "صورة تشريحية للتحقق السريع",
+                    "options": ["الرئتان", "القلب", "الكبد", "الكلية"],
+                    "correctIndex": 1,
+                    "explanation": "الصورة تعرض مخطط القلب البشري بحجراته الأربع والأوعية الكبرى.",
+                    "medicalTermEn": "Heart",
+                    "topicTag": "heart-chambers"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "act-sample-12-clinical-case",
+              "type": "clinical_case",
+              "title": "حالة سريرية متدرجة: ألم صدري حاد",
+              "instructions": "اقرأ معطيات المريض بالتدرج وأجب عن كل مرحلة سريرية.",
+              "order": 12,
+              "data": {
+                "patientInfo": {
+                  "age": "58 سنة",
+                  "gender": "male",
+                  "title": "مريض في قسم الطوارئ"
+                },
+                "chiefComplaint": "ألم ضاغط شديد في منتصف الصدر منذ ساعة.",
+                "hpi": "يمتد الألم إلى الكتف والذراع اليسرى مع تعرق غزير وغثيان خفيف، ولا يزول بالراحة.",
+                "clinicalFindings": "ضغط الدم 135/85، النبض 98/دقيقة، تسمع القلب يُظهر انتظام النبض دون نفخة واضحة.",
+                "labResults": "ارتفاع التروبونين القلبي، مع ارتفاع قطعة ST في الاتجاهات V1–V4 على تخطيط القلب.",
+                "attachments": [
+                  {
+                    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Diagram_of_the_human_heart.svg/960px-Diagram_of_the_human_heart.svg.png",
+                    "caption": "تذكير بتشريح القلب والأوعية التاجية"
+                  }
+                ],
+                "stages": [
+                  {
+                    "id": "stage-sample-1",
+                    "title": "المرحلة الأولى: الربط التشريحي",
+                    "revealSection": "hpi",
+                    "extraNote": "استنتج الشريان المشتبه به بناءً على اتجاهات V1–V4.",
+                    "question": {
+                      "id": "eq-case-1",
+                      "kind": "mcq",
+                      "prompt": "أي شريان تاجي يُرجح انسداده عند ارتفاع ST في الاتجاهات الأمامية V1–V4؟",
+                      "options": [
+                        "الشريان الأمامي النازل الأيسر (LAD)",
+                        "الشريان الرئوي الأيمن",
+                        "الشريان الكلوي",
+                        "الوريد الأجوف السفلي"
+                      ],
+                      "correctIndex": 0,
+                      "explanation": "الاتجاهات الأمامية V1–V4 تعكس الجدار الأمامي للبطين الأيسر الذي يغذيه الشريان LAD.",
+                      "medicalTermEn": "Anterior STEMI",
+                      "topicTag": "coronary-anatomy"
+                    }
+                  },
+                  {
+                    "id": "stage-sample-2",
+                    "title": "المرحلة الثانية: تقييم المعطيات",
+                    "revealSection": "labs",
+                    "question": {
+                      "id": "eq-case-2",
+                      "kind": "true_false",
+                      "prompt": "ارتفاع التروبونين مع ارتفاع قطعة ST يؤيد تشخيص احتشاء عضلة القلب الحاد.",
+                      "correctBoolean": true,
+                      "explanation": "نعم، التروبونين مؤشر حساس على أذية الخلايا القلبية وارتفاع ST يدل على نقص تروية عابر للجدار.",
+                      "medicalTermEn": "Troponin",
+                      "topicTag": "cardiac-markers"
+                    }
+                  }
+                ],
+                "summaryNote": "الربط بين الاتجاهات التخطيطية والتشريح التاجي أساسي في طوارئ القلب."
+              }
+            },
+            {
+              "id": "act-sample-13-mistakes-review",
+              "type": "mistakes_review",
+              "title": "مراجعة الأخطاء السابقة",
+              "instructions": "أعد حل الأسئلة التي أخطأت فيها سابقاً لترسيخ المعلومة.",
+              "order": 13,
+              "data": {
+                "scope": "part",
+                "maxItems": 15,
+                "emptyMessage": "أداء ممتاز! لا توجد أخطاء مسجلة للمراجعة في هذه الوحدة."
+              }
+            },
+            {
+              "id": "act-sample-14-unit-review",
+              "type": "unit_review",
+              "title": "مراجعة شاملة للوحدة",
+              "instructions": "أسئلة مجمعة من دروس الوحدة مع أسئلة إضافية للتثبيت.",
+              "order": 14,
+              "data": {
+                "sourceLessonIds": ["lesson-sample-all-15-activities"],
+                "shuffleQuestions": true,
+                "maxQuestions": 10,
+                "passScorePercent": 70,
+                "extraItems": [
+                  {
+                    "id": "eq-unitrev-1",
+                    "kind": "mcq",
+                    "prompt": "أي حجرة قلبية تُشكّل الجزء الأكبر من قمة القلب (Apex)؟",
+                    "options": ["الأذين الأيمن", "الأذين الأيسر", "البطين الأيمن", "البطين الأيسر"],
+                    "correctIndex": 3,
+                    "explanation": "قمة القلب يشكلها البطين الأيسر وتُجس في المسافة الوربية الخامسة خط منتصف الترقوة الأيسر.",
+                    "medicalTermEn": "Apex of the Heart",
+                    "topicTag": "heart-chambers"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "act-sample-15-legendary",
+              "type": "legendary_challenge",
+              "title": "التحدي الأسطوري للوحدة",
+              "instructions": "أكمل التحدي بدرجة عالية وعدد محاولات محدود.",
+              "order": 15,
+              "data": {
+                "sourceLessonIds": ["lesson-sample-all-15-activities"],
+                "passScorePercent": 85,
+                "maxAttempts": 3,
+                "shuffleQuestions": true,
+                "extraItems": [
+                  {
+                    "id": "eq-legend-1",
+                    "kind": "true_false",
+                    "prompt": "يمر الصمام ثلاثي الشرفات بالدم مباشرة من الأذين الأيمن إلى البطين الأيمن.",
+                    "correctBoolean": true,
+                    "explanation": "صحيح؛ هذا هو موضعه التشريحي الأساسي في الجانب الأيمن من القلب.",
+                    "medicalTermEn": "Tricuspid Valve",
+                    "topicTag": "heart-valves"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

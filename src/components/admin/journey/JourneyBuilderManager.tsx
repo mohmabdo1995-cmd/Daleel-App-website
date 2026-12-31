@@ -8,6 +8,7 @@ import {
   Download,
   Edit3,
   Eye,
+  FileJson,
   GraduationCap,
   Layers,
   Plus,
@@ -29,6 +30,7 @@ import {
 import { JourneyService, mapJourneyErrorAr } from '../../../services/journeyService';
 import { processCoverImageFile } from '../../../services/imageProcessor';
 import { JourneyLessonEditorModal } from './JourneyLessonEditorModal';
+import { JourneyJsonImportModal } from './JourneyJsonImportModal';
 import {
   getJourneySeedSummary,
   importAllJourneySeedsAsDraft,
@@ -47,6 +49,7 @@ export const JourneyBuilderManager: React.FC = () => {
   const [years, setYears] = useState<JourneyAcademicYear[]>([]);
   const [selectedYearId, setSelectedYearId] = useState<string>('');
   const [subjects, setSubjects] = useState<JourneySubject[]>([]);
+  const [allSubjects, setAllSubjects] = useState<JourneySubject[]>([]);
   const [selectedSubject, setSelectedSubject] = useState<JourneySubject | null>(null);
   const [parts, setParts] = useState<JourneyPart[]>([]);
   const [lessons, setLessons] = useState<JourneyLesson[]>([]);
@@ -75,6 +78,7 @@ export const JourneyBuilderManager: React.FC = () => {
 
   // Academic Curriculum Draft Batch Importer Modal
   const [importModalOpen, setImportModalOpen] = useState(false);
+  const [jsonImportModalOpen, setJsonImportModalOpen] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importProgress, setImportProgress] = useState<JourneyImportProgress | null>(null);
   const [importResult, setImportResult] = useState<JourneyImportResult | null>(null);
@@ -88,12 +92,14 @@ export const JourneyBuilderManager: React.FC = () => {
   const loadYearsAndStats = useCallback(async () => {
     setLoading(true);
     try {
-      const [yList, stats] = await Promise.all([
+      const [yList, stats, allSubjs] = await Promise.all([
         JourneyService.fetchAcademicYears({ includeDrafts: true, forceRefresh: true }),
         JourneyService.fetchAdminSummaryStats(),
+        JourneyService.fetchAllSubjectsAdmin(true),
       ]);
       setYears(yList);
       setSummaryStats(stats);
+      setAllSubjects(allSubjs);
       if (yList.length > 0) {
         setSelectedYearId((prev) => (prev && yList.some((y) => y.id === prev) ? prev : yList[0].id));
       }
@@ -390,6 +396,15 @@ export const JourneyBuilderManager: React.FC = () => {
           >
             <RefreshCw className="w-3.5 h-3.5" />
             تحديث
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setJsonImportModalOpen(true)}
+            className="px-4 py-2 rounded-xl bg-white border border-[#16958E] text-[#16958E] hover:bg-[#16958E]/10 disabled:opacity-50 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <FileJson className="w-4 h-4" />
+            استيراد JSON
           </button>
           <button
             type="button"
@@ -1255,6 +1270,36 @@ export const JourneyBuilderManager: React.FC = () => {
           )}
         </div>
       </Modal>
+
+      {/* External JSON File Importer Modal */}
+      <JourneyJsonImportModal
+        isOpen={jsonImportModalOpen}
+        years={years}
+        allSubjects={allSubjects}
+        defaultYearId={selectedYearId || undefined}
+        defaultSubjectId={selectedSubject?.id || undefined}
+        onClose={() => setJsonImportModalOpen(false)}
+        onImported={async (res) => {
+          await loadYearsAndStats();
+          if (selectedYearId) {
+            await loadSubjects(selectedYearId);
+          }
+          if (selectedSubject) {
+            await loadSubjectDetails(selectedSubject.id);
+          }
+          if (res.totalFailed === 0) {
+            notify(
+              'ok',
+              `تم استيراد JSON بنجاح: المضاف ${res.totalCreated}، المتخطى ${res.totalSkipped}، الفاشل ${res.totalFailed}.`
+            );
+          } else {
+            notify(
+              'err',
+              `اكتمل استيراد JSON: المضاف ${res.totalCreated}، المتخطى ${res.totalSkipped}، الفاشل ${res.totalFailed}. راجع الملخص.`
+            );
+          }
+        }}
+      />
     </div>
   );
 };
